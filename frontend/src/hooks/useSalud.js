@@ -1,33 +1,38 @@
-// Comprueba GET /api/salud al montar y reintenta cada REINTENTO_SALUD_MS mientras el backend no responda.
+// Conexión con la API: comprueba GET /api/salud al montar y, mientras esté desconectada (al arrancar o porque
+// otra llamada falló), reintenta cada REINTENTO_SALUD_MS.
 
 import { useEffect } from 'react'
 import { observarLatencia, salud } from '../api/cliente'
 import { REINTENTO_SALUD_MS } from '../configuracion'
 import { CONEXION, useStore } from '../estado/store'
 
+async function comprobar() {
+  const { setConexion } = useStore.getState()
+  try {
+    const { version } = await salud()
+    setConexion({ conexion: CONEXION.EN_LINEA, version, proximoReintento: null })
+  } catch {
+    setConexion({ conexion: CONEXION.DESCONECTADA, proximoReintento: Date.now() + REINTENTO_SALUD_MS })
+  }
+}
+
 export function useSalud() {
+  const conexion = useStore((s) => s.conexion)
+  const proximoReintento = useStore((s) => s.proximoReintento)
+
   useEffect(() => {
-    const { setConexion, setLatencia } = useStore.getState()
-    observarLatencia(setLatencia)
-    let cancelado = false
-    let temporizador
-
-    async function comprobar() {
-      try {
-        const { version } = await salud()
-        if (!cancelado) setConexion({ conexion: CONEXION.EN_LINEA, version, proximoReintento: null })
-      } catch {
-        if (cancelado) return
-        setConexion({ conexion: CONEXION.DESCONECTADA, proximoReintento: Date.now() + REINTENTO_SALUD_MS })
-        temporizador = setTimeout(comprobar, REINTENTO_SALUD_MS)
-      }
-    }
-
-    comprobar()
-    return () => {
-      cancelado = true
-      clearTimeout(temporizador)
-      observarLatencia(() => {})
-    }
+    observarLatencia(useStore.getState().setLatencia)
+    return () => observarLatencia(() => {})
   }, [])
+
+  useEffect(() => {
+    if (conexion === CONEXION.PENDIENTE) {
+      comprobar()
+      return undefined
+    }
+    if (conexion !== CONEXION.DESCONECTADA) return undefined
+    const espera = Math.max(0, (proximoReintento ?? Date.now()) - Date.now())
+    const temporizador = setTimeout(comprobar, espera)
+    return () => clearTimeout(temporizador)
+  }, [conexion, proximoReintento])
 }

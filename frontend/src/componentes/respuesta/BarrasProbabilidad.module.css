@@ -1,0 +1,55 @@
+.barras {
+  flex: none;
+  margin: 0;
+  padding: 0 0 var(--espacio-10);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 34px;
+  gap: var(--espacio-10);
+  align-items: center;
+  font-size: var(--texto-s2);
+}
+
+.clase {
+  color: var(--color-texto-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pista {
+  height: 8px;
+  background: var(--cian-a08);
+}
+
+.barra {
+  display: block;
+  height: 100%;
+  background: var(--cian-a28);
+}
+
+.valor {
+  text-align: right;
+  color: var(--color-texto-tenue);
+}
+
+.fila[data-ganadora='true'] .clase {
+  color: var(--color-texto-fuerte);
+  font-weight: 700;
+}
+
+.fila[data-ganadora='true'] .barra {
+  background: var(--color-cian);
+  box-shadow: var(--brillo-barra-prob);
+}
+
+.fila[data-ganadora='true'] .valor {
+  color: var(--color-cian);
+  font-weight: 700;
+}
