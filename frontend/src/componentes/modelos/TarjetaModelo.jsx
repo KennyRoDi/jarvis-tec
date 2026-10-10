@@ -14,14 +14,14 @@ export function TarjetaModelo({ modelo, seleccionado, alSeleccionar, children })
       aria-pressed={seleccionado}
       onClick={alSeleccionar}
     >
-      <span className={estilos.fila}>
+      <div className={estilos.fila}>
         <span className={estilos.numero}>{numeroModelo(modelo.id)}</span>
         <span className={estilos.nombre} title={modelo.nombre}>
           {modelo.nombre}
         </span>
         <span className={estilos.estado}>{modelo.entrenado ? 'ENTRENADO' : 'PENDIENTE'}</span>
-      </span>
-      <span className={estilos.tipo}>{etiquetaTipo(modelo.tipo)}</span>
+      </div>
+      <div className={estilos.tipo}>{etiquetaTipo(modelo.tipo)}</div>
       {seleccionado && children}
     </button>
   )

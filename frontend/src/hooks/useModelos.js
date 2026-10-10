@@ -1,7 +1,7 @@
 // Carga GET /api/modelos cada vez que la API queda en línea.
 
 import { useEffect } from 'react'
-import { listarModelos, SIN_CONEXION } from '../api/cliente'
+import { listarModelos } from '../api/cliente'
 import { CONEXION, useStore } from '../estado/store'
 
 export function useModelos() {
@@ -14,7 +14,7 @@ export function useModelos() {
     setCargandoModelos(true)
     listarModelos()
       .then(({ modelos }) => !cancelado && setModelos(modelos))
-      .catch((error) => error.codigo === SIN_CONEXION && useStore.getState().marcarDesconectada())
+      .catch(() => {}) // La desconexión la reporta useSalud
       .finally(() => !cancelado && setCargandoModelos(false))
     return () => {
       cancelado = true
