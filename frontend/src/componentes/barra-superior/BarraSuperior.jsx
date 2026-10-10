@@ -1,4 +1,4 @@
-// Barra superior: marca, enlaces de desarrollo, indicadores API / CÁM / MIC, versión y reloj.
+// Barra superior: marca, indicadores API / CÁM / MIC, versión y reloj.
 
 import { CONEXION, useStore } from '../../estado/store'
 import { ESTADOS } from '../../estado/maquinaNucleo'
@@ -34,12 +34,6 @@ export function BarraSuperior() {
         <span>// TEC COSTA RICA</span>
       </div>
       <div className={`${estilos.grupo} ${estilos.derecha}`}>
-        {import.meta.env.DEV && (
-          <>
-            <a href={`${__RUTA_DISENO__}/Arranque Storyboard.dc.html`} target="_blank" rel="noreferrer">STORYBOARD ↗</a>
-            <a href={`${__RUTA_DISENO__}/Estados de Error.dc.html`} target="_blank" rel="noreferrer">ESTADOS ↗</a>
-          </>
-        )}
         <Indicador nombre="API" tono={api.tono} texto={api.texto} />
         <Indicador nombre="CÁM" tono={TONO_PERMISO[permisoCamara]} />
         <Indicador nombre="MIC" tono={mic.tono} texto={mic.texto} />

@@ -4,15 +4,11 @@ import { ESTADOS, ROTULOS } from '../../estado/maquinaNucleo'
 import { CONEXION, useStore } from '../../estado/store'
 import estilos from './PieNucleo.module.css'
 
-const AYUDA_REPOSO = import.meta.env.DEV
-  ? 'Mantén el micrófono o escribe un comando. Teclas 1–4 alternan el estado del núcleo.'
-  : 'Mantén el micrófono o escribe un comando.'
-
 function indicacion(nucleo, desconectada) {
   if (nucleo === ESTADOS.ESCUCHANDO) return 'Te escucho…'
   if (nucleo === ESTADOS.PENSANDO) return 'Analizando la solicitud…'
   if (desconectada) return 'Los modelos no estarán disponibles hasta recuperar la conexión.'
-  return AYUDA_REPOSO
+  return 'Mantén el micrófono o escribe un comando.'
 }
 
 export function PieNucleo() {

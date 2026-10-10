@@ -484,9 +484,13 @@ Con `prefers-reduced-motion`, sin glitch en el despliegue y el giro a la mitad.
 
 ## 10. Solo en desarrollo (`import.meta.env.DEV`)
 
-No llegan al build de escritorio:
-- Enlaces «STORYBOARD ↗» y «ESTADOS ↗» de la barra superior (abren los tableros de `_diseno/` si existen).
-- Selector de estado del núcleo en su cabecera y teclas **1–4** (reposo, escuchando, pensando, hablando).
+**La interfaz no muestra ninguna herramienta del prototipo**, ni siquiera en desarrollo: sin enlaces
+«STORYBOARD ↗» / «ESTADOS ↗» (apuntaban a `_diseno/`, que no está en el repo), sin selector visible de estados
+del núcleo y sin mencionar atajos en pantalla. Bajo el núcleo va solo la descripción del estado real.
+
+Atajos invisibles que no llegan al build de escritorio:
+- Teclas **1–4** (`hooks/useAtajosEstado.js`): fuerzan reposo, escuchando, pensando o hablando. Se ignoran
+  mientras el foco está en un campo de texto.
 - Parámetros de URL para comparar con el prototipo: `?boot=off`, `?model=N` (selecciona el modelo N),
   `?run=1` (ejecuta el modelo seleccionado) y `?err=api|noface|camdenied|unknown` (los mocks simulan ese error).
 
