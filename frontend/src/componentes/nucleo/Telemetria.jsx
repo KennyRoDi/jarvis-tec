@@ -24,12 +24,12 @@ export function Telemetria() {
 
   return (
     <>
-      <div className={`${estilos.bloque} ${estilos.izquierda}`}>
+      <div className={`${estilos.bloque} ${estilos.izquierda}`} data-despliegue="1">
         NIVEL {nivel == null ? '—' : nivel.toFixed(2)}
         <br />
         LAT {latencia == null ? '—' : `${latencia} ms`}
       </div>
-      <div className={`${estilos.bloque} ${estilos.derecha}`}>
+      <div className={`${estilos.bloque} ${estilos.derecha}`} data-despliegue="2">
         PARTÍCULAS {PARTICULAS}
         <br />
         ANILLOS {String(ANILLOS).padStart(2, '0')}

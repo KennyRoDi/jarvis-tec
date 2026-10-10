@@ -23,6 +23,7 @@ export const EVENTOS = Object.freeze({
   FALLAR: 'FALLAR',
   VOZ_TERMINADA: 'VOZ_TERMINADA',
   INTERRUMPIR: 'INTERRUMPIR',
+  REINICIAR: 'REINICIAR',
 })
 
 const { APAGADO, ARRANCANDO, REPOSO, ESCUCHANDO, PENSANDO, HABLANDO } = ESTADOS
@@ -31,15 +32,15 @@ const E = EVENTOS
 const TABLA = {
   [APAGADO]: { [E.ENCENDER]: ARRANCANDO, [E.OMITIR]: REPOSO },
   [ARRANCANDO]: { [E.SALUDAR]: HABLANDO, [E.OMITIR]: REPOSO },
-  [REPOSO]: { [E.PULSAR_MIC]: ESCUCHANDO, [E.ENVIAR_TEXTO]: PENSANDO, [E.EJECUTAR_MODELO]: PENSANDO },
+  [REPOSO]: { [E.PULSAR_MIC]: ESCUCHANDO, [E.ENVIAR_TEXTO]: PENSANDO, [E.EJECUTAR_MODELO]: PENSANDO, [E.REINICIAR]: APAGADO },
   [ESCUCHANDO]: { [E.SOLTAR_MIC]: PENSANDO, [E.CANCELAR_MIC]: REPOSO },
   [PENSANDO]: { [E.RESPONDER]: HABLANDO, [E.FALLAR]: HABLANDO },
   [HABLANDO]: { [E.VOZ_TERMINADA]: REPOSO, [E.INTERRUMPIR]: REPOSO },
 }
 
 // Eventos que, en `hablando`, primero cortan la voz (INTERRUMPIR) y luego se aplican desde `reposo`.
-// Así el micrófono nunca graba mientras JARVIS habla.
-const INTERRUMPEN = new Set([E.PULSAR_MIC, E.ENVIAR_TEXTO, E.EJECUTAR_MODELO])
+// Así el micrófono nunca graba mientras JARVIS habla, y «Repetir arranque» corta el saludo o la respuesta.
+const INTERRUMPEN = new Set([E.PULSAR_MIC, E.ENVIAR_TEXTO, E.EJECUTAR_MODELO, E.REINICIAR])
 
 /** Siguiente estado del núcleo. */
 export function transicion(estado, evento) {

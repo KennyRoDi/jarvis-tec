@@ -18,5 +18,5 @@ const leer = () => ({
 export function Nucleo() {
   const lienzo = useRef(null)
   useEffect(() => montarNucleo(lienzo.current, leer), [])
-  return <canvas ref={lienzo} className={estilos.lienzo} aria-hidden="true" />
+  return <canvas ref={lienzo} className={estilos.lienzo} aria-hidden="true" data-centro-nucleo />
 }

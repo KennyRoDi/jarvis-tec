@@ -1,6 +1,7 @@
-// Pantalla principal de JarvisTEC: las 7 zonas del HUD sobre el lienzo de 1280×800.
+// Pantalla principal de JarvisTEC: las 7 zonas del HUD sobre el lienzo de 1280×800 y la secuencia de arranque.
 
 import { useEffect } from 'react'
+import { SecuenciaArranque } from './componentes/arranque/SecuenciaArranque'
 import { BarraSuperior } from './componentes/barra-superior/BarraSuperior'
 import { PanelCamara } from './componentes/camara/PanelCamara'
 import { BarraComando } from './componentes/comando/BarraComando'
@@ -14,15 +15,24 @@ import { useStore } from './estado/store'
 import { useModelos } from './hooks/useModelos'
 import { useParametrosDesarrollo } from './hooks/useParametrosDesarrollo'
 import { useSalud } from './hooks/useSalud'
+import { leerParametrosDesarrollo } from './utilidades/desarrollo'
+import { saltarIntroAlCargar } from './utilidades/sesion'
 import estilos from './App.module.css'
+
+// Se decide una sola vez al cargar (SPEC §3): VITE_SALTAR_INTRO, intro ya vista en la sesión o ?boot=off.
+const SALTAR_INTRO = saltarIntroAlCargar({
+  saltarPorEntorno: import.meta.env.VITE_SALTAR_INTRO === 'true',
+  sinArranqueDesarrollo: import.meta.env.DEV && leerParametrosDesarrollo(window.location.search).sinArranque,
+})
 
 export default function App() {
   useSalud()
   useModelos()
   useParametrosDesarrollo()
 
-  // Sin secuencia de arranque todavía: se pasa directo a reposo.
-  useEffect(() => useStore.getState().despachar(EVENTOS.OMITIR), [])
+  useEffect(() => {
+    if (SALTAR_INTRO) useStore.getState().despachar(EVENTOS.OMITIR)
+  }, [])
 
   return (
     <Lienzo>
@@ -39,6 +49,7 @@ export default function App() {
         </div>
       </main>
       <BarraComando />
+      <SecuenciaArranque />
     </Lienzo>
   )
 }

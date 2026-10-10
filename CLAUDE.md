@@ -103,6 +103,8 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
 | Frontend con mocks         | `cd frontend && VITE_USAR_MOCKS=true npm run dev`                 |
 | Frontend para escritorio   | `cd frontend && npm run build` (PyWebView sirve `frontend/dist`)  |
 | Pruebas del frontend       | `cd frontend && npm test` (vitest, lógica pura)                   |
+| Frontend sin intro         | `VITE_SALTAR_INTRO=true npm run dev` (en PowerShell: `$env:VITE_SALTAR_INTRO="true"; npm run dev`) |
+| Voz de JARVIS              | `VITE_VOZ="Raul"`, `VITE_VOZ_TONO=0.85`, `VITE_VOZ_VELOCIDAD=1.0` (en `frontend/.env.local`; la consola de desarrollo lista las voces) |
 
 **Linux:** si se lanza desde la terminal del VS Code instalado por snap, GTK falla por bibliotecas de snap: usar una terminal normal. PyWebView usa GTK/WebKit2 del sistema (`python3-gi`, `gir1.2-webkit2-4.1`); crear el venv con
 `python3 -m venv --system-site-packages venv`. **Windows:** usa Edge WebView2, no requiere nada extra.

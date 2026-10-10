@@ -20,6 +20,29 @@ describe('transicion', () => {
     expect(transicion(desde, evento)).toBe(hacia)
   })
 
+  it('arranque completo: encender → saludo → reposo', () => {
+    const recorrido = [E.ENCENDER, E.SALUDAR, E.VOZ_TERMINADA].reduce(
+      (estados, evento) => [...estados, transicion(estados.at(-1), evento)],
+      [S.APAGADO],
+    )
+    expect(recorrido).toEqual([S.APAGADO, S.ARRANCANDO, S.HABLANDO, S.REPOSO])
+  })
+
+  it('durante el arranque solo se puede saludar u omitir', () => {
+    for (const evento of [E.PULSAR_MIC, E.ENVIAR_TEXTO, E.EJECUTAR_MODELO, E.RESPONDER, E.VOZ_TERMINADA, E.REINICIAR, E.ENCENDER]) {
+      expect(transicion(S.ARRANCANDO, evento), evento).toBe(S.ARRANCANDO)
+    }
+    expect(transicion(S.APAGADO, E.SALUDAR)).toBe(S.APAGADO)
+  })
+
+  it('«Repetir arranque» vuelve a apagado desde reposo o cortando la voz, pero no a media interacción', () => {
+    expect(transicion(S.REPOSO, E.REINICIAR)).toBe(S.APAGADO)
+    expect(interrumpeVoz(S.HABLANDO, E.REINICIAR)).toBe(true)
+    expect(transicion(S.HABLANDO, E.REINICIAR)).toBe(S.APAGADO)
+    expect(transicion(S.ESCUCHANDO, E.REINICIAR)).toBe(S.ESCUCHANDO)
+    expect(transicion(S.PENSANDO, E.REINICIAR)).toBe(S.PENSANDO)
+  })
+
   it('ignora eventos que no aplican', () => {
     expect(transicion(S.PENSANDO, E.PULSAR_MIC)).toBe(S.PENSANDO)
     expect(transicion(S.ARRANCANDO, E.PULSAR_MIC)).toBe(S.ARRANCANDO)

@@ -16,7 +16,7 @@ export function PanelRespuesta() {
   const largo = respuesta && respuesta.texto.length > MAXIMO_TITULAR
 
   return (
-    <Panel corte="a" titulo="RESPUESTA" meta={meta} interiorClassName={estilos.interior}>
+    <Panel corte="a" titulo="RESPUESTA" meta={meta} interiorClassName={estilos.interior} data-despliegue="8">
       {!respuesta && <p className={`${estilos.titular} ${estilos.vacio}`}>Sin respuestas todavía.</p>}
       {respuesta && (
         <>

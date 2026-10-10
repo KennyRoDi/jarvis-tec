@@ -12,7 +12,7 @@ export function BarraComando() {
   const confianza = transcripcion?.confianza ?? null
 
   return (
-    <Panel corte="c" interiorClassName={estilos.interior}>
+    <Panel corte="c" interiorClassName={estilos.interior} data-despliegue="10">
       <BotonMicrofono />
       <span className={estilos.separador} aria-hidden="true" />
       <label className={estilos.campo}>

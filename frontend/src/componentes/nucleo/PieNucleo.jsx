@@ -5,6 +5,7 @@ import { CONEXION, useStore } from '../../estado/store'
 import estilos from './PieNucleo.module.css'
 
 function indicacion(nucleo, desconectada) {
+  if (nucleo === ESTADOS.APAGADO || nucleo === ESTADOS.ARRANCANDO) return 'Iniciando sistemas…'
   if (nucleo === ESTADOS.ESCUCHANDO) return 'Te escucho…'
   if (nucleo === ESTADOS.PENSANDO) return 'Analizando la solicitud…'
   if (desconectada) return 'Los modelos no estarán disponibles hasta recuperar la conexión.'
@@ -19,7 +20,7 @@ export function PieNucleo() {
   const hablando = nucleo === ESTADOS.HABLANDO && habla
 
   return (
-    <div className={estilos.pie}>
+    <div className={estilos.pie} data-despliegue="4">
       <div className={estilos.nombre}>JARVISTEC</div>
       <div className={estilos.estado}>
         <span className={estilos.punto} aria-hidden="true" />

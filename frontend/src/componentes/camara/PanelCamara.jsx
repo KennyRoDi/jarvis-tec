@@ -13,11 +13,11 @@ export function PanelCamara() {
   const camara = useStore((s) => s.camara)
   const emocion = useStore((s) => s.emocion)
   const rostro = emocion?.rostros?.[0] ?? null
-  const enVivo = camara.permiso === 'concedido'
+  const enVivo = camara.permiso === 'concedido' && camara.ancho != null
   const meta = camara.fps ? `CAM-01 · ${Math.round(camara.fps)} FPS` : 'CAM-01'
 
   return (
-    <Panel corte="a" titulo="CÁMARA" meta={meta} interiorClassName={estilos.interior}>
+    <Panel corte="a" titulo="CÁMARA" meta={meta} interiorClassName={estilos.interior} data-despliegue="5">
       <div className={estilos.video}>
         {!enVivo && <div className={estilos.inactiva}>CÁMARA INACTIVA</div>}
         {enVivo && (

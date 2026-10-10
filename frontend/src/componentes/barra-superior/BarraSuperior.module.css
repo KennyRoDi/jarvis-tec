@@ -38,3 +38,17 @@
   color: var(--color-texto);
   font-size: var(--texto-m);
 }
+
+.repetir {
+  letter-spacing: var(--espaciado-14);
+  color: var(--color-cian);
+}
+
+.repetir:hover:not(:disabled) {
+  color: var(--color-cian-claro);
+}
+
+.repetir:disabled {
+  cursor: default;
+  color: var(--color-texto-apagado);
+}
