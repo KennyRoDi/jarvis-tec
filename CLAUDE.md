@@ -23,14 +23,14 @@ El desarrollo de los modelos se pausó por límite de cuota. **Antes de seguir, 
 | #9 | `feature/modelo-10-sp500`         | `feature/modelo-01-bitcoin`       | 10 sp500          |
 | #10 | `feature/seguimiento-08-09-03`   | `feature/modelo-10-sp500`         | seguimiento 08, 09, 03 |
 | #11 | `feature/modelo-02-autos-seguimiento` | `feature/seguimiento-08-09-03` | rehechura del 02 |
-| #12 | `feature/correcciones-05-06`     | `feature/modelo-02-autos-seguimiento` | correcciones de 05 y 06 tras su re-verificación |
+| #13 | `feature/correcciones-05-06`     | `feature/modelo-02-autos-seguimiento` | correcciones de 05 y 06 tras su re-verificación |
 
-Fusionar en orden #1 → #12; tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
+Fusionar en orden #1 → #11 y #13 (#12 no es de este flujo); tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
 piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
 
 **Pendiente, en este orden:**
 1. **Los 10 modelos están entrenados y cada uno tiene su notebook de Colab** (sin fusionar). Falta la interfaz, voz, visión y LaTeX (punto 4).
-2. **El 05 y el 06 se re-verificaron** con subagentes independientes y el PR #12 aplica sus hallazgos: cifras de estabilidad con 30 particiones
+2. **El 05 y el 06 se re-verificaron** con subagentes independientes y el PR #13 aplica sus hallazgos: cifras de estabilidad con 30 particiones
    (`experimento_particiones`; el recall de 0.64 del 05 es de los más favorables, mediana 0.48), `SPEC.md` del 06 actualizado, leyenda del donante del 06
    que ya no tranquiliza con puntajes bajos o valores fuera de rango, edad entera en `entrada_ejemplo` y límites de `Entrada` con valores literales.
 3. **PR de seguimiento #10** (`feature/seguimiento-08-09-03`, base `feature/modelo-10-sp500`): lleva a los modelos 08, 09 y 03 lo aprendido
