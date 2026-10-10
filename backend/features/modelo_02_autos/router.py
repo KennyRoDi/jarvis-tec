@@ -33,7 +33,7 @@ class Entrada(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     year: int = Field(ge=1990, le=2026, description="Año de fabricación", examples=[2014])
-    present_price: float = Field(gt=0, le=150, description="Precio de agencia actual (lakhs INR)", examples=[5.59])
+    present_price: float = Field(ge=0.1, le=150, description="Precio de agencia actual (lakhs INR; el mínimo es 0.1)", examples=[5.59])
     kms_driven: int = Field(ge=0, le=1_000_000, description="Kilometraje recorrido (km)", examples=[27000])
     fuel_type: Literal["Petrol", "Diesel", "CNG"] = Field(description="Combustible: gasolina, diésel o gas natural", examples=["Petrol"])
     seller_type: Literal["Dealer", "Individual"] = Field(description="Vendedor: agencia (Dealer) o particular (Individual)", examples=["Dealer"])

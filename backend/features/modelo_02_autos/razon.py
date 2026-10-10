@@ -7,7 +7,7 @@ import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin, clone
 
 
-class RazonAlPrecioActual(BaseEstimator, RegressorMixin):
+class RazonAlPrecioActual(RegressorMixin, BaseEstimator):  # RegressorMixin primero: así scikit-learn >= 1.6 lo reconoce como regresor
     """Predice el precio de reventa como `precio de agencia actual × razón`, y aprende la **razón** (reventa / agencia).
 
     La razón es casi independiente de la escala del auto (en los datos va de 0.11 a 0.99 y nunca supera 1), así que un modelo de

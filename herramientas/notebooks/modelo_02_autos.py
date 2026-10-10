@@ -141,7 +141,7 @@ c.md("""### Dos formas de predecir
 Un árbol de decisión es constante por tramos: **nunca predice por encima del mayor valor que vio**. Si se entrena con el precio, no puede estimar un auto más caro que los del entrenamiento. La razón, en cambio, es una cantidad acotada, casi independiente de la escala del auto.
 
 La clase `RazonAlPrecioActual` envuelve a cualquier modelo para que aprenda la razón (o su logaritmo).""")
-c.code("""class RazonAlPrecioActual(BaseEstimator, RegressorMixin):
+c.code("""class RazonAlPrecioActual(RegressorMixin, BaseEstimator):
     def __init__(self, modelo, log=False):
         self.modelo = modelo
         self.log = log
@@ -195,7 +195,7 @@ c.code("""def metricas(real, pred):
 
 prueba = {n: metricas(y_test, p.fit(X_train, y_train).predict(X_test)) for n, p in candidatos().items()}
 pd.DataFrame(prueba).T.round(3)""")
-c.md("""El bosque en niveles saca un R2 de prueba mucho menor que el de su validación cruzada. No es un fallo de la prueba sino de ese modelo, que no extrapola. Con **60 autos** de prueba, y **uno solo** de más de 15 lakhs, cualquier cifra es ruidosa. Por eso se calcula un intervalo de confianza.""")
+c.md("""El modelo elegido no es el mejor de la prueba: otros dos modelos de razón sacan un poco más, pero la selección se hizo con la validación cruzada y las diferencias están dentro del ruido. Con **60 autos** de prueba, y **uno solo** de más de 15 lakhs, cualquier cifra es ruidosa. Por eso se calcula un intervalo de confianza.""")
 c.code("""def intervalo_bootstrap(y, p, funcion, remuestreos=1000, semilla=42):
     rng = np.random.default_rng(semilla)
     valores = []
@@ -217,19 +217,35 @@ plt.ylabel("Precio predicho (lakhs INR)")
 plt.title("Real vs. predicho (prueba)")
 plt.show()""")
 
-c.md("""### Experimento: autos más caros que los del entrenamiento
+c.md("""### Un R2 de prueba aislado engaña: 100 particiones
+
+El bosque en niveles saca un R2 de prueba muy bajo con esta partición. ¿Es lo típico? Se repite la partición 80/20 con 100 semillas, con la misma prueba para el bosque en niveles y el de razón.""")
+c.code("""resultado = {n: {"r2": [], "rmse": []} for n in ("random forest", "random forest (razón)")}
+for semilla in range(100):
+    Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.2, random_state=semilla)
+    for nombre, valores in resultado.items():
+        p = candidatos()[nombre].fit(Xa, ya).predict(Xb)
+        valores["r2"].append(r2_score(yb, p))
+        valores["rmse"].append(np.sqrt(mean_squared_error(yb, p)))
+tabla = pd.DataFrame({n: {"R2 medio": np.mean(v["r2"]), "R2 mediana": np.median(v["r2"]), "R2 mínimo": np.min(v["r2"]),
+                          "semillas con R2 < 0.8": int(np.sum(np.array(v["r2"]) < 0.8)), "RMSE medio": np.mean(v["rmse"])} for n, v in resultado.items()}).T
+print("La razón gana en", int(np.sum(np.array(resultado["random forest (razón)"]["rmse"]) < np.array(resultado["random forest"]["rmse"]))), "de 100 particiones")
+tabla.round(3).astype({"semillas con R2 < 0.8": int})""")
+c.md("""El R2 de 0.50 del bosque en niveles con la semilla 42 es **la peor de las 100 particiones**, no lo típico (su mediana es de 0.94). La razón gana en casi todas y casi no oscila. Conclusión honesta: la ventaja de la razón es real y robusta, pero no es de "0.96 contra 0.50". Con 299 autos, un único R2 de prueba depende de qué autos caigan en ella.
+
+### Experimento: autos más caros que los del entrenamiento
 
 Se entrena solo con los autos de precio de agencia de 15 lakhs o menos y se prueba con los más caros.""")
 c.code("""barato = df["present_price"] <= 15
 filas = {"autos de entrenamiento": int(barato.sum()), "autos caros de prueba": int((~barato).sum())}
 resultados = {}
-for nombre in ("random forest", ganador):
+for nombre in [n for n in candidatos() if not es_base(n)]:
     ajustado = candidatos()[nombre].fit(df[barato][VARIABLES], df[barato][OBJETIVO])
     pred, real = ajustado.predict(df[~barato][VARIABLES]), df[~barato][OBJETIVO]
     resultados[nombre] = {"RMSE": np.sqrt(mean_squared_error(real, pred)), "sesgo (predicho - real)": (pred - real).mean()}
 print(filas)
 pd.DataFrame(resultados).T.round(2)""")
-c.md("El bosque en niveles **subestima en promedio casi 6 lakhs** a los autos caros, porque no puede predecir más allá de lo que vio. El modelo de razón casi no tiene sesgo. Por eso la API puede estimar con sentido un auto de 90 lakhs de agencia.")
+c.md("Los árboles en niveles **subestiman en promedio unos 6 lakhs** a los autos caros, porque no pueden predecir más allá de lo que vieron. Los de razón casi no tienen sesgo. Pero la razón sola no basta: la regresión lineal con log-razón sigue extrapolando mal. Es la combinación de la razón con un ensamble de árboles la que permite a la API estimar con sentido un auto de 90 lakhs de agencia.")
 
 c.md("""### Modelo para servir y predicción
 
@@ -246,9 +262,9 @@ c.md("""---
 
 ## Resultados
 
-Con siete datos básicos del auto se puede estimar su precio de reventa con un error medio de unos 0.7 lakhs, frente a más de 3 al predecir el precio medio. El hallazgo principal es de modelado: **cambiar el objetivo de precio a razón** (reventa / agencia) casi duplica la precisión, estabiliza el resultado y permite estimar autos más caros que cualquiera del entrenamiento.
+Con siete datos básicos del auto se puede estimar su precio de reventa con un error medio de unos 0.7 lakhs, frente a más de 3 al predecir el precio medio. El hallazgo principal es de modelado: **cambiar el objetivo de precio a razón** (reventa / agencia) reduce el error de validación cruzada a casi la mitad, estabiliza el resultado entre particiones y, con un ensamble de árboles, permite estimar autos más caros que cualquiera del entrenamiento.
 
-El hallazgo metodológico es que un R2 de prueba alto puede ser un accidente de la partición: con pocos datos hay que comparar todos los candidatos con la misma validación cruzada repetida y leer la prueba con su intervalo.
+El hallazgo metodológico es que un R2 de prueba aislado es poco fiable con pocos datos: hay que comparar todos los candidatos con la misma validación cruzada repetida, repetir la partición con muchas semillas y leer la prueba con su intervalo.
 
 Limitaciones: son unos 300 autos de un solo mercado (India, 2003 a 2018). Los autos de gas natural y con tres dueños casi no tienen ejemplos. Con 60 autos de prueba las métricas son ruidosas, y las diferencias entre Random Forest y Gradient Boosting de razón no son concluyentes.
 

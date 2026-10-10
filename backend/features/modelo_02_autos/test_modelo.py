@@ -17,7 +17,7 @@ from features.modelo_02_autos import train
 from features.modelo_02_autos.razon import RazonAlPrecioActual
 from features.modelo_02_autos.router import CARPETA, DUENOS_RAROS, Entrada, formato
 from features.modelo_02_autos.train import (CATEGORICAS, CON_RANGO, NUMERICAS, OBJETIVO, SEMILLA, VARIABLES, candidatos, cargar_datos, dividir,
-                                            entender, entrenar, es_linea_base, explorar)
+                                            elegibles, entender, entrenar, es_linea_base, explorar, robustez_a_la_particion)
 
 URL = "/api/modelos/autos/predecir"
 ENTRADA = {
@@ -111,6 +111,8 @@ def test_el_regresor_de_razon_se_puede_clonar_y_no_comparte_el_modelo_interno():
     X, y = datos_de_razon()
     copia.fit(X, y)
     assert not hasattr(original, "modelo_")
+    from sklearn.base import is_regressor
+    assert is_regressor(copia), "scikit-learn lo reconoce como regresor (RegressorMixin antes que BaseEstimator)"
     assert copia.modelo_ is not copia.modelo and not hasattr(copia.modelo, "coef_"), "se ajusta una copia, no el modelo recibido"
 
 
@@ -126,6 +128,11 @@ def test_los_candidatos_son_dos_lineas_base_y_seis_modelos_con_y_sin_razon():
         assert isinstance(c[nombre], RazonAlPrecioActual), nombre
     assert c["regresión lineal (log-razón)"].log is True and c["random forest (razón)"].log is False
     assert not any(isinstance(c[n], RazonAlPrecioActual) for n in ("regresión lineal", "random forest", "gradient boosting"))
+
+
+def test_solo_pueden_ser_elegidos_los_modelos_no_las_lineas_base():
+    assert elegibles() == ["regresión lineal", "random forest", "gradient boosting", "random forest (razón)", "gradient boosting (razón)",
+                           "regresión lineal (log-razón)"]
 
 
 def test_los_modelos_comparten_hiperparametros_con_y_sin_razon():
@@ -148,15 +155,20 @@ def test_entender_y_explorar(capsys, tmp_path):
     entender(cargar_datos(), 301)
     salida = capsys.readouterr().out
     assert "Filas crudas: 301  Filas sin duplicados: 299 (2 duplicadas descartadas)  Columnas: 8" in salida
-    assert "Combustible: {'Petrol': 239, 'Diesel': 58, 'CNG': 2}" in salida and "mínimo 0.11, mediana 0.65, máximo 0.99" in salida
+    assert "Combustible: {'Petrol': 239, 'Diesel': 58, 'CNG': 2} | vendedor: {'Dealer': 193, 'Individual': 106}" in salida
+    assert "Transmisión: {'Manual': 260, 'Automatic': 39} | dueños anteriores: {0: 288, 1: 10, 3: 1}" in salida and "mínimo 0.11, mediana 0.65, máximo 0.99" in salida
     explorar(cargar_datos(), tmp_path)
     assert sorted(p.name for p in tmp_path.glob("*.png")) == ["correlacion.png", "distribucion_objetivo.png", "present_vs_selling.png", "razon_por_anio.png"]
-    assert "'present_price': 0.88" in capsys.readouterr().out
+    salida = capsys.readouterr().out
+    assert "Correlación con el precio de venta: {'year': 0.23, 'present_price': 0.88, 'kms_driven': 0.03, 'owner': -0.09}" in salida
+    assert "Razón mediana por año: {2003: 0.22, 2004: 0.12, 2005: 0.26, 2006: 0.19, 2007: 0.24, 2008: 0.27, 2009: 0.3, 2010: 0.38, 2011: 0.48, 2012: 0.49, 2013: 0.54, 2014: 0.61, 2015: 0.72, 2016: 0.8, 2017: 0.91, 2018: 0.94}" in salida
+    assert "{'CNG': {'selling_price': 3.1, 'present_price': 6.42}, 'Diesel': {'selling_price': 7.6, 'present_price': 10.38}, 'Petrol': {'selling_price': 2.65, 'present_price': 4.6}}" in salida
+    assert "Autos con precio de agencia mayor a 30: 9 | kms mayores a 200 000: 2" in salida
 
 
 # --- Entrada estricta, límites, descripciones y textos ---
 
-LIMITES = {"year": (1990, 2026), "present_price": (0, 150), "kms_driven": (0, 1_000_000), "owner": (0, 3)}
+LIMITES = {"year": (1990, 2026), "present_price": (0.1, 150), "kms_driven": (0, 1_000_000), "owner": (0, 3)}
 
 
 def test_la_entrada_es_estricta_y_los_7_campos_son_obligatorios():
@@ -178,20 +190,14 @@ def test_tipos_laxos_valores_desconocidos_y_campos_extra_dan_422(cliente, assert
 
 
 @pytest.mark.parametrize("campo", list(LIMITES))
-def test_el_limite_de_cada_campo_numerico_rechaza_lo_que_lo_excede(campo):
+def test_el_limite_de_cada_campo_numerico_es_inclusivo_y_rechaza_lo_que_lo_excede(campo):
     minimo, maximo = LIMITES[campo]
-    tipo = float if campo == "present_price" else int
+    tipo, paso = (float, 0.01) if campo == "present_price" else (int, 1)
+    Entrada(**{**ENTRADA, campo: tipo(minimo)})
     Entrada(**{**ENTRADA, campo: tipo(maximo)})
-    if campo == "present_price":
+    for fuera in (minimo - paso, maximo + paso):
         with pytest.raises(ValidationError):
-            Entrada(**{**ENTRADA, campo: 0.0})  # gt=0: el cero se rechaza
-        Entrada(**{**ENTRADA, campo: 0.01})
-    else:
-        Entrada(**{**ENTRADA, campo: tipo(minimo)})
-        with pytest.raises(ValidationError):
-            Entrada(**{**ENTRADA, campo: tipo(minimo - 1)})
-    with pytest.raises(ValidationError):
-        Entrada(**{**ENTRADA, campo: tipo(maximo + 1)})
+            Entrada(**{**ENTRADA, campo: tipo(fuera)})
 
 
 def test_los_limites_contienen_a_todos_los_autos_reales():
@@ -252,6 +258,28 @@ def test_un_auto_mas_caro_que_cualquiera_del_entrenamiento_se_estima_con_sentido
 
 
 @entrenado
+def test_un_precio_de_agencia_de_150_se_estima_por_encima_de_lo_visto_y_no_se_recorta(cliente):
+    """Nada limita la razón por el precio de agencia: con 150 lakhs de agencia el resultado supera los 35 lakhs que vio el entrenamiento."""
+    cuerpo = cliente.post(URL, json={**ENTRADA, "present_price": 150.0, "year": 2016}).json()
+    assert 50 < cuerpo["prediccion"] < 150 and "fuera del rango" in cuerpo["texto"]
+
+
+@entrenado
+@pytest.mark.parametrize("agencia", [90.0, 120.0, 150.0])
+def test_el_precio_es_exactamente_la_razon_por_el_precio_de_agencia_sin_recortes(agencia):
+    """La razón la predice el bosque con el precio de agencia como una variable más; la multiplicación no debe recortarlo."""
+    a = cargar_artefacto(CARPETA, "autos")["pipeline"]
+    X = pd.DataFrame([{**ENTRADA, "present_price": agencia, "year": 2016}])
+    assert a.predict(X)[0] == pytest.approx(a.modelo_.predict(X)[0] * agencia)
+
+
+@entrenado
+def test_el_precio_minimo_permitido_da_una_respuesta_coherente(cliente):
+    cuerpo = cliente.post(URL, json={**ENTRADA, "present_price": 0.1}).json()
+    assert 0 < cuerpo["prediccion"] < 0.1
+
+
+@entrenado
 def test_la_prediccion_crece_con_el_precio_de_agencia_y_baja_con_la_antiguedad(cliente):
     assert precio(cliente, present_price=12.0) > precio(cliente) > precio(cliente, present_price=2.0)
     assert precio(cliente, year=2017) > precio(cliente, year=2014) > precio(cliente, year=2008)
@@ -262,11 +290,35 @@ def test_los_avisos_de_rango_y_de_categorias_raras(cliente):
     rango = cargar_artefacto(CARPETA, "autos")["rango"]
     for campo, fuera in (("year", 1991), ("kms_driven", 900_000), ("present_price", 140.0)):
         assert fuera < rango[campo][0] or fuera > rango[campo][1]
-        assert "Atención: el año, el kilometraje o el precio de agencia está fuera del rango de los autos con que se entrenó" in cliente.post(URL, json={**ENTRADA, campo: fuera}).json()["texto"], campo
+        texto = cliente.post(URL, json={**ENTRADA, campo: fuera}).json()["texto"]
+        assert "Atención: el año, el kilometraje o el precio de agencia está fuera del rango de los autos con que se entrenó" in texto, campo
+        assert "El precio de reventa estimado del vehículo es de" in texto and "lakhs de rupias indias" in texto, "el aviso no reemplaza al precio"
     for cambio in ({"fuel_type": "CNG"}, {"owner": 2}, {"owner": 3}):
-        assert "muy pocos autos de gas natural o con varios dueños" in cliente.post(URL, json={**ENTRADA, **cambio}).json()["texto"], cambio
+        texto = cliente.post(URL, json={**ENTRADA, **cambio}).json()["texto"]
+        assert "muy pocos autos de gas natural o con varios dueños" in texto and "lakhs de rupias indias" in texto, cambio
     for cambio in ({"fuel_type": "Diesel"}, {"owner": 1}):
         assert "poco confiable" not in cliente.post(URL, json={**ENTRADA, **cambio}).json()["texto"], cambio
+
+
+@entrenado
+def test_los_dos_avisos_juntos_conservan_el_precio_y_aparecen_en_orden(cliente):
+    texto = cliente.post(URL, json={**ENTRADA, "year": 1991, "fuel_type": "CNG"}).json()["texto"]
+    posiciones = [texto.index(f) for f in ("El precio de reventa estimado", "fuera del rango de los autos", "muy pocos autos de gas natural")]
+    assert posiciones == sorted(posiciones) and texto.count("poco confiable") == 2
+
+
+@entrenado
+def test_el_porcentaje_del_texto_se_redondea_y_no_se_trunca(cliente):
+    """Busca una entrada cuya razón tenga fracción de 0.5 o más: `round` y `int` darían distinto."""
+    for anio in range(2005, 2018):
+        for precio_agencia in (3.0, 5.59, 8.0, 12.0):
+            v = precio(cliente, year=anio, present_price=precio_agencia)
+            exacto = v / precio_agencia * 100
+            if exacto - int(exacto) >= 0.5:
+                texto = cliente.post(URL, json={**ENTRADA, "year": anio, "present_price": precio_agencia}).json()["texto"]
+                assert f"alrededor del {round(exacto)} por ciento" in texto and round(exacto) == int(exacto) + 1
+                return
+    pytest.fail("no se encontró una entrada con fracción mayor o igual a 0.5")
 
 
 @entrenado
@@ -317,20 +369,44 @@ def test_el_modelo_elegido_las_metricas_y_la_comparacion_publicadas():
 
 
 @entrenado
-def test_la_razon_gana_con_claridad_en_validacion_cruzada_y_en_extrapolacion():
-    m = leer_metricas(CARPETA)["metricas"]
-    cv = m["comparacion_cv"]
-    assert cv["random forest (razón)"]["cv_rmse"] < 0.6 * cv["random forest"]["cv_rmse"], "la razón casi reduce a la mitad el error del bosque en niveles"
-    e = m["experimento_extrapolacion"]
-    assert e["autos_caros_de_prueba"] == 28 and e["random forest"]["rmse"] > 3 * e[m["modelo"]]["rmse"]
-    assert e["random forest"]["sesgo"] < -3 and abs(e[m["modelo"]]["sesgo"]) < 1, "en niveles el árbol subestima los autos caros; con razón casi no hay sesgo"
+def test_la_razon_reduce_a_casi_la_mitad_el_error_de_validacion_cruzada():
+    cv = leer_metricas(CARPETA)["metricas"]["comparacion_cv"]
+    assert cv["random forest (razón)"]["cv_rmse"] < 0.6 * cv["random forest"]["cv_rmse"] and cv["random forest (razón)"]["cv_rmse_desv"] < 0.25 * cv["random forest"]["cv_rmse_desv"]
 
 
 @entrenado
-def test_el_modelo_en_niveles_pierde_en_la_prueba_aunque_el_r2_antiguo_era_alto():
-    """El R² de 0.962 publicado antes dependía de la partición: con los duplicados quitados el bosque en niveles saca menos en la prueba."""
-    otros = leer_metricas(CARPETA)["metricas"]["prueba_de_los_demas_candidatos"]
-    assert otros["random forest"]["r2"] < 0.6 and set(otros) == set(candidatos()) - {"random forest (razón)"}
+def test_la_razon_extrapola_con_los_ensambles_de_arboles_pero_no_con_la_regresion_lineal():
+    e = leer_metricas(CARPETA)["metricas"]["experimento_extrapolacion"]
+    assert e["autos_caros_de_prueba"] == 28 and e["random forest"]["rmse"] > 3 * e["random forest (razón)"]["rmse"]
+    assert e["random forest"]["sesgo"] < -3 and abs(e["random forest (razón)"]["sesgo"]) < 1 and abs(e["gradient boosting (razón)"]["sesgo"]) < 1
+    assert e["gradient boosting (razón)"]["rmse"] < 2.5 and e["gradient boosting"]["sesgo"] < -3
+    assert e["regresión lineal (log-razón)"]["rmse"] > 2 * e["random forest (razón)"]["rmse"], "la razón sola no basta: el modelo lineal sigue extrapolando mal"
+
+
+@entrenado
+def test_el_r2_de_la_particion_de_la_semilla_42_es_la_peor_de_100_para_el_bosque_en_niveles():
+    """El 0.50 del bosque en niveles es el peor caso, no lo típico: el mismo modelo saca 0.94 de mediana. La razón gana casi siempre y casi no oscila."""
+    m = leer_metricas(CARPETA)["metricas"]
+    e = m["experimento_particiones"]
+    niveles, razon = e["random forest"], e["random forest (razón)"]
+    assert e["particiones"] == 100 and niveles["r2_minimo"] == round(m["prueba_de_los_demas_candidatos"]["random forest"]["r2"], 3) == 0.501
+    assert niveles["r2_mediana"] > 0.9 and niveles["r2_menor_que_0_8"] == 5 and razon["r2_minimo"] > 0.9 and razon["r2_menor_que_0_8"] == 0
+    assert razon["rmse_medio"] < 0.7 * niveles["rmse_medio"] and e["la_razon_gana_en"] >= 80
+
+
+def test_la_robustez_a_la_particion_compara_las_dos_formas_con_la_misma_prueba():
+    e = robustez_a_la_particion(cargar_datos(), particiones=3)
+    assert e["particiones"] == 3 and set(e) == {"particiones", "random forest", "random forest (razón)", "la_razon_gana_en"}
+    assert 0 <= e["la_razon_gana_en"] <= 3 and e["random forest (razón)"]["r2_media"] > 0.8
+    assert robustez_a_la_particion(cargar_datos(), particiones=3) == e
+
+
+@entrenado
+def test_el_anio_es_la_variable_que_mas_pesa_despues_del_precio_de_agencia():
+    sin = leer_metricas(CARPETA)["metricas"]["experimento_sin_cada_variable"]
+    base = leer_metricas(CARPETA)["metricas"]["comparacion_cv"]["random forest (razón)"]["cv_rmse"]
+    assert set(sin) == {"year", "kms_driven", "owner", "fuel_type", "seller_type", "transmission"}
+    assert sin["year"] > 1.5 * base and sin["fuel_type"] > base and all(sin[v] < 1.1 * base for v in sin if v not in ("year", "fuel_type"))
 
 
 @entrenado
@@ -361,9 +437,11 @@ def test_el_entrenamiento_no_usa_la_prueba_ni_para_elegir_ni_para_ajustar(reentr
     _, X_test, _, _ = dividir(df)
     alterado = df.copy()
     alterado.loc[X_test.index, OBJETIVO] = alterado.loc[X_test.index, OBJETIVO] * 3
-    otro = entrenar(alterado, figuras=None, imprimir=False)
+    otro = entrenar(alterado, figuras=None, imprimir=False, completo=False)
     assert otro["metricas"]["comparacion_cv"] == reentrenado["metricas"]["comparacion_cv"] and otro["metricas"]["modelo"] == reentrenado["metricas"]["modelo"]
     assert otro["metricas"]["rmse"] != reentrenado["metricas"]["rmse"]
+    assert "experimento_particiones" not in otro["metricas"] and "experimento_sin_cada_variable" not in otro["metricas"], "completo=False omite los experimentos largos"
+    assert {"experimento_particiones", "experimento_sin_cada_variable"} <= set(reentrenado["metricas"])
 
 
 def test_main_escribe_el_artefacto_las_metricas_y_las_figuras(tmp_path, monkeypatch, capsys):
@@ -376,6 +454,7 @@ def test_main_escribe_el_artefacto_las_metricas_y_las_figuras(tmp_path, monkeypa
                                                                             "razon_por_anio.png", "real_vs_predicho.png"]
     salida = capsys.readouterr().out
     assert "Modelo elegido: random forest (razón)" in salida and "Filas crudas: 301" in salida and "Extrapolación a autos caros" in salida
+    assert "Robustez a la partición" in salida and "Sin cada variable" in salida
 
 
 @pytest.mark.reproduce

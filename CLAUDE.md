@@ -22,8 +22,9 @@ El desarrollo de los modelos se pausó por límite de cuota. **Antes de seguir, 
 | #8 | `feature/modelo-01-bitcoin`       | `feature/modelo-07-cirrosis`      | 01 bitcoin        |
 | #9 | `feature/modelo-10-sp500`         | `feature/modelo-01-bitcoin`       | 10 sp500          |
 | #10 | `feature/seguimiento-08-09-03`   | `feature/modelo-10-sp500`         | seguimiento 08, 09, 03 |
+| #11 | `feature/modelo-02-autos-seguimiento` | `feature/seguimiento-08-09-03` | rehechura del 02 |
 
-Fusionar en orden #1 → #10; tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
+Fusionar en orden #1 → #11; tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
 piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
 
 **Pendiente, en este orden:**
@@ -192,16 +193,18 @@ De menor a mayor complejidad; se trabajan en este orden y cada uno se marca al t
   en disco, y añadir una prueba marcada `@pytest.mark.reproduce` que lo reejecute en memoria y exija igualdad
   exacta con `metricas.json`, el umbral, el rango y las probabilidades del artefacto. Es lo que atrapa fugas y
   errores dentro del entrenamiento (en el modelo 04 sobrevivían 44 de 74 mutaciones sin ella). Excluir en
-  desarrollo con `pytest -m "not reproduce"`. Lo tienen los modelos 01 y 03 a 10 (el 02, de referencia, no).
+  desarrollo con `pytest -m "not reproduce"`. Lo tienen los modelos 01 a 10.
 - `Entrada` estricta (`ConfigDict(extra="forbid", strict=True)`): un nombre de campo mal escrito o `"12"` por `12` no
   deben aceptarse en silencio. Con una fecha, `strict=True` rechaza hasta "2017-09-15" (pydantic valida el cuerpo en modo Python) y el modo laxo
   acepta enteros como marcas de tiempo: usar `Field(strict=False)` con un `field_validator(mode="before")` que admita solo `AAAA-MM-DD` (modelo 09).
 - Un test transversal comprueba que cada comando de voz se asocia a su propio modelo (`tests/test_api.py`).
 - Los textos para voz no deben contener a la vez las dos conclusiones ("riesgo alto" en un texto de riesgo bajo).
 - **Elegir qué se predice** (modelo 02): si el objetivo es proporcional a una variable de entrada (reventa ≈ razón × precio de agencia), modelar la razón. Un
-  árbol no extrapola en niveles (RMSE 8.98 contra 2.05 con la razón en autos más caros que los del entrenamiento) y la razón baja además la desviación entre
-  pliegues de 0.89 a 0.18. Y **un R² de prueba alto puede ser un accidente de la partición**: el 0.962 anterior se caía a 0.50 al quitar 2 duplicados; comparar
-  siempre todos los candidatos con la misma validación cruzada repetida.
+  árbol no extrapola en niveles (RMSE 8.98 contra 2.05 con la razón en autos más caros que los del entrenamiento; la regresión lineal con log-razón sigue
+  fallando: la razón solo no basta) y baja la desviación entre pliegues de 0.89 a 0.18. **Un R² de prueba aislado es poco fiable**: el 0.962 anterior y el 0.50
+  de la partición actual son los extremos del mismo bosque (mediana 0.935; el 0.50 es la peor de 100 particiones y **no** lo explican los 2 duplicados:
+  atribuirlo sin medirlo fue un error que la revisión corrigió). Repetir la partición con ≥ 100 semillas antes de afirmar una brecha, y no escribir "casi
+  duplica" si solo vale para la validación cruzada (1.7 a 1.9 veces) y no para las particiones de prueba (1.4 a 1.7).
 - **Pruebas de límites con valores literales**: leer los límites desde `Entrada.model_fields` hace que la prueba cambie junto con el código
   (en el 08, 7 mutaciones de límites sobrevivieron así). Escribir los límites esperados en la prueba. Una prueba de "fecha laxa" debe usar un
   valor que pasaría de verdad (un entero que sea medianoche UTC y esté dentro del rango), no uno que otra regla ya rechaza.
@@ -213,7 +216,7 @@ De menor a mayor complejidad; se trabajan en este orden y cada uno se marca al t
   aviso, límites de `Entrada`, estratificación, imputación, texto) y comprobar que alguna prueba falla. Las
   pruebas que solo leen el artefacto guardado no detectan cambios en `train.py`: añadir también pruebas
   estructurales sobre `candidatos()` / `dividir()`. Así se detectaron 8 pruebas débiles en el modelo 03.
-- Para avisar de extrapolación usar `core.modelos.fuera_de_rango` y guardar `rango=` en el artefacto (la usan los modelos 03 a 08; el 09 avisa por fecha y el 01 y el 10 son series sin `rango`). La matriz de confusión se pide con `metricas_clasificacion(..., orden=...)`.
+- Para avisar de extrapolación usar `core.modelos.fuera_de_rango` y guardar `rango=` en el artefacto (la usan los modelos 02 a 08; el 09 avisa por fecha y el 01 y el 10 son series sin `rango`). La matriz de confusión se pide con `metricas_clasificacion(..., orden=...)`.
 - **`cross_val_score` con etiquetas de texto**: el scorer `average_precision` falla y devuelve `nan` en silencio.
   Usar `make_scorer(average_precision_score, response_method="predict_proba", pos_label=...)` y siempre
   `error_score="raise"`.

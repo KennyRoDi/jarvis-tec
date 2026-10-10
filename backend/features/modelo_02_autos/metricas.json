@@ -113,14 +113,56 @@
     "experimento_extrapolacion": {
       "autos_de_entrenamiento": 271,
       "autos_caros_de_prueba": 28,
+      "regresión lineal": {
+        "rmse": 6.013,
+        "sesgo": 2.169
+      },
       "random forest": {
         "rmse": 8.978,
         "sesgo": -5.799
       },
+      "gradient boosting": {
+        "rmse": 9.499,
+        "sesgo": -6.455
+      },
       "random forest (razón)": {
         "rmse": 2.053,
         "sesgo": 0.297
+      },
+      "gradient boosting (razón)": {
+        "rmse": 1.922,
+        "sesgo": 0.768
+      },
+      "regresión lineal (log-razón)": {
+        "rmse": 5.352,
+        "sesgo": -2.039
       }
+    },
+    "experimento_particiones": {
+      "particiones": 100,
+      "random forest": {
+        "r2_media": 0.915,
+        "r2_mediana": 0.935,
+        "r2_minimo": 0.501,
+        "r2_menor_que_0_8": 5,
+        "rmse_medio": 1.352
+      },
+      "random forest (razón)": {
+        "r2_media": 0.969,
+        "r2_mediana": 0.972,
+        "r2_minimo": 0.915,
+        "r2_menor_que_0_8": 0,
+        "rmse_medio": 0.809
+      },
+      "la_razon_gana_en": 87
+    },
+    "experimento_sin_cada_variable": {
+      "year": 1.54,
+      "kms_driven": 0.78,
+      "owner": 0.788,
+      "fuel_type": 0.865,
+      "seller_type": 0.788,
+      "transmission": 0.794
     }
   },
   "entrada_ejemplo": {

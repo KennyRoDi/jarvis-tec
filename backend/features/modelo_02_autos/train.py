@@ -30,6 +30,7 @@ CATEGORICAS = ["fuel_type", "seller_type", "transmission"]
 VARIABLES = NUMERICAS + CATEGORICAS
 CON_RANGO = ["year", "present_price", "kms_driven"]  # la API avisa si una de estas queda fuera de lo visto en el entrenamiento
 SEMILLA = 42
+PARTICIONES = 100  # semillas del experimento de robustez a la partición
 PRECIO_ALTO = 15  # experimento de extrapolación: se entrena con present_price <= 15 y se prueba con los más caros
 
 # 1. Análisis del problema: estimar el precio de reventa (lakhs INR) a partir de las características del vehículo.
@@ -84,13 +85,13 @@ def explorar(df: pd.DataFrame, figuras: Path) -> None:
     print("Autos con precio de agencia mayor a 30:", int((df.present_price > 30).sum()), "| kms mayores a 200 000:", int((df.kms_driven > 200_000).sum()))
 
 
-def preprocesador() -> ColumnTransformer:
-    return ColumnTransformer([("num", StandardScaler(), NUMERICAS), ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAS)])
+def preprocesador(numericas=NUMERICAS, categoricas=CATEGORICAS) -> ColumnTransformer:
+    return ColumnTransformer([("num", StandardScaler(), list(numericas)), ("cat", OneHotEncoder(handle_unknown="ignore"), list(categoricas))])
 
 
-def armar(estimador) -> Pipeline:
+def armar(estimador, numericas=NUMERICAS, categoricas=CATEGORICAS) -> Pipeline:
     """4. Modelo: preprocesamiento + estimador en un único Pipeline (lo mismo se usa en la API)."""
-    return Pipeline([("preprocesador", preprocesador()), ("modelo", estimador)])
+    return Pipeline([("preprocesador", preprocesador(numericas, categoricas)), ("modelo", estimador)])
 
 
 def bosque() -> RandomForestRegressor:
@@ -119,6 +120,11 @@ def es_linea_base(nombre: str) -> bool:
     return "línea base" in nombre
 
 
+def elegibles() -> list[str]:
+    """Candidatos que pueden ser el modelo elegido: todos menos las líneas base."""
+    return [n for n in candidatos() if not es_linea_base(n)]
+
+
 def dividir(df: pd.DataFrame):
     """Partición 80/20 con semilla fija."""
     return train_test_split(df[VARIABLES], df[OBJETIVO], test_size=0.2, random_state=SEMILLA)
@@ -144,9 +150,41 @@ def evaluar(pipeline, X_test, y_test, figuras: Path | None = None) -> dict:
     return metricas
 
 
-def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = True) -> dict:
+def robustez_a_la_particion(df: pd.DataFrame, particiones: int = PARTICIONES) -> dict:
+    """Un solo R² de prueba con 299 autos es poco fiable: se repite la partición 80/20 con `particiones` semillas y se compara el bosque
+    en niveles con el de razón (misma prueba para los dos en cada semilla)."""
+    resultado = {nombre: {"r2": [], "rmse": []} for nombre in ("random forest", "random forest (razón)")}
+    for semilla in range(particiones):
+        X_train, X_test, y_train, y_test = train_test_split(df[VARIABLES], df[OBJETIVO], test_size=0.2, random_state=semilla)
+        for nombre, valores in resultado.items():
+            pred = candidatos()[nombre].fit(X_train, y_train).predict(X_test)
+            valores["r2"].append(float(r2_score(y_test, pred)))
+            valores["rmse"].append(float(np.sqrt(mean_squared_error(y_test, pred))))
+    salida = {"particiones": particiones}
+    for nombre, valores in resultado.items():
+        r2 = np.array(valores["r2"])
+        salida[nombre] = {"r2_media": round(float(r2.mean()), 3), "r2_mediana": round(float(np.median(r2)), 3), "r2_minimo": round(float(r2.min()), 3),
+                          "r2_menor_que_0_8": int((r2 < 0.8).sum()), "rmse_medio": round(float(np.mean(valores["rmse"])), 3)}
+    salida["la_razon_gana_en"] = int((np.array(resultado["random forest (razón)"]["rmse"]) < np.array(resultado["random forest"]["rmse"])).sum())
+    return salida
+
+
+def sin_cada_variable(X_train, y_train, validacion) -> dict:
+    """RMSE de validación cruzada del modelo de razón al quitar una variable cada vez (el precio de agencia no se puede quitar: es la base de la razón)."""
+    resultado = {}
+    for variable in (v for v in VARIABLES if v != "present_price"):
+        numericas = [v for v in NUMERICAS if v != variable]
+        categoricas = [v for v in CATEGORICAS if v != variable]
+        modelo = RazonAlPrecioActual(armar(bosque(), numericas, categoricas))
+        r = cross_validate(modelo, X_train, y_train, cv=validacion, scoring="neg_root_mean_squared_error")
+        resultado[variable] = round(float(-r["test_score"].mean()), 3)
+    return resultado
+
+
+def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = True, completo: bool = True) -> dict:
     """Etapas 4 y 5 completas, **sin escribir nada en disco** si `figuras` es None: las pruebas lo reentrenan y
-    exigen reproducir exactamente lo publicado (metricas.json y el artefacto)."""
+    exigen reproducir exactamente lo publicado (metricas.json y el artefacto). `completo=False` omite los experimentos largos
+    (robustez a la partición y variables), que no influyen en la selección ni en el modelo."""
     log = print if imprimir else (lambda *a, **k: None)
     X_train, X_test, y_train, y_test = dividir(df)
 
@@ -158,7 +196,7 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
         comparacion[nombre] = {"cv_rmse": round(float(-r["test_rmse"].mean()), 3), "cv_rmse_desv": round(float(r["test_rmse"].std()), 3),
                                "cv_r2": round(float(r["test_r2"].mean()), 3)}
         log(f"{nombre:36s} RMSE cv = {-r['test_rmse'].mean():.3f} ± {r['test_rmse'].std():.3f}   R² cv = {r['test_r2'].mean():.3f}")
-    ganador = min((n for n in comparacion if not es_linea_base(n)), key=lambda n: comparacion[n]["cv_rmse"])
+    ganador = min(elegibles(), key=lambda n: comparacion[n]["cv_rmse"])
     log(f"\nModelo elegido: {ganador}")
     modelo = candidatos()[ganador].fit(X_train, y_train)
 
@@ -176,12 +214,18 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
     # Experimento de extrapolación: se entrena solo con autos de precio de agencia <= PRECIO_ALTO y se prueba con los más caros.
     barato = df.present_price <= PRECIO_ALTO
     experimento = {"autos_de_entrenamiento": int(barato.sum()), "autos_caros_de_prueba": int((~barato).sum())}
-    for nombre in ("random forest", ganador):
+    for nombre in elegibles():
         ajustado = candidatos()[nombre].fit(df[barato][VARIABLES], df[barato][OBJETIVO])
         pred, real = ajustado.predict(df[~barato][VARIABLES]), df[~barato][OBJETIVO]
         experimento[nombre] = {"rmse": round(float(np.sqrt(mean_squared_error(real, pred))), 3), "sesgo": round(float((pred - real).mean()), 3)}
     metricas["experimento_extrapolacion"] = experimento
     log(f"Extrapolación a autos caros: {experimento}")
+
+    if completo:
+        metricas["experimento_particiones"] = robustez_a_la_particion(df)
+        log(f"Robustez a la partición: {metricas['experimento_particiones']}")
+        metricas["experimento_sin_cada_variable"] = sin_cada_variable(X_train, y_train, validacion)
+        log(f"Sin cada variable (RMSE de validación cruzada): {metricas['experimento_sin_cada_variable']}")
 
     # Despliegue: las métricas son las de la partición, pero con tan pocos datos el modelo que sirve la API se reentrena con todos.
     final = candidatos()[ganador].fit(df[VARIABLES], df[OBJETIVO])

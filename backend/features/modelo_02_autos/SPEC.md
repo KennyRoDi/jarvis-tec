@@ -23,7 +23,7 @@
 ## Enfoque sugerido
 
 - ✅ `Pipeline` (StandardScaler + OneHotEncoder) y 8 candidatos comparados con validación cruzada repetida (5 × 3) solo con el entrenamiento; 2 líneas base (precio medio y regla de depreciación).
-- ✅ El modelo elegido es un **Random Forest que aprende la razón reventa / precio de agencia** (`razon.py`): casi duplica la precisión del bosque en niveles y puede extrapolar a autos más caros.
+- ✅ El modelo elegido es un **Random Forest que aprende la razón reventa / precio de agencia** (`razon.py`): reduce a casi la mitad el error de validación cruzada del bosque en niveles (1.7 a 1.9 veces), gana en 87 de 100 particiones y puede extrapolar a autos más caros.
 - ✅ Se reentrena con los 299 autos para servir; la API avisa del rango y de las categorías con casi ningún ejemplo.
 
 ## Contrato del endpoint
@@ -33,7 +33,7 @@
 - **Salida:** `prediccion` número en lakhs INR.
 - **¿Se ejecuta solo con la voz?** No: requiere 7 datos. El comando abre el formulario prellenado con `entrada_ejemplo`.
 
-La `Entrada` es estricta (sin campos extra ni tipos laxos); de ahí sale el formulario de la interfaz (`esquema_entrada`).
+La `Entrada` es estricta (sin campos extra ni tipos laxos; el precio de agencia va de 0.1 a 150 lakhs); de ahí sale el formulario de la interfaz (`esquema_entrada`).
 
 ## Comandos de voz (`MODELO_INFO["comandos"]`)
 
@@ -45,7 +45,7 @@ Frases cortas y en minúscula; no deben coincidir con las de otro modelo.
 
 ## Resultado (2026-10-10)
 
-Random Forest sobre la razón reventa / agencia: RMSE de prueba 1.09 lakhs (IC 95 % 0.79–1.34), R² 0.954 (0.87–0.98) y R² de validación cruzada 0.971, frente a 0.89 del bosque en niveles. Corrige el R² de 0.962 publicado antes, que dependía de la partición. Detalle en `analisis.md`.
+Random Forest sobre la razón reventa / agencia: RMSE de prueba 1.09 lakhs (IC 95 % 0.79–1.34), R² 0.954 (0.87–0.98) y R² de validación cruzada 0.971, frente a 0.89 del bosque en niveles. El R² de 0.962 publicado antes dependía de la partición: con la actual el bosque en niveles saca 0.50, la peor de 100 particiones (mediana 0.935); la razón saca 0.969 de media (mínimo 0.915). Detalle en `analisis.md`.
 
 ## Archivos
 

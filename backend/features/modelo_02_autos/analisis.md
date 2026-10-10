@@ -45,7 +45,7 @@ depende sobre todo de la antigüedad (la mediana es de 0.22 en los autos de 2003
   casi no se asocia al precio por sí solo porque está mezclado con la antigüedad (correlación de −0.53 con el año).
 - `figuras/present_vs_selling.png`: la relación es aproximadamente lineal, pero con mucha más dispersión en los autos caros. Los diésel tienen una mediana de reventa de 7.6 lakhs y los de gasolina de 2.65, porque
   también son modelos con precio de agencia más alto (10.4 frente a 4.6 de mediana).
-- `figuras/razon_por_anio.png`: **la razón de reventa sube de forma regular con el año** (mediana de 0.22 en 2003, 0.49 en 2012, 0.72 en 2015 y 0.91 en 2017). Casi no depende del combustible, la transmisión ni el tipo de vendedor
+- `figuras/razon_por_anio.png`: **la razón de reventa sube con el año desde 2008** (mediana de 0.27 en 2008, 0.49 en 2012, 0.72 en 2015 y 0.91 en 2017; antes de 2008 hay 1 a 4 autos por año y no es monótona). Casi no depende del combustible, la transmisión ni el tipo de vendedor
   (medianas de 0.62 a 0.67, salvo el gas natural con solo 2 autos).
 - **Valores extremos.** Un auto tiene precio de agencia de 92.6 lakhs (un Land Cruiser) y 9 superan los 30 lakhs; 2 tienen más de 200 000 km (uno de ellos, con 500 000 km, es un scooter de 0.52 lakhs de agencia). Son valores posibles y se conservaron, pero
   son los que ponen a prueba a un modelo que no extrapola (sección 5).
@@ -69,7 +69,7 @@ depende sobre todo de la antigüedad (la mediana es de 0.22 en los autos de 2003
 | Regresión lineal (log-razón)        | El logaritmo de la razón; el precio nunca es negativo                                        |
 
 **Por qué la razón.** Un árbol de decisión es constante por tramos [Hastie2009]: nunca predice por encima del mayor precio que vio. Pero el precio de agencia crece sin límite en el uso real (hay autos de 90 lakhs).
-La razón, en cambio, es una cantidad acotada, casi independiente de la escala del auto, y la reventa se obtiene multiplicándola por el precio de agencia. Este cambio no es un ajuste ad hoc de hiperparámetros:
+La razón, en cambio, es una cantidad acotada (de 0.11 a 0.99 en los datos) y mucho menos dependiente de la escala: su mediana es de 0.66 en los autos de hasta 15 lakhs de agencia y de 0.48 en los más caros, es decir, no es constante pero varía poco frente a los precios. La reventa se obtiene multiplicándola por el precio de agencia. Este cambio no es un ajuste ad hoc de hiperparámetros:
 cambia la **pregunta** que aprende el modelo, y se evaluó con la misma validación cruzada que los demás.
 
 **Reentrenamiento final.** Las métricas son las de la partición 80/20, pero con solo 299 autos el modelo que sirve la API se **reentrena con todos** para aprovecharlos.
@@ -89,50 +89,72 @@ cambia la **pregunta** que aprende el modelo, y se evaluó con la misma validaci
 | Gradient Boosting (razón)            | 0.82 ± 0.17     | 0.970 |
 | Regresión lineal (log-razón)         | 1.16 ± 0.75     | 0.937 |
 
-Modelar la razón **reduce a casi la mitad el error** del bosque en niveles (0.79 frente a 1.51) y, sobre todo, **estabiliza** el resultado: la desviación entre pliegues baja de 0.89 a 0.18, porque en niveles el error depende de
-que un auto muy caro caiga en el pliegue de validación. Los dos modelos de razón con árboles (0.79 y 0.82) no se distinguen entre sí; se eligió el Random Forest por tener el menor valor.
+Modelar la razón **reduce a casi la mitad el error de validación cruzada** del bosque en niveles (0.79 frente a 1.51, 1.9 veces menos) y **estabiliza** el resultado: la desviación entre pliegues baja de 0.89 a 0.18, porque en niveles el error depende de
+que un auto muy caro caiga en el pliegue de validación. Los dos modelos de razón con árboles (0.79 y 0.82) no se distinguen entre sí; se eligió el Random Forest por tener el menor valor, pero con otras semillas de la validación cruzada Gradient Boosting gana a veces: es un empate.
 
 **Conjunto de prueba (60 autos):**
 
-| Modelo                         | R²     | MAE (lakhs) | RMSE (lakhs) |
-|--------------------------------|--------|-------------|--------------|
-| Precio medio (línea base)      | −0.000 | 3.33        | 5.08         |
-| Regla de depreciación (línea base) | 0.555 | 1.81        | 3.39         |
-| Random Forest en niveles       | 0.501  | 1.50        | 3.59         |
-| Regresión lineal               | 0.753  | 1.47        | 2.52         |
-| **Random Forest (razón), elegido** | **0.954** | **0.70** | **1.09**  |
+| Modelo                              | R²     | MAE (lakhs) | RMSE (lakhs) |
+|-------------------------------------|--------|-------------|--------------|
+| Precio medio (línea base)           | −0.000 | 3.33        | 5.08         |
+| Regla de depreciación (línea base)  | 0.554  | 1.81        | 3.39         |
+| Regresión lineal                    | 0.753  | 1.47        | 2.52         |
+| Random Forest en niveles            | 0.501  | 1.50        | 3.59         |
+| Gradient Boosting en niveles        | 0.695  | 1.38        | 2.81         |
+| **Random Forest (razón), elegido**  | **0.954** | **0.70** | **1.09**   |
+| Gradient Boosting (razón)           | 0.965  | 0.59        | 0.95         |
+| Regresión lineal (log-razón)        | 0.963  | 0.60        | 0.97         |
 
-Con intervalos de confianza del 95 % por bootstrap: RMSE 0.79 a 1.34, MAE 0.50 a 0.91 y R² 0.87 a 0.98. La amplitud del intervalo del R² (0.11) recuerda que son solo 60 autos y que **solo uno** de ellos supera los 15 lakhs de reventa.
-En `figuras/real_vs_predicho.png` los autos de 8 a 13 lakhs quedan casi todos por debajo de la diagonal: el modelo los subestima un poco. El Random Forest en niveles (0.501) quedó muy por debajo de su R² de validación cruzada (0.89): no es un fallo
-de la prueba sino de ese modelo, que no extrapola (ver abajo).
+El modelo elegido **no es el mejor de la prueba**: Gradient Boosting y la regresión log-razón sacan un poco más. Pero la selección se hizo con la validación cruzada del entrenamiento, no con la prueba, y las diferencias entre los tres modelos de razón
+están dentro del ruido de 60 autos. Con intervalos de confianza del 95 % por bootstrap, el elegido tiene RMSE 0.79 a 1.34, MAE 0.50 a 0.91 y R² 0.87 a 0.98; solo uno de los 60 autos supera los 15 lakhs de reventa.
+En `figuras/real_vs_predicho.png` los autos de 8 a 13 lakhs quedan casi todos por debajo de la diagonal (7 de 10): el modelo los subestima algo, en parte por la regresión a la media.
 
-**Corrección de un resultado anterior.** La primera versión de este modelo publicaba un R² de prueba de 0.962 con el Random Forest en niveles. Ese número dependía de la partición (se calculó con los duplicados y otra partición de las filas): con los duplicados quitados el mismo modelo saca
-0.50 en la prueba y su validación cruzada es de 0.89 con una desviación enorme. La cifra honesta del bosque en niveles es la de la validación cruzada, y se **reemplazó por el modelo de razón**, mejor y mucho más estable.
+**Robustez a la partición.** Un solo R² de prueba con 299 autos es poco fiable, y el de la semilla 42 lo muestra. Se repitió la partición 80/20 con 100 semillas, con la misma prueba para el bosque en niveles y el de razón:
+
+| Modelo                  | R² medio | R² mediana | R² mínimo | Semillas con R² < 0.8 | RMSE medio |
+|-------------------------|----------|------------|-----------|------------------------|------------|
+| Random Forest (niveles) | 0.915    | 0.935      | **0.501** | 5 de 100               | 1.35       |
+| Random Forest (razón)   | 0.969    | 0.972      | 0.915     | 0 de 100               | 0.81       |
+
+El 0.50 del bosque en niveles con la semilla 42 es **la peor de las 100 particiones**, no lo típico, y los duplicados no lo explican (quitarlos no empeora nada). La razón gana en 87 de las 100 particiones y, además, casi no oscila. Conclusión honesta: la ventaja de la razón sobre los niveles
+es real y robusta (entre 1.7 y 1.9 veces en la validación cruzada según la semilla, y 1.7 veces en el RMSE medio de las particiones de prueba), pero **no** es de "0.96 contra 0.50".
+
+**La primera versión de este modelo** publicaba un R² de prueba de 0.962 con el bosque en niveles. Con la partición actual (sin duplicados, misma semilla) ese mismo bosque saca 0.50, el peor caso del experimento anterior: el R² de una sola prueba dependía de qué autos caían en ella. Por eso se reemplazó por una comparación de todos los candidatos con la misma
+validación cruzada repetida y por esta tabla de robustez.
 
 **Experimento de extrapolación.** Se entrenó solo con los 271 autos de precio de agencia menor o igual a 15 lakhs y se probó con los 28 más caros:
 
-| Modelo               | RMSE (lakhs) | Sesgo (predicho − real) |
-|----------------------|--------------|--------------------------|
-| Random Forest (niveles) | 8.98      | −5.80                    |
-| Random Forest (razón)   | 2.05      | +0.30                    |
+| Modelo                         | RMSE (lakhs) | Sesgo (predicho − real) |
+|--------------------------------|--------------|--------------------------|
+| Regresión lineal               | 6.01         | +2.17                    |
+| Random Forest (niveles)        | 8.98         | −5.80                    |
+| Gradient Boosting (niveles)    | 9.50         | −6.46                    |
+| Random Forest (razón)          | 2.05         | +0.30                    |
+| Gradient Boosting (razón)      | 1.92         | +0.77                    |
+| Regresión lineal (log-razón)   | 5.35         | −2.04                    |
 
-El bosque en niveles **subestima en promedio casi 6 lakhs** a los autos caros, porque no puede predecir más allá de lo que vio; el de razón casi no tiene sesgo. Es la razón por la que la API puede estimar un auto de 90 lakhs de agencia con sentido.
+Los árboles en niveles **subestiman en promedio 6 lakhs** a los autos caros porque no pueden predecir más allá de lo que vieron; los de razón casi no tienen sesgo. Pero la razón sola no basta: la regresión lineal con log-razón sigue extrapolando mal. Es una propiedad de combinar
+la razón con un ensamble de árboles, y es la que permite que la API estime un auto de 90 lakhs de agencia con sentido (y no más de 35 lakhs, el máximo que vio el entrenamiento).
+
+**Qué variables pesan.** Se midió el RMSE de validación cruzada del modelo de razón quitando una variable a la vez (el precio de agencia no se puede quitar: es la base de la razón). Sin el año el error pasa de 0.79 a 1.54; sin el combustible, a 0.87; sin el kilometraje, los dueños, el vendedor o la transmisión
+casi no cambia (0.78 a 0.79). El año explica casi toda la depreciación; el combustible aporta algo, y las demás variables casi nada medible.
 
 ## 6. Conclusión (0.5 pts)
 
 Con siete datos básicos del auto se puede estimar su precio de reventa con un error medio de unos 0.7 lakhs (alrededor de 70 000 rupias) y un R² de validación cruzada de 0.97, frente a un error de 3.3 lakhs al predecir el precio medio y de 1.8 al aplicar la regla "vale dos tercios".
-La información que más pesa es el precio de agencia, y el año explica casi toda la depreciación.
+El precio de agencia es la base y el año explica casi toda la depreciación.
 
-El hallazgo principal es de modelado: **cambiar el objetivo de precio a razón** (reventa / agencia) casi duplica la precisión, estabiliza el resultado y permite estimar autos más caros que cualquiera del entrenamiento. El hallazgo metodológico es que un R² de prueba alto puede ser un
-accidente de la partición: se corrigió el 0.962 anterior comparando todos los candidatos con la misma validación cruzada.
+El hallazgo principal es de modelado: **cambiar el objetivo de precio a razón** (reventa / agencia) reduce el error de validación cruzada a casi la mitad, hace el resultado mucho más estable entre particiones y, combinado con un ensamble de árboles, permite estimar autos más caros que cualquiera del
+entrenamiento. El hallazgo metodológico es que un R² de prueba aislado es poco fiable con 299 autos: el 0.962 publicado antes y el 0.50 de la partición actual del mismo modelo son los dos extremos de lo que ese bosque puede dar según qué autos caigan en la prueba.
 
-**Limitaciones.** (1) Son 299 autos de un solo mercado (India, hasta 2018): no sirve para otros países ni para autos nuevos o eléctricos, y el año de fabricación se compara con autos de 2003 a 2018. (2) Los autos de gas natural (2) y con tres dueños (1) casi no tienen ejemplos: la API avisa que la
+**Limitaciones.** (1) Son 299 autos de un solo mercado (India, 2003 a 2018): no sirve para otros países ni para autos nuevos o eléctricos. (2) Los autos de gas natural (2) y con tres dueños (1) casi no tienen ejemplos: la API avisa que la
 estimación es poco confiable. (3) La API avisa también cuando el año, el kilometraje o el precio de agencia están fuera del rango del entrenamiento. (4) Con 60 autos de prueba, y solo uno de más de 15 lakhs, las métricas son ruidosas: los intervalos
-son amplios y las diferencias entre Random Forest y Gradient Boosting de razón no son concluyentes. (5) El precio de agencia "actual" lo da el usuario y no se verifica. (6) El modelo subestima algo los autos de 8 a 13 lakhs.
+son amplios y las diferencias entre los tres modelos de razón no son concluyentes. (5) El precio de agencia "actual" lo da el usuario y no se verifica. (6) El modelo subestima algo los autos de 8 a 13 lakhs. (7) Por construcción el precio estimado **nunca supera al de agencia** y la razón aprendida rara vez baja de 0.1: un auto
+de 1990 con un millón de kilómetros se valora en alrededor del 20 % de su precio de agencia; esos casos están fuera de lo visto y la API lo avisa. Por eso el precio de agencia mínimo permitido es 0.1 lakhs.
 
 ## Referencias (en `docs_latex/referencias.bib`)
 
-- **[CarDekho2018autos]** Conjunto de datos *car data.csv* (autos usados, CarDekho). Copia en GitHub: https://raw.githubusercontent.com/amankharwal/Website-data/master/car%20data.csv *(falta confirmar el autor y el año del conjunto original en Kaggle)*
+- **[CarDekho2018autos]** Conjunto de datos *car data.csv* (autos usados de CarDekho; en Kaggle, dentro del dataset *Vehicle dataset from CarDekho* del usuario nehalbirla). Copia en GitHub: https://raw.githubusercontent.com/amankharwal/Website-data/master/car%20data.csv *(falta confirmar el nombre del autor y el año)*
 - **[Breiman2001]** Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
 - **[Friedman2001]** Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. https://doi.org/10.1214/aos/1013203451
 - **[Hastie2009]** Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The Elements of Statistical Learning* (2.ª ed.). Springer. https://doi.org/10.1007/978-0-387-84858-7

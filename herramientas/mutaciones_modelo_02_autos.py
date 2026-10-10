@@ -1,6 +1,5 @@
 R, T, Z = "router.py", "train.py", "razon.py"
-# Mutantes equivalentes (se declaran): "se puede elegir la línea base" (nunca tiene el menor RMSE) y "selección con R2" (el bosque de razón también
-# gana por R2). El recorte a cero se prueba con un caso real (la razón predicha nunca es negativa), no con una mutación.
+# Mutante equivalente (se declara): "selección con R2" (el bosque de razón también gana por R2 con estos datos: 0.971 contra 0.970, casi empate). El recorte a cero se prueba con un caso real (la razón predicha nunca es negativa), no con una mutación.
 M = [
  # --- razon.py ---
  (Z, "razón multiplicada en el ajuste", 'razon = np.asarray(y, dtype=float) / X["present_price"].to_numpy(dtype=float)', 'razon = np.asarray(y, dtype=float) * X["present_price"].to_numpy(dtype=float)'),
@@ -59,7 +58,7 @@ M = [
  (T, "una repetición de validación", "RepeatedKFold(n_splits=5, n_repeats=3,", "RepeatedKFold(n_splits=5, n_repeats=1,"),
  (T, "3 pliegues de validación", "RepeatedKFold(n_splits=5, n_repeats=3,", "RepeatedKFold(n_splits=3, n_repeats=3,"),
  (T, "se elige el peor", "ganador = min(", "ganador = max("),
- (T, "se puede elegir la línea base", "for n in comparacion if not es_linea_base(n)), key", "for n in comparacion), key"),
+ (T, "se puede elegir la línea base", "return [n for n in candidatos() if not es_linea_base(n)]", "return [n for n in candidatos()]"),
  (T, "selección con R2", 'key=lambda n: comparacion[n]["cv_rmse"])', 'key=lambda n: -comparacion[n]["cv_r2"])'),
  (T, "selección con la prueba", "r = cross_validate(pipe, X_train, y_train,", "r = cross_validate(pipe, df[VARIABLES], df[OBJETIVO],"),
  (T, "línea base de la media con la regla", 'candidatos()["precio medio (línea base)"].fit(X_train, y_train).predict(X_test))', 'candidatos()["regla de depreciación (línea base)"].fit(X_train, y_train).predict(X_test))'),
@@ -75,4 +74,19 @@ M = [
  (T, "entender cuenta mal", "Filas crudas: {n_crudo}  Filas sin duplicados: {len(df)}", "Filas crudas: {len(df)}  Filas sin duplicados: {n_crudo}"),
  (T, "razón con otra mediana", "razon.median():.2f", "razon.mean():.2f"),
  (T, "pureza: entrenar escribe las figuras", "metricas = evaluar(modelo, X_test, y_test, figuras)", 'metricas = evaluar(modelo, X_test, y_test, figuras or CARPETA / "figuras")'),
+ # --- añadidas tras la verificación independiente ---
+ (R, "precio de agencia desde cero", "present_price: float = Field(ge=0.1,", "present_price: float = Field(gt=0,"),
+ (R, "el aviso de rango reemplaza el precio", 'texto += " Atención: el año, el kilometraje', 'texto = " Atención: el año, el kilometraje'),
+ (R, "el aviso de gas natural reemplaza el precio", 'texto += " Atención: hay muy pocos', 'texto = " Atención: hay muy pocos'),
+ (R, "porcentaje truncado", "porcentaje = round(valor / entrada.present_price * 100)", "porcentaje = int(valor / entrada.present_price * 100)"),
+ (Z, "el precio de agencia se recorta a 100", ' * X["present_price"].to_numpy(dtype=float)\n', ' * np.minimum(X["present_price"].to_numpy(dtype=float), 100)\n'),
+ (Z, "mixin en el orden equivocado", "class RazonAlPrecioActual(RegressorMixin, BaseEstimator):", "class RazonAlPrecioActual(BaseEstimator, RegressorMixin):"),
+ (T, "robustez con 50 particiones", "PARTICIONES = 100", "PARTICIONES = 50"),
+ (T, "la razón gana al revés", 'salida["la_razon_gana_en"] = int((np.array(resultado["random forest (razón)"]["rmse"]) < ', 'salida["la_razon_gana_en"] = int((np.array(resultado["random forest (razón)"]["rmse"]) > '),
+ (T, "robustez con las mismas semillas desplazadas", "for semilla in range(particiones):", "for semilla in range(1, particiones + 1):"),
+ (T, "robustez mide el R2 del otro modelo", 'valores["rmse"].append(float(np.sqrt(mean_squared_error(y_test, pred))))', 'valores["rmse"].append(float(np.sqrt(mean_absolute_error(y_test, pred))))'),
+ (T, "sin cada variable quita también el precio de agencia", "for variable in (v for v in VARIABLES if v != \"present_price\"):", "for variable in VARIABLES:"),
+ (T, "sin cada variable no quita nada", "numericas = [v for v in NUMERICAS if v != variable]", "numericas = list(NUMERICAS)"),
+ (T, "extrapolación solo con dos modelos", "for nombre in elegibles():\n        ajustado", 'for nombre in ("random forest", ganador):\n        ajustado'),
+ (T, "los experimentos largos se hacen siempre", "    if completo:\n", "    if True:\n"),
 ]
