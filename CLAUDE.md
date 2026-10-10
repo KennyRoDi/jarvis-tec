@@ -26,7 +26,7 @@ El desarrollo de los modelos se pausó por límite de cuota. **Antes de seguir, 
 | #13 | `feature/correcciones-05-06`     | `feature/modelo-02-autos-seguimiento` | correcciones de 05 y 06 tras su re-verificación |
 | #16 | `feature/cierre-pendientes-modelos` | `feature/correcciones-05-06`   | `serie.py` a `core/`, referencias y unidades verificadas |
 
-Fusionar en orden #1 → #11, #13 y #16 (#12, #14 y #15 son de la interfaz y no van en esta pila); tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
+Fusionar en orden #1 → #11, #13 y #16 (#12 y #14 son de la interfaz y no van en esta pila); tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
 piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
 
 **Pendiente, en este orden:**
