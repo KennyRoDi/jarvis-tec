@@ -23,14 +23,16 @@ El desarrollo de los modelos se pausó por límite de cuota. **Antes de seguir, 
 | #9 | `feature/modelo-10-sp500`         | `feature/modelo-01-bitcoin`       | 10 sp500          |
 | #10 | `feature/seguimiento-08-09-03`   | `feature/modelo-10-sp500`         | seguimiento 08, 09, 03 |
 | #11 | `feature/modelo-02-autos-seguimiento` | `feature/seguimiento-08-09-03` | rehechura del 02 |
+| #12 | `feature/correcciones-05-06`     | `feature/modelo-02-autos-seguimiento` | correcciones de 05 y 06 tras su re-verificación |
 
-Fusionar en orden #1 → #11; tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
+Fusionar en orden #1 → #12; tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
 piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
 
 **Pendiente, en este orden:**
 1. **Los 10 modelos están entrenados y cada uno tiene su notebook de Colab** (sin fusionar). Falta la interfaz, voz, visión y LaTeX (punto 4).
-2. **Re-verificar el 05 y el 06 con un subagente independiente**: tras su última revisión cambiaron (05: se quitó el `bmi`, ganó la
-   regresión logística, umbrales 0.11 y 0.045; 06: el ALP volvió a entrar y se quitó el sexo); solo se comprobaron con pruebas y mutaciones propias.
+2. **El 05 y el 06 se re-verificaron** con subagentes independientes y el PR #12 aplica sus hallazgos: cifras de estabilidad con 30 particiones
+   (`experimento_particiones`; el recall de 0.64 del 05 es de los más favorables, mediana 0.48), `SPEC.md` del 06 actualizado, leyenda del donante del 06
+   que ya no tranquiliza con puntajes bajos o valores fuera de rango, edad entera en `entrada_ejemplo` y límites de `Entrada` con valores literales.
 3. **PR de seguimiento #10** (`feature/seguimiento-08-09-03`, base `feature/modelo-10-sp500`): lleva a los modelos 08, 09 y 03 lo aprendido
    después (`entrenar()` pura + prueba `reproduce`, `Entrada` estricta, `core.fuera_de_rango` y control de mutaciones; en el 03 se quitó
    `SVC(probability=True)`). **Queda pendiente** mover `serie.py`, copiado hoy en los modelos 01 y 10, a `core/`.
@@ -205,6 +207,10 @@ De menor a mayor complejidad; se trabajan en este orden y cada uno se marca al t
   de la partición actual son los extremos del mismo bosque (mediana 0.935; el 0.50 es la peor de 100 particiones y **no** lo explican los 2 duplicados:
   atribuirlo sin medirlo fue un error que la revisión corrigió). Repetir la partición con ≥ 100 semillas antes de afirmar una brecha, y no escribir "casi
   duplica" si solo vale para la validación cruzada (1.7 a 1.9 veces) y no para las particiones de prueba (1.4 a 1.7).
+- **Una cifra favorable no es la típica** (modelos 05 y 06): antes de escribir "el publicado está en el medio" o "es la más desfavorable", repetir el
+  procedimiento completo con ≥ 30 semillas y guardar mínimo, mediana y máximo en `metricas.json` (`experimento_particiones`). Con 30 particiones, el recall
+  de 0.64 del 05 resultó ser de los 5 mejores (mediana 0.48) y el F1 de 0.580 del 06 no era el peor (6 particiones por debajo). Probar también
+  los umbrales de las leyendas del texto con filas reales de cada tramo de confianza.
 - **Pruebas de límites con valores literales**: leer los límites desde `Entrada.model_fields` hace que la prueba cambie junto con el código
   (en el 08, 7 mutaciones de límites sobrevivieron así). Escribir los límites esperados en la prueba. Una prueba de "fecha laxa" debe usar un
   valor que pasaría de verdad (un entero que sea medianoche UTC y esté dentro del rango), no uno que otra regla ya rechaza.

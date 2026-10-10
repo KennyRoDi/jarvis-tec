@@ -152,12 +152,14 @@ casos y la precisión (20.5 %) es 4.2 veces la tasa base (4.9 %). Con el umbral 
 | Moderado (0.045 ≤ p < 0.11)  | 157       | 9       | 5.7 %     |
 | Alto (p ≥ 0.11)              | 156       | 32      | 20.5 %    |
 
-**Los umbrales y el recall son sensibles al azar.** Con la misma partición, al cambiar solo la semilla de los
-pliegues que se usan para calcular los umbrales, el umbral F1 varió entre 0.10 y 0.14 (la curva de F1 es una
-meseta: elegir 0.11 es casi arbitrario dentro de ese rango), y el recall de prueba con él, entre 0.58 y 0.72 (el
-publicado, 0.64, está en el medio). El umbral de sensibilidad fue más estable (0.045 a 0.05) y su recall de prueba
-estuvo entre 0.80 y 0.82. Con otra partición de los datos, las diferencias serían mayores. Es razonable esperar que
-el umbral de sensibilidad detecte entre 7 y 8 de cada 10 casos, no más.
+**Los umbrales y el recall son sensibles a la partición, y el 0.64 publicado es de los más favorables.** Se repitió todo el
+procedimiento (partición estratificada, ajuste de la regresión logística elegida y cálculo de los dos umbrales con validación
+cruzada) con 30 semillas distintas (`experimento_particiones`). El umbral F1 varió entre 0.10 y 0.16 (mediana 0.13; la curva de
+F1 es una meseta y elegir 0.11 es casi arbitrario) y **el recall de prueba con él entre 0.28 y 0.68, con mediana 0.48**: solo 5 de las
+30 particiones igualan o superan el 0.64 publicado, de modo que con el umbral F1 se debe esperar detectar alrededor de la mitad de los
+casos y no 6 de cada 10. El umbral de sensibilidad fue más estable (0.04 a 0.05) y su recall de prueba osciló entre 0.66 y 0.92
+(mediana 0.84; 23 de 30 particiones alcanzan al menos 0.80): se debe esperar detectar alrededor de 8 de cada 10 casos, con
+un rango plausible de 7 a 9.
 
 **Calibración** (`figuras/evaluacion.png`): las probabilidades predichas coinciden en general con las frecuencias
 reales; por ejemplo, donde el modelo predice en promedio 16.9 % la tasa real es 18.5 %. En el tramo de 4.9 % predicho la
@@ -169,7 +171,8 @@ Con cuatro datos clínicos es posible ordenar a los pacientes por riesgo de ACV 
 0.78–0.90), y el riesgo estimado es una probabilidad calibrada y no un simple sí o no. La **edad explica casi todo
 el poder predictivo** (AUC 0.834 por sí sola): la hipertensión, la enfermedad cardíaca y la glucosa aportan una
 mejora pequeña. Un nivel de riesgo bajo, moderado o alto es más útil en un tamizaje que una única clasificación: el
-umbral de sensibilidad detecta alrededor de 7 a 8 de cada 10 casos, y el de F1 prioriza la precisión.
+umbral de sensibilidad detecta alrededor de 8 de cada 10 casos (mediana de 30 particiones, con un mínimo de 0.66), y el de F1 prioriza la precisión a
+costa de detectar solo la mitad (mediana de 0.48; el 0.64 publicado es una de las particiones más favorables).
 
 Los hallazgos metodológicos principales fueron (1) que la exactitud engaña (95.1 % sin detectar a nadie), (2) que el
 `bmi` faltante es un artefacto informativo que **se filtraba al modelo a través de la imputación**, sin que nadie lo

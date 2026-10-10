@@ -48,7 +48,7 @@ Frases cortas y en minúscula; no deben coincidir con las de otro modelo.
 
 ## Resultado (2026-10-09)
 
-Random Forest (343 KB), 11 variables (sin `ALP`, artefacto), clases ponderadas. Prueba (122 personas, solo 4–6 casos por clase de enfermedad): exactitud 0.934, F1 macro 0.640 (IC 95 % 0.41–0.82) frente a 0.234; especificidad 1.0 y sensibilidad 0.67 (enfermedad contra donante); cirrosis se reconoce (recall 0.75 fuera de muestra) y hepatitis casi no (0.11). Las poblaciones de origen difieren (donantes ≥ 32 años). No es un diagnóstico. Detalle en `analisis.md`.
+Random Forest (≈ 311 KB), 11 variables (edad y 10 análisis, **con `ALP`**: su ausencia en los pacientes resultó señal y no artefacto; sin sexo), clases ponderadas. Prueba (122 personas, solo 4–6 casos por clase de enfermedad): exactitud 0.926, F1 macro 0.580 (IC 95 % 0.37–0.75) frente a 0.234; especificidad 1.0 y sensibilidad 0.60 (enfermedad contra donante); recall de prueba cirrosis 0.67, fibrosis 0.25 y hepatitis 0.20. **Estas cifras de una sola partición son muy inestables**: con 30 particiones el F1 macro de prueba va de 0.49 a 0.81 (mediana 0.66) y el recall mediano es 0.83 (cirrosis), 0.50 (fibrosis) y 0.40 (hepatitis). Las poblaciones de origen difieren (donantes ≥ 32 años) y la edad no aporta al entrenar solo con ≥ 32 años. No es un diagnóstico. Detalle en `analisis.md`.
 
 ## Archivos
 

@@ -48,7 +48,7 @@ Frases cortas y en minúscula; no deben coincidir con las de otro modelo.
 
 ## Resultado (2026-10-09)
 
-Regresión logística (4 variables; el `bmi` se excluyó porque su aporte era un artefacto). Prueba (1 022 pacientes, 50 con ACV): AUC ROC 0.840 (IC 95 % 0.78–0.90), recall 0.64 con el umbral F1 (0.11) y 0.82 con el de sensibilidad (0.045); con el umbral 0.5 la exactitud es 95.1 % pero no detecta a nadie. Umbrales y recall sensibles a la semilla. No es un diagnóstico. Detalle en `analisis.md`.
+Regresión logística (4 variables; el `bmi` se excluyó porque su aporte era un artefacto). Prueba (1 022 pacientes, 50 con ACV): AUC ROC 0.840 (IC 95 % 0.78–0.90), recall 0.64 con el umbral F1 (0.11) y 0.82 con el de sensibilidad (0.045) en esa partición; con el umbral 0.5 la exactitud es 95.1 % pero no detecta a nadie. **El 0.64 es de los valores más favorables**: con 30 particiones, el recall con el umbral F1 tiene mediana 0.48 (0.28–0.68) y con el de sensibilidad mediana 0.84 (0.66–0.92). No es un diagnóstico. Detalle en `analisis.md`.
 
 ## Archivos
 

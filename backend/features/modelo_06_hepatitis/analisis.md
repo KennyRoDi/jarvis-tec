@@ -88,9 +88,12 @@ entrenamiento):
 | 11 + indicador de ALP faltante (diagnóstico, no se usa)| 0.604 ± 0.090                 |
 
 El **sexo no aporta nada medible** (con él, 0.582; sin él, 0.595) y es un dato sensible: se excluye. La edad y el sexo
-**solos no discriminan** (0.210, por debajo de la línea base de 0.234). La edad sí mejora el laboratorio (0.531 → 0.595),
-pero esa mejora puede deberse a las diferencias de población de la sección 2; una comprobación independiente mostró que
-rejuvenecer artificialmente a donantes reales por debajo de los 32 años casi no mueve su puntaje.
+**solos no discriminan** (0.210, por debajo de la línea base de 0.234). La edad sí mejora el laboratorio (0.531 → 0.595 con la regresión logística),
+pero esa mejora puede deberse a las diferencias de población de la sección 2. Se comprobó con el Random Forest elegido
+(`experimento_edad_restringida`): con las 486 personas, la edad lo sube de 0.593 a 0.635; **al entrenar solo con quienes tienen 32 años o más
+(481 personas, donde ya no hay edades que separen a los donantes), la edad no aporta nada (0.665 con edad, 0.666 sin ella)**. Es decir, la mejora aparente es la
+diferencia de población y no una señal clínica. Además, rejuvenecer artificialmente a donantes reales por debajo de los
+32 años casi no mueve su puntaje.
 
 **Candidatos.** Cada uno es un `Pipeline` con imputación por la mediana y escalado de las 11 variables:
 
@@ -150,10 +153,11 @@ Matriz de confusión (filas: real; columnas: predicho; `figuras/matriz_confusion
 | **fibrosis**  | 2       | 0         | 1        | 1        |
 | **cirrosis**  | 1       | 0         | 1        | 4        |
 
-**La partición elegida (semilla 42) es la más desfavorable.** Con 8 particiones estratificadas distintas (semillas 0 a 7), el
-F1 macro de prueba del Random Forest varió entre 0.62 y 0.73 (media 0.67): el 0.580 de la partición publicada es inferior a
-todas ellas. No se cambió la semilla para mejorar el número; se informa tal cual. En esas 8 particiones, el recall de la
-cirrosis fue de 0.67 a 1.0, el de la fibrosis de 0.25 a 0.75 y el de la hepatitis de 0.0 a 0.4.
+**La partición elegida (semilla 42) está en la parte baja del rango, no es la peor.** Con 30 particiones estratificadas distintas
+(`experimento_particiones`, el mismo Random Forest), el F1 macro de prueba varió entre 0.486 y 0.808 (mediana 0.663); 6 de las 30 particiones quedaron por
+debajo del 0.580 publicado. No se cambió la semilla para mejorar el número; se informa tal cual. Con 4 a 6 casos por clase, el recall
+por clase varió así (mínimo, mediana, máximo): cirrosis 0.33, 0.83 y 1.0; fibrosis 0.0, 0.50 y 0.75; hepatitis 0.0, 0.40 y 0.60. **Ninguna cifra de
+recall de una clase rara en una sola partición es fiable**; la cirrosis es la única que se reconoce en casi todas.
 
 **Estimaciones por clase menos ruidosas.** Las predicciones fuera de muestra del entrenamiento (486 personas) dan F1 macro
 0.661 y recall de **donante 0.998, cirrosis 0.750, hepatitis 0.368 y fibrosis 0.353**.
@@ -171,15 +175,15 @@ privilegia la especificidad; para un tamizaje que no deba dejar pacientes sin de
 ## 6. Conclusión (0.5 pts)
 
 Con la edad y diez análisis de sangre es posible distinguir a los donantes de los pacientes con una especificidad altísima
-(0.99–1.00) y reconocer la cirrosis con un recall de 0.67 a 1.0, pero **la hepatitis y la fibrosis se detectan mal** (recall
-fuera de muestra de 0.37 y 0.35 con el Random Forest), lo cual es esperable: sus análisis de laboratorio son cercanos a los
+(0.99–1.00) y reconocer la cirrosis (recall mediano de 0.83 en 30 particiones, con un mínimo de 0.33), pero **la hepatitis y la fibrosis se detectan mal** (recall
+fuera de muestra de 0.37 y 0.35 con el Random Forest; medianas de 0.40 y 0.50 en las particiones de prueba, con mínimo de 0.0), lo cual es esperable: sus análisis de laboratorio son cercanos a los
 de un donante. Las enzimas AST y GGT, la bilirrubina, la albúmina, la colinesterasa y el ALP son las señales más claras.
 
 Los hallazgos metodológicos principales fueron (1) que, ante un valor faltante sospechoso (el ALP, vacío solo en pacientes),
 **se debe distinguir artefacto de señal**: rellenar al azar con valores observados y probar el indicador solo, lo que aquí
 mostró señal real (en el `bmi` del modelo de ACV mostró artefacto); (2) que la elección entre dos modelos casi empatados
 es en realidad un compromiso sensibilidad/especificidad que debe declararse; y (3) que con 4 a 6 casos por clase en la
-prueba, el resultado depende mucho de la partición (F1 macro de 0.58 a 0.73).
+prueba, el resultado depende mucho de la partición (F1 macro de prueba de 0.49 a 0.81 en 30 particiones; mediana 0.66).
 
 **Limitaciones.** (1) **No es un diagnóstico.** (2) Solo hay 21 a 30 casos por clase de enfermedad; en la prueba, 4 a 6: el
 intervalo del F1 macro (0.37–0.75) abarca desde un modelo mediocre hasta uno bueno. (3) **Poblaciones de origen distintas**
