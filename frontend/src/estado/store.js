@@ -2,33 +2,17 @@
 // useStore.getState() en cada cuadro sin suscribirse.
 
 import { create } from 'zustand'
-import { callar } from '../audio/voz'
-import { REINTENTO_SALUD_MS } from '../configuracion'
-import { ESTADOS, interrumpeVoz, transicion } from './maquinaNucleo'
+import { ESTADOS, transicion } from './maquinaNucleo'
 
 export const CONEXION = Object.freeze({ PENDIENTE: 'pendiente', EN_LINEA: 'en_linea', DESCONECTADA: 'desconectada' })
 
-let siguienteId = 1
-
-export const useStore = create((set, get) => ({
+export const useStore = create((set) => ({
   // Núcleo
   nucleo: ESTADOS.APAGADO,
   /** Texto que JARVIS dice o acaba de decir (se muestra bajo el núcleo). */
   habla: '',
-  /** Aumenta con cada interacción; un flujo viejo no toca el estado si ya empezó otro. */
-  turno: 0,
-  despachar: (evento) => {
-    const { nucleo } = get()
-    if (interrumpeVoz(nucleo, evento)) callar()
-    set({ nucleo: transicion(nucleo, evento) })
-  },
-  /** Empieza una interacción nueva y devuelve su número de turno. */
-  nuevoTurno: () => {
-    const turno = get().turno + 1
-    set({ turno })
-    return turno
-  },
-  /** Solo desarrollo (teclas 1–4): fuerza un estado sin pasar por la máquina. */
+  despachar: (evento) => set((s) => ({ nucleo: transicion(s.nucleo, evento) })),
+  /** Solo desarrollo (selector y teclas 1–4): fuerza un estado sin pasar por la máquina. */
   forzarNucleo: (nucleo) => set({ nucleo }),
   setHabla: (habla) => set({ habla }),
 
@@ -40,16 +24,11 @@ export const useStore = create((set, get) => ({
   proximoReintento: null,
   setConexion: (cambios) => set(cambios),
   setLatencia: (latenciaMs) => set({ latenciaMs }),
-  marcarDesconectada: () =>
-    get().conexion !== CONEXION.DESCONECTADA &&
-    set({ conexion: CONEXION.DESCONECTADA, proximoReintento: Date.now() + REINTENTO_SALUD_MS }),
 
   // Modelos
   modelos: [],
   cargandoModelos: false,
   slugSeleccionado: null,
-  /** /info por slug: { estado: 'cargando' | 'listo' | 'error', datos, error } */
-  infoModelos: {},
   setModelos: (modelos) =>
     set((s) => ({
       modelos,
@@ -58,34 +37,14 @@ export const useStore = create((set, get) => ({
     })),
   setCargandoModelos: (cargandoModelos) => set({ cargandoModelos }),
   seleccionarModelo: (slugSeleccionado) => set({ slugSeleccionado }),
-  setInfoModelo: (slug, info) => set((s) => ({ infoModelos: { ...s.infoModelos, [slug]: info } })),
-
-  // Formularios por slug: { valores, errores }. Se conservan al cambiar de modelo.
-  formularios: {},
-  setFormulario: (slug, cambios) =>
-    set((s) => ({ formularios: { ...s.formularios, [slug]: { valores: {}, errores: {}, ...s.formularios[slug], ...cambios } } })),
-  setValorCampo: (slug, nombre, valor) =>
-    set((s) => {
-      const actual = s.formularios[slug] ?? { valores: {}, errores: {} }
-      const { [nombre]: _corregido, ...errores } = actual.errores
-      return { formularios: { ...s.formularios, [slug]: { valores: { ...actual.valores, [nombre]: valor }, errores } } }
-    }),
 
   // Cámara y emoción (fase de flujos)
   camara: { permiso: 'pendiente', ancho: null, alto: null, fps: null },
   microfono: { permiso: 'pendiente' },
   emocion: null,
 
-  // Comando, respuesta e historial
+  // Comando y respuesta
   transcripcion: null,
-  /** { slug, nombre, hora, texto, corto, prediccion, probabilidades, aviso } */
   respuesta: null,
   historial: [],
-  setRespuesta: (respuesta) => set({ respuesta }),
-  agregarHistorial: (entrada) => set((s) => ({ historial: [{ id: siguienteId++, ...entrada }, ...s.historial] })),
-
-  // Aviso (toast) en la zona del núcleo
-  aviso: null,
-  mostrarAviso: (texto, tono = 'ambar') => set({ aviso: { id: siguienteId++, texto, tono } }),
-  cerrarAviso: (id) => set((s) => (s.aviso?.id === id ? { aviso: null } : {})),
 }))
