@@ -36,6 +36,7 @@ CATEGORICAS = ["hypertension", "heart_disease"]
 VARIABLES = NUMERICAS + CATEGORICAS
 RECALL_OBJETIVO = 0.8  # umbral de sensibilidad del tamizaje
 SEMILLA = 42
+PARTICIONES = 30  # semillas del experimento de robustez a la partición
 REJILLA_F1 = np.round(np.arange(0.01, 0.951, 0.01), 2)  # la clase es rara: el óptimo puede estar por debajo de 0.05
 # Con etiquetas de texto "average_precision" falla y scikit-learn devuelve nan en silencio: se indica la clase positiva
 # y se exige que cualquier error sea explícito (error_score="raise").
@@ -200,6 +201,36 @@ def evaluar(pipeline: Pipeline, X_test, y_test, umbral: float, umbral_sensibilid
     return metricas
 
 
+def resumen(valores) -> dict:
+    v = np.asarray(valores, dtype=float)
+    return {"minimo": round(float(v.min()), 4), "mediana": round(float(np.median(v)), 4), "maximo": round(float(v.max()), 4)}
+
+
+def robustez_a_la_particion(df: pd.DataFrame, ganador: str, recall_publicado: float, recall_sensibilidad_publicado: float,
+                            particiones: int = PARTICIONES) -> dict:
+    """Con 50 positivos en la prueba, el recall de UNA partición es poco fiable. Se repite el procedimiento (partición estratificada, umbrales
+    con predicciones fuera de muestra del entrenamiento, recall en la prueba) con `particiones` semillas y el modelo ya elegido (no se vuelve a elegir)."""
+    umbrales_f1, umbrales_sens, recalls_f1, recalls_sens = [], [], [], []
+    for semilla in range(particiones):
+        train, test, y_train, y_test = train_test_split(df, df[OBJETIVO], test_size=0.2, stratify=df[OBJETIVO], random_state=semilla)
+        modelo = candidatos()[ganador].fit(train[VARIABLES], y_train)
+        columna_yes = sorted(set(y_train)).index(POSITIVO)
+        oof = cross_val_predict(candidatos()[ganador], train[VARIABLES], y_train, method="predict_proba",
+                                cv=StratifiedKFold(5, shuffle=True, random_state=SEMILLA))[:, columna_yes]
+        y_oof = (np.asarray(y_train) == POSITIVO).astype(int)
+        u_f1, u_sens = umbral_optimo_f1(y_oof, oof, rejilla=REJILLA_F1), umbral_para_recall(y_oof, oof, RECALL_OBJETIVO)
+        p_yes = modelo.predict_proba(test[VARIABLES])[:, columna_yes]
+        positivos = np.asarray(y_test) == POSITIVO
+        umbrales_f1.append(u_f1)
+        umbrales_sens.append(u_sens)
+        recalls_f1.append(float((p_yes[positivos] >= u_f1).mean()))
+        recalls_sens.append(float((p_yes[positivos] >= u_sens).mean()))
+    return {"particiones": particiones, "umbral_f1": resumen(umbrales_f1), "recall_con_umbral_f1": resumen(recalls_f1),
+            "umbral_sensibilidad": resumen(umbrales_sens), "recall_con_umbral_de_sensibilidad": resumen(recalls_sens),
+            "particiones_con_recall_f1_igual_o_mayor_que_el_publicado": int(np.sum(np.round(recalls_f1, 4) >= recall_publicado)),
+            "particiones_con_recall_de_sensibilidad_de_al_menos_0_8": int(np.sum(np.round(recalls_sens, 4) >= 0.8))}
+
+
 def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = True) -> dict:
     """Etapas 4 y 5 completas, **sin escribir nada en disco** si `figuras` es None: las pruebas lo reentrenan y
     exigen reproducir exactamente lo publicado (metricas.json y el artefacto)."""
@@ -256,6 +287,10 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
         experimento_bmi[nombre] = {"cv_roc_auc": round(float(auc.mean()), 4), "cv_roc_auc_desv": round(float(auc.std()), 4)}
         log(f"  {nombre:52s} AUC cv = {auc.mean():.4f} ± {auc.std():.4f}")
     metricas["experimento_bmi_random_forest"] = experimento_bmi
+
+    # El recall publicado (0.64 con el umbral F1) es el de una sola partición: ¿qué tan típico es?
+    metricas["experimento_particiones"] = robustez_a_la_particion(df, ganador, metricas["recall_yes"], metricas["al_umbral_de_sensibilidad"]["recall_yes"])
+    log(f"Robustez a la partición: {metricas['experimento_particiones']}")
 
     return {
         "pipeline": pipeline, "metricas": metricas, "umbral": umbral, "umbral_sensibilidad": umbral_sensibilidad,

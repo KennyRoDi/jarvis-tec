@@ -37,6 +37,7 @@ CATEGORICAS: list[str] = []
 # vacíos están todos en pacientes, pero se comprobó que su aporte no es ese artefacto (ver `experimento_alp_random_forest`).
 VARIABLES = NUMERICAS + CATEGORICAS
 SEMILLA = 42
+PARTICIONES = 30  # semillas del experimento de robustez a la partición
 CV = dict(scoring="f1_macro", n_jobs=-1, error_score="raise")
 CONJUNTOS = {
     "12 (todas, con sexo)": VARIABLES + ["sex"],
@@ -166,6 +167,26 @@ def evaluar(pipeline: Pipeline, X_test, y_test, figuras: Path | None = None) -> 
     return metricas
 
 
+def resumen(valores) -> dict:
+    v = np.asarray(valores, dtype=float)
+    return {"minimo": round(float(v.min()), 3), "mediana": round(float(np.median(v)), 3), "maximo": round(float(v.max()), 3)}
+
+
+def robustez_a_la_particion(df: pd.DataFrame, ganador: str, f1_publicado: float, particiones: int = PARTICIONES) -> dict:
+    """Con 4 a 6 casos por clase rara en la prueba, el resultado de UNA partición depende mucho de quién cayó en ella. Se repite la partición
+    estratificada con `particiones` semillas (el modelo ya elegido, sin volver a elegir) y se resume el F1 macro y el recall por clase de enfermedad."""
+    f1s, recalls = [], {clase: [] for clase in ENFERMEDAD}
+    for semilla in range(particiones):
+        train, test, y_train, y_test = train_test_split(df, df[OBJETIVO], test_size=0.2, stratify=df[OBJETIVO], random_state=semilla)
+        pred = candidatos()[ganador].fit(train[VARIABLES], y_train).predict(test[VARIABLES])
+        f1s.append(f1_macro_de(y_test, pred))
+        informe = por_clase(y_test, pred)
+        for clase in ENFERMEDAD:
+            recalls[clase].append(informe[clase]["recall"])
+    return {"particiones": particiones, "f1_macro": resumen(f1s), "particiones_con_f1_menor_que_el_publicado": int(np.sum(np.round(f1s, 3) < f1_publicado)),
+            "recall_por_clase": {clase: resumen(valores) for clase, valores in recalls.items()}}
+
+
 def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = True) -> dict:
     """Etapas 4 y 5 completas, **sin escribir nada en disco** si `figuras` es None: las pruebas lo reentrenan y
     exigen reproducir exactamente lo publicado (metricas.json y el artefacto)."""
@@ -229,10 +250,24 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
         log(f"  {nombre:78s} F1 macro cv = {f1.mean():.3f} ± {f1.std():.3f}")
     metricas["experimento_alp_random_forest"] = experimento_alp
 
+    # Poblaciones distintas: ningún donante tiene menos de 32 años, pero hay pacientes más jóvenes. ¿La edad ayuda por la enfermedad o por ese atajo?
+    # Se compara el bosque con edad y solo con laboratorio, con todo el entrenamiento y restringido a personas de 32 años o más.
+    experimento_edad = {}
+    for grupo, datos in {"entrenamiento completo": train, "solo 32 años o más": train[train.age >= 32]}.items():
+        experimento_edad[grupo] = {"personas": len(datos)}
+        for nombre, cols in {"con edad": VARIABLES, "solo laboratorio": LABORATORIO}.items():
+            f1 = cross_val_score(armar(rf(), cols, escalar=False), datos[cols], datos[OBJETIVO], cv=validacion, **CV)
+            experimento_edad[grupo][nombre] = {"cv_f1_macro": round(float(f1.mean()), 4), "cv_f1_desv": round(float(f1.std()), 4)}
+        log(f"  edad, {grupo:24s}: {experimento_edad[grupo]}")
+    metricas["experimento_edad_restringida"] = experimento_edad
+
     # La alternativa (regresión logística) rinde casi igual en validación cruzada pero con otro compromiso sensibilidad/especificidad.
     oof_lr = cross_val_predict(candidatos()["regresión logística"], X_train, y_train, cv=StratifiedKFold(5, shuffle=True, random_state=SEMILLA))
     metricas["oof_regresion_logistica"] = {"f1_macro": round(f1_macro_de(y_train, oof_lr), 4), "recall_hepatitis": por_clase(y_train, oof_lr)["hepatitis"]["recall"],
                                            "enfermedad_vs_donante": sensibilidad_y_especificidad(y_train, oof_lr)}
+
+    metricas["experimento_particiones"] = robustez_a_la_particion(df, ganador, metricas["f1_macro"])
+    log(f"Robustez a la partición: {metricas['experimento_particiones']}")
 
     return {
         "pipeline": pipeline, "metricas": metricas,

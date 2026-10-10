@@ -212,12 +212,62 @@
         "cv_f1_desv": 0.0956
       }
     },
+    "experimento_edad_restringida": {
+      "entrenamiento completo": {
+        "personas": 486,
+        "con edad": {
+          "cv_f1_macro": 0.6346,
+          "cv_f1_desv": 0.1105
+        },
+        "solo laboratorio": {
+          "cv_f1_macro": 0.5925,
+          "cv_f1_desv": 0.1053
+        }
+      },
+      "solo 32 años o más": {
+        "personas": 481,
+        "con edad": {
+          "cv_f1_macro": 0.665,
+          "cv_f1_desv": 0.1276
+        },
+        "solo laboratorio": {
+          "cv_f1_macro": 0.6659,
+          "cv_f1_desv": 0.1243
+        }
+      }
+    },
     "oof_regresion_logistica": {
       "f1_macro": 0.6257,
       "recall_hepatitis": 0.579,
       "enfermedad_vs_donante": {
         "sensibilidad": 0.9167,
         "especificidad": 0.9272
+      }
+    },
+    "experimento_particiones": {
+      "particiones": 30,
+      "f1_macro": {
+        "minimo": 0.486,
+        "mediana": 0.663,
+        "maximo": 0.808
+      },
+      "particiones_con_f1_menor_que_el_publicado": 6,
+      "recall_por_clase": {
+        "hepatitis": {
+          "minimo": 0.0,
+          "mediana": 0.4,
+          "maximo": 0.6
+        },
+        "fibrosis": {
+          "minimo": 0.0,
+          "mediana": 0.5,
+          "maximo": 0.75
+        },
+        "cirrosis": {
+          "minimo": 0.333,
+          "mediana": 0.833,
+          "maximo": 1.0
+        }
       }
     }
   },
