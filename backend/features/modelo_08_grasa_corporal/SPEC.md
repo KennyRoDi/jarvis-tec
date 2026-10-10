@@ -62,7 +62,7 @@ La `Entrada` es estricta: `age` debe ser un entero JSON (`45.0` se rechaza), no 
 
 ## Referencias sugeridas
 
-- _Pendiente: al menos un artículo científico que justifique el algoritmo elegido._
+- Verificadas y listadas al final de `analisis.md` (Tibshirani 1996 para el Lasso, Johnson 1996 y Penrose 1985 para el conjunto de datos, entre otras); están en `docs_latex/referencias.bib`.
 
 ## Criterios de aceptación
 
