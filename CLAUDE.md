@@ -24,9 +24,9 @@ El desarrollo de los modelos se pausó por límite de cuota. **Antes de seguir, 
 | #10 | `feature/seguimiento-08-09-03`   | `feature/modelo-10-sp500`         | seguimiento 08, 09, 03 |
 | #11 | `feature/modelo-02-autos-seguimiento` | `feature/seguimiento-08-09-03` | rehechura del 02 |
 | #13 | `feature/correcciones-05-06`     | `feature/modelo-02-autos-seguimiento` | correcciones de 05 y 06 tras su re-verificación |
-| #15 | `feature/cierre-pendientes-modelos` | `feature/correcciones-05-06`   | `serie.py` a `core/`, referencias y unidades verificadas |
+| #16 | `feature/cierre-pendientes-modelos` | `feature/correcciones-05-06`   | `serie.py` a `core/`, referencias y unidades verificadas |
 
-Fusionar en orden #1 → #11, #13 y #15 (#12 y #14 son de la interfaz y no van en esta pila); tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
+Fusionar en orden #1 → #11, #13 y #16 (#12, #14 y #15 son de la interfaz y no van en esta pila); tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
 piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
 
 **Pendiente, en este orden:**
@@ -36,7 +36,7 @@ piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
    que ya no tranquiliza con puntajes bajos o valores fuera de rango, edad entera en `entrada_ejemplo` y límites de `Entrada` con valores literales.
 3. **PR de seguimiento #10** (`feature/seguimiento-08-09-03`, base `feature/modelo-10-sp500`): lleva a los modelos 08, 09 y 03 lo aprendido
    después (`entrenar()` pura + prueba `reproduce`, `Entrada` estricta, `core.fuera_de_rango` y control de mutaciones; en el 03 se quitó
-   `SVC(probability=True)`). `serie.py` (antes copiado en los modelos 01 y 10) vive ahora en `core/serie.py` (PR #15, `feature/cierre-pendientes-modelos`).
+   `SVC(probability=True)`). `serie.py` (antes copiado en los modelos 01 y 10) vive ahora en `core/serie.py` (PR #16, `feature/cierre-pendientes-modelos`).
 4. Interfaz (Dev B), voz y visión, y documento LaTeX siguen sin empezar; ver `specs/alcance_spec.md`.
 
 **Procedimiento por modelo** (el que se siguió en 08–05):
