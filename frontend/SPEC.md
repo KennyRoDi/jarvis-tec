@@ -568,8 +568,9 @@ Existentes:
 Nuevos:
 - [x] Sin restos de la plantilla de Vite; fuentes autoalojadas (la app funciona sin internet)
 - [ ] Las 7 zonas coinciden con `_diseno/JarvisTEC.dc.html` a 1280×800 (colores, tipografías, medidas del §7)
-- [ ] El núcleo reproduce los 4 estados de `Nucleo Estados.dc.html`, reacciona al nivel de audio, respeta
-      `devicePixelRatio` y libera su `requestAnimationFrame` al desmontar
+- [x] El núcleo reproduce los 4 estados de `Nucleo Estados.dc.html`, reacciona al nivel de audio, respeta
+      `devicePixelRatio` y libera su `requestAnimationFrame` al desmontar (sin re-renders de React por cuadro:
+      3 commits en 3 s animando, los del reloj)
 - [x] La máquina de estados cumple §2 (con pruebas), incluido que el micrófono no graba mientras JARVIS habla
 - [ ] La secuencia de arranque sigue la línea de tiempo del §3 con datos reales en el registro y fallas en ámbar
 - [ ] Omitir con botón y Esc; intro una vez por sesión; `VITE_SALTAR_INTRO=true` la salta; funciona sin el MP3

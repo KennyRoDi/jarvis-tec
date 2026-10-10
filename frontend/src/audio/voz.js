@@ -1,7 +1,9 @@
-// Voz de JARVIS con window.speechSynthesis (SPEC §4). Sin speechSynthesis o sin voz en español, se simula la
-// duración para que el núcleo pase por «hablando» igual.
+// Voz de JARVIS con window.speechSynthesis (SPEC §4). Mientras habla, la fuente de nivel usa el origen
+// «simulada» (un pico por palabra) para animar el núcleo. Sin speechSynthesis o sin voz en español, se simula
+// la duración para que el núcleo pase por «hablando» igual.
 
 import { IDIOMA } from '../configuracion'
+import { crearOrigenSimulado, soltarOrigen, usarOrigen } from './fuenteNivel'
 
 const PREFERENCIAS = [IDIOMA, 'es-MX', 'es-US', 'es-ES']
 const MS_POR_CARACTER = 70
@@ -23,16 +25,16 @@ function elegirVoz() {
 /** Duración estimada de un texto hablado. */
 export const duracionEstimada = (texto) => Math.max(MINIMO_MS, texto.length * MS_POR_CARACTER)
 
-/**
- * Lee `texto` en voz alta. La promesa se resuelve al terminar, al fallar o al llamar a `callar()`.
- * `alPalabra` se invoca en cada límite de palabra (para animar el núcleo).
- */
-export function hablar(texto, { alPalabra } = {}) {
+/** Lee `texto` en voz alta. La promesa se resuelve al terminar, al fallar o al llamar a `callar()`. */
+export function hablar(texto) {
   callar()
   return new Promise((resolver) => {
     let temporizador
+    const origen = crearOrigenSimulado()
+    usarOrigen(origen)
     const terminar = () => {
       clearTimeout(temporizador)
+      soltarOrigen(origen)
       if (terminarActual === terminar) terminarActual = null
       resolver()
     }
@@ -52,7 +54,7 @@ export function hablar(texto, { alPalabra } = {}) {
     enunciado.lang = voz?.lang ?? IDIOMA
     enunciado.onend = terminar
     enunciado.onerror = terminar
-    if (alPalabra) enunciado.onboundary = (e) => e.name === 'word' && alPalabra()
+    enunciado.onboundary = (e) => e.name === 'word' && origen.palabra()
     motor.speak(enunciado)
   })
 }

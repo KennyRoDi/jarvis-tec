@@ -3,6 +3,7 @@
 import { useAtajosEstado } from '../../hooks/useAtajosEstado'
 import { Aviso } from '../comunes/Aviso'
 import { AvisoDesconexion } from './AvisoDesconexion'
+import { Nucleo } from './Nucleo'
 import { PieNucleo } from './PieNucleo'
 import { Telemetria } from './Telemetria'
 import estilos from './ZonaNucleo.module.css'
@@ -22,6 +23,7 @@ export function ZonaNucleo() {
         <span className={estilos.rotulo}>NÚCLEO // N-01</span>
       </div>
       <div className={estilos.area}>
+        <Nucleo />
         <Telemetria />
         <AvisoDesconexion />
         <Aviso />
