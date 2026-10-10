@@ -1,0 +1,29 @@
+.panel {
+  flex: 1;
+}
+
+.interior > header {
+  margin: 0 var(--espacio-11);
+}
+
+.pendientes {
+  color: var(--color-ambar);
+}
+
+.lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--espacio-8) var(--espacio-9) var(--espacio-10) var(--espacio-11);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
+.vacio {
+  margin: var(--espacio-12) 0;
+  text-align: center;
+  font-size: var(--texto-xs2);
+  letter-spacing: var(--espaciado-14);
+  color: var(--color-texto-apagado);
+}

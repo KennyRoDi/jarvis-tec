@@ -1,0 +1,24 @@
+.interior {
+  padding: 0 var(--espacio-12) var(--espacio-10);
+}
+
+.texto {
+  flex: none;
+  margin: 0;
+  padding: var(--espacio-9) 0 var(--espacio-8);
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  font-size: var(--texto-4xl);
+  line-height: 1.25;
+  color: var(--color-texto-fuerte);
+  text-wrap: pretty;
+}
+
+.texto[data-aviso='true'] {
+  color: var(--color-ambar);
+}
+
+.texto[data-vacio='true'] {
+  font-size: var(--texto-l);
+  color: var(--color-texto-apagado);
+}

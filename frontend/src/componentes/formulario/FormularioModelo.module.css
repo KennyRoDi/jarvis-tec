@@ -1,0 +1,120 @@
+.interior {
+  padding: 0 var(--espacio-12) var(--espacio-12);
+}
+
+.encabezado {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espacio-10);
+  padding: var(--espacio-10) 0 var(--espacio-8);
+}
+
+.nombre {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: var(--texto-3xl);
+  color: var(--color-texto-fuerte);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.numero {
+  color: var(--color-cian);
+}
+
+.tipo {
+  flex: none;
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-14);
+  color: var(--color-texto-tenue);
+  white-space: nowrap;
+}
+
+.aviso {
+  flex: none;
+  margin-bottom: var(--espacio-10);
+  padding: var(--espacio-9) var(--espacio-12);
+  border: 1px solid var(--ambar-a60);
+  background: var(--ambar-a07);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.avisoTitulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: var(--texto-l);
+  letter-spacing: var(--espaciado-14);
+  color: var(--color-ambar);
+}
+
+.avisoTexto {
+  font-size: var(--texto-s);
+  line-height: 1.5;
+  color: var(--color-ambar-tenue);
+}
+
+.campos {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-10) var(--espacio-12);
+  align-content: start;
+  padding-right: var(--espacio-4);
+}
+
+.campos[data-bloqueado='true'] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.boton {
+  flex: none;
+  margin-top: var(--espacio-12);
+  height: var(--alto-boton);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-10);
+  clip-path: polygon(var(--corte-boton) 0, 100% 0, 100% calc(100% - var(--corte-boton)), calc(100% - var(--corte-boton)) 100%, 0 100%, 0 var(--corte-boton));
+  background: var(--degradado-boton);
+  color: var(--color-tinta);
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: var(--texto-xl);
+  letter-spacing: var(--espaciado-30);
+  box-shadow: var(--brillo-boton);
+}
+
+.boton:hover {
+  background: var(--degradado-boton-hover);
+}
+
+.boton:active {
+  transform: translateY(1px);
+}
+
+.botonBloqueado,
+.botonBloqueado:hover {
+  cursor: not-allowed;
+  background: var(--ambar-a08);
+  border: 1px solid var(--ambar-a50);
+  color: var(--color-ambar);
+  box-shadow: none;
+  transform: none;
+}
+
+.vacio {
+  margin: auto;
+  font-size: var(--texto-s);
+  letter-spacing: var(--espaciado-12);
+  color: var(--color-texto-apagado);
+}
