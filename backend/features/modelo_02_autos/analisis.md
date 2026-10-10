@@ -154,7 +154,7 @@ de 1990 con un millón de kilómetros se valora en alrededor del 20 % de su prec
 
 ## Referencias (en `docs_latex/referencias.bib`)
 
-- **[CarDekho2018autos]** Conjunto de datos *car data.csv* (autos usados de CarDekho; en Kaggle, dentro del dataset *Vehicle dataset from CarDekho* del usuario nehalbirla). Copia en GitHub: https://raw.githubusercontent.com/amankharwal/Website-data/master/car%20data.csv *(falta confirmar el nombre del autor y el año)*
+- **[CarDekho2018autos]** Conjunto de datos *car data.csv* (autos usados de CarDekho; en Kaggle, dentro del dataset *Vehicle dataset from CarDekho* del usuario nehalbirla). Copia en GitHub: https://raw.githubusercontent.com/amankharwal/Website-data/master/car%20data.csv *(autor y año no confirmados: no se pudo consultar la ficha de Kaggle)*
 - **[Breiman2001]** Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
 - **[Friedman2001]** Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. https://doi.org/10.1214/aos/1013203451
 - **[Hastie2009]** Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The Elements of Statistical Learning* (2.ª ed.). Springer. https://doi.org/10.1007/978-0-387-84858-7

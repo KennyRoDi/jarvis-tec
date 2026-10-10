@@ -61,7 +61,7 @@ Random Forest sobre la razón reventa / agencia: RMSE de prueba 1.09 lakhs (IC 9
 
 ## Referencias
 
-Verificadas y listadas al final de `analisis.md`; están en `docs_latex/referencias.bib` (falta confirmar el autor del dataset original).
+Verificadas y listadas al final de `analisis.md`; están en `docs_latex/referencias.bib` (el autor y el año del dataset original no se pudieron confirmar).
 
 ## Criterios de aceptación
 

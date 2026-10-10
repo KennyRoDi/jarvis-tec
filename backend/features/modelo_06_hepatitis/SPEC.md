@@ -21,7 +21,7 @@
 - ✅ Clase `0s=suspect Blood Donor` (7 filas): **se excluye** (valores claramente anormales, albúmina mediana 21.6 g/L; no es donante ni etapa de la enfermedad).
 - ✅ **Los 18 vacíos de `ALP` están todos en pacientes** (0 en donantes): se sospechó un artefacto, pero se comprobó que **es señal real**: el aporte al Random Forest sobrevive a rellenar los vacíos al azar con valores observados (0.623 contra 0.635 con ALP y 0.580 sin ella) y el indicador de faltante solo no lo reproduce (0.598). `ALP` **entra** al modelo (a diferencia del `bmi` del modelo 05).
 - ✅ Ningún donante tiene menos de 32 años (los pacientes llegan a 19): riesgo de aprender la población y no la enfermedad. 7 pares de donantes tienen los 10 análisis idénticos con edad distinta (casi duplicados).
-- Las unidades de los análisis no están documentadas en la fuente: se infirieron por el rango (g/L, U/L, µmol/L, mmol/L, kU/L); confirmarlas.
+- Las unidades de los análisis no están documentadas en la fuente: se infirieron por el rango (g/L, U/L, µmol/L, mmol/L, kU/L), que solo es plausible en unidades del SI; ni UCI ni el artículo de Hoffmann et al. las confirman.
 - Hay 31 nulos en 5 columnas de laboratorio (`ALP` 18, `CHOL` 10). Tras excluir la clase sospechosa: 533 donantes (88 %), 30 cirrosis, 24 hepatitis y 21 fibrosis.
 
 ## Enfoque sugerido

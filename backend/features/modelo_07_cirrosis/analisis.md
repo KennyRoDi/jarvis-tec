@@ -201,7 +201,8 @@ en error medio y en aciertos a una etapa.
 que su recall perfecto (1.0) no significa nada; los intervalos de confianza son muy amplios y el recall por etapa depende de la
 partición. (3) Son datos de un único ensayo de 1974–1984, con cerca de 90 % de mujeres, sin validación externa y con un tratamiento que ya
 no es el estándar. (4) Los puntajes no son probabilidades calibradas (se ponderaron las clases). (5) Las unidades del formulario (mg/dL,
-g/dL, µg/día, U/L, 10³/µL, segundos) se infirieron de la documentación del conjunto y de los rangos de los datos, y deben confirmarse. (6) La
+g/dL, µg/día, U/L, 10³/µL, segundos) coinciden con la tabla de variables de UCI (verificada el 2026-10-10), con dos reservas de esa tabla: la SGOT figura
+en "U/ml" y las plaquetas en "por ml cúbico/1000"; por los rangos de los datos (SGOT de decenas a cientos, plaquetas de 62 a 721) se interpretaron como U/L y 10³/µL, que son las unidades habituales. (6) La
 biopsia tiene variabilidad entre observadores, por lo que la etapa de referencia tiene ruido. (7) Sesgo de selección por entrenar solo con
 completos (por ejemplo, 3 casos de ascitis fuera de la etapa 4 quedaron excluidos). (8) La API exige los 15 datos: no hay forma de
 consultar con datos parciales.
@@ -211,11 +212,11 @@ consultar con datos parciales.
 - **[Dickson1989]** Dickson, E. R., Grambsch, P. M., Fleming, T. R., Fisher, L. D., & Langworthy, A. (1989). Prognosis in primary biliary cirrhosis: Model for decision making. *Hepatology*, 10(1), 1–7.
 - **[Therneau2000pbc]** Therneau, T. M., & Grambsch, P. M. Conjunto de datos `pbc` (ensayo de la Clínica Mayo, 1974–1984), paquete `survival` de R. https://www.rdocumentation.org/packages/survival/topics/pbc
 - **[Ludwig1978]** Ludwig, J., Dickson, E. R., & McDonald, G. S. (1978). Staging of chronic nonsuppurative destructive cholangitis (syndrome of primary biliary cirrhosis). *Virchows Archiv A*, 379(2), 103–112. https://doi.org/10.1007/BF00432479
-- **[Lindor2019]** Lindor, K. D., Bowlus, C. L., Boyer, J., Levy, C., & Mayo, M. (2019). Primary biliary cholangitis: 2018 practice guidance from the American Association for the Study of Liver Diseases. *Hepatology*.
+- **[Lindor2019]** Lindor, K. D., Bowlus, C. L., Boyer, J., Levy, C., & Mayo, M. (2019). Primary biliary cholangitis: 2018 practice guidance from the American Association for the Study of Liver Diseases. *Hepatology*, 69(1), 394–419. https://doi.org/10.1002/hep.30145
 - **[Cohen1968]** Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision for scaled disagreement or partial credit. *Psychological Bulletin*, 70(4), 213–220. https://doi.org/10.1037/h0026256
 - **[Breiman2001]** Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
 - **[Friedman2001]** Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. https://doi.org/10.1214/aos/1013203451
 - **[Sokolova2009]** Sokolova, M., & Lapalme, G. (2009). A systematic analysis of performance measures for classification tasks. *Information Processing & Management*, 45(4), 427–437. https://doi.org/10.1016/j.ipm.2009.03.002
 - **[Efron1993]** Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
 
-> Verificadas por búsqueda web el 2026-10-10. Pendiente de confirmar: volumen y páginas de Lindor et al. (2019).
+> Verificadas por búsqueda web el 2026-10-10. Volumen y páginas de Lindor et al. (2019) verificados el 2026-10-10 (en línea en noviembre de 2018, en papel en enero de 2019).

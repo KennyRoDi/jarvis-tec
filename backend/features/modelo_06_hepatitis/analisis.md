@@ -190,7 +190,7 @@ intervalo del F1 macro (0.37–0.75) abarca desde un modelo mediocre hasta uno b
 (los donantes tienen 32 años o más; los pacientes, desde 19): el modelo puede aprender la población y no la enfermedad; no hay
 validación externa. (4) Los puntajes no son probabilidades calibradas (se ponderaron las clases). (5) Las etapas de fibrosis y
 cirrosis se definieron con un criterio que la fuente no detalla. (6) Las unidades de los análisis no vienen documentadas en
-la fuente; las del formulario (g/L, U/L, µmol/L, mmol/L, kU/L) se infirieron por el rango de los valores y deben confirmarse.
+la fuente (ni en la ficha de UCI ni en el artículo de Hoffmann et al., consultados el 2026-10-10); las del formulario (g/L, U/L, µmol/L, mmol/L, kU/L) se infirieron por el rango de los valores: por ejemplo, la mediana de los donantes es 42.2 para la albúmina, 6.9 para la bilirrubina, 5.4 para el colesterol y 78 para la creatinina, que solo son plausibles en unidades del SI (g/L, µmol/L, mmol/L) y no en las convencionales (g/dL, mg/dL). Siguen sin confirmarse con la fuente.
 (7) Un valor aislado muy alterado (por ejemplo, una bilirrubina de 100) puede pasar inadvertido: el modelo se apoya sobre
 todo en la AST. (8) El bootstrap cuenta como F1 cero la clase que no aparece en una remuestra, lo que podría sesgar a la baja
 el intervalo del F1 macro.
@@ -198,7 +198,7 @@ el intervalo del F1 macro.
 ## Referencias (en `docs_latex/referencias.bib`)
 
 - **[Lichtinghagen2013]** Lichtinghagen, R., Pietsch, D., Bantel, H., Manns, M. P., Brand, K., & Bahr, M. J. (2013). The Enhanced Liver Fibrosis (ELF) score: Normal values, influence factors and proposed cut-off values. *Journal of Hepatology*, 59(2), 236–242.
-- **[Hoffmann2018]** Hoffmann, G., Bietenbeck, A., Lichtinghagen, R., & Klawonn, F. (2018). Using machine learning techniques to generate laboratory diagnostic pathways—a case study. *Journal of Laboratory and Precision Medicine*, 3.
+- **[Hoffmann2018]** Hoffmann, G., Bietenbeck, A., Lichtinghagen, R., & Klawonn, F. (2018). Using machine learning techniques to generate laboratory diagnostic pathways—a case study. *Journal of Laboratory and Precision Medicine*, 3(6). https://doi.org/10.21037/jlpm.2018.06.01
 - **[Manns2017]** Manns, M. P., Buti, M., Gane, E., Pawlotsky, J.-M., Razavi, H., Terrault, N., & Younossi, Z. (2017). Hepatitis C virus infection. *Nature Reviews Disease Primers*, 3, 17006. https://doi.org/10.1038/nrdp.2017.6
 - **[Giannini2005]** Giannini, E. G., Testa, R., & Savarino, V. (2005). Liver enzyme alteration: a guide for clinicians. *CMAJ*, 172(3), 367–379. https://doi.org/10.1503/cmaj.1040752
 - **[Cover1967]** Cover, T. M., & Hart, P. E. (1967). Nearest neighbor pattern classification. *IEEE Transactions on Information Theory*, 13(1), 21–27.
@@ -206,4 +206,4 @@ el intervalo del F1 macro.
 - **[Sokolova2009]** Sokolova, M., & Lapalme, G. (2009). A systematic analysis of performance measures for classification tasks. *Information Processing & Management*, 45(4), 427–437. https://doi.org/10.1016/j.ipm.2009.03.002
 - **[Efron1993]** Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
 
-> Verificadas por búsqueda web el 2026-10-10. Pendiente de confirmar: el número de artículo de Hoffmann et al. (2018).
+> Verificadas por búsqueda web el 2026-10-10. El número de artículo de Hoffmann et al. (2018) no figura en la ficha de la revista (solo volumen 3, número 6, junio de 2018), por lo que se cita con volumen, número y DOI.

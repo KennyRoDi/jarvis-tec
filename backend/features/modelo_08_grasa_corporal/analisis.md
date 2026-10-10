@@ -140,7 +140,7 @@ que reduzcan la extrapolación.
 
 ## Referencias (en `docs_latex/referencias.bib`)
 
-- **[Siri1956]** Siri, W. E. (1956). The gross composition of the body. En J. H. Lawrence y C. A. Tobias (Eds.), *Advances in Biological and Medical Physics* (Vol. 4). Academic Press. *(Volumen y editores verificados; falta confirmar las páginas 239–280.)*
+- **[Siri1956]** Siri, W. E. (1956). The gross composition of the body. En J. H. Lawrence y C. A. Tobias (Eds.), *Advances in Biological and Medical Physics* (Vol. 4). Academic Press. *(Volumen y editores verificados; la página inicial, 239, coincide en una referencia escaneada, pero la final, 280, solo figura en citas secundarias y no se pudo confirmar.)*
 - **[Penrose1985]** Penrose, K. W., Nelson, A. G., & Fisher, A. G. (1985). Generalized body composition prediction equation for men using simple measurement techniques [Resumen]. *Medicine & Science in Sports & Exercise*, 17(2), 189.
 - **[Johnson1996]** Johnson, R. W. (1996). Fitting percentage of body fat to simple body measurements. *Journal of Statistics Education*, 4(1). https://doi.org/10.1080/10691898.1996.11910505
 - **[Hoerl1970]** Hoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 55–67.

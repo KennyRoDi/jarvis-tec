@@ -198,7 +198,7 @@ de relevancia clínica.
 - **[Fawcett2006]** Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8), 861–874. https://doi.org/10.1016/j.patrec.2005.10.010
 - **[VanCalster2019]** Van Calster, B., McLernon, D. J., van Smeden, M., Wynants, L., & Steyerberg, E. W. (2019). Calibration: the Achilles heel of predictive analytics. *BMC Medicine*, 17, 230. https://doi.org/10.1186/s12916-019-1466-7
 - **[Efron1993]** Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
-- **[Little2019]** Little, R. J. A., & Rubin, D. B. (2019). *Statistical Analysis with Missing Data* (3.ª ed.). Wiley.
+- **[Little2019]** Little, R. J. A., & Rubin, D. B. (2019). *Statistical Analysis with Missing Data* (3.ª ed.). Wiley. https://doi.org/10.1002/9781119482260
 - **[Collins2015]** Collins, G. S., Reitsma, J. B., Altman, D. G., & Moons, K. G. M. (2015). Transparent reporting of a multivariable prediction model for individual prognosis or diagnosis (TRIPOD): The TRIPOD statement. *Annals of Internal Medicine*, 162(1), 55–63. https://doi.org/10.7326/M14-0697
 
-> Verificadas por búsqueda web el 2026-10-09. Pendiente de confirmar: rango final de páginas de Collins (2015), y el DOI de Little y Rubin (2019).
+> Verificadas por búsqueda web el 2026-10-09. El rango de páginas de Collins (2015) y el DOI de Little y Rubin (2019) se verificaron el 2026-10-10.

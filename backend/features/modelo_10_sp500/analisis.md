@@ -29,7 +29,7 @@ ni filas duplicadas (fecha, símbolo), los cuatro símbolos comparten exactament
 | `Name`                 | símbolo  | Una serie por símbolo (AAPL, MSFT, AMZN, GOOGL)                                                   |
 | `open`, `high`, `low`, `volume` | numéricas | **Excluidas**: no se pueden predecir para encadenar la predicción recursiva y no se conocen al consultar |
 
-**Variables construidas** (`serie.py`, el mismo cálculo del modelo 01 porque cada modelo es una carpeta aislada): retornos logarítmicos de 1 a 5, 7 y 30 días, distancia a la media móvil de 7 y 30 días y desviación de los retornos de 7 y 30 días,
+**Variables construidas** (`core/serie.py`, el mismo código que usa el modelo 01): retornos logarítmicos de 1 a 5, 7 y 30 días, distancia a la media móvil de 7 y 30 días y desviación de los retornos de 7 y 30 días,
 todos calculados **solo con cierres pasados de cada símbolo**. Como son retornos y no precios, no dependen de la escala y **un único modelo se comparte entre los cuatro símbolos**; el símbolo solo determina el precio de partida y la volatilidad del intervalo.
 El objetivo es el retorno logarítmico de la sesión siguiente.
 
@@ -107,11 +107,11 @@ El modelo entregado es un Ridge que lo reconoce (coeficientes ≈ 0); su pronós
 
 ## Referencias (en `docs_latex/referencias.bib`)
 
-- **[Nugent2018sp500]** Usuario de Kaggle *camnugent* (actualizado a feb-2018). *S&P 500 stock data* (`all_stocks_5yr.csv`). Kaggle *(falta confirmar el nombre completo del autor)*. https://www.kaggle.com/camnugent/sandp500
+- **[Nugent2018sp500]** Usuario de Kaggle *camnugent* (actualizado a feb-2018). *S&P 500 stock data* (`all_stocks_5yr.csv`). Kaggle *(se cita por su usuario; no se pudo consultar la ficha del conjunto para obtener el nombre completo)*. https://www.kaggle.com/camnugent/sandp500
 - **[Fama1970]** Fama, E. F. (1970). Efficient capital markets: A review of theory and empirical work. *The Journal of Finance*, 25(2), 383–417. https://doi.org/10.1111/j.1540-6261.1970.tb00518.x
 - **[Cont2001]** Cont, R. (2001). Empirical properties of asset returns: Stylized facts and statistical issues. *Quantitative Finance*, 1(2), 223–236. https://doi.org/10.1080/713665670
 - **[Kunsch1989]** Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, 17(3), 1217–1241. https://doi.org/10.1214/aos/1176347265
-- **[Bergmeir2012]** Bergmeir, C., & Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*. https://doi.org/10.1016/j.ins.2011.12.028 *(falta confirmar volumen y páginas)*
+- **[Bergmeir2012]** Bergmeir, C., & Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191, 192–213. https://doi.org/10.1016/j.ins.2011.12.028
 - **[Hyndman2021]** Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and Practice* (3.ª ed.). OTexts. https://otexts.com/fpp3/
 - **[Hoerl1970]** Hoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 55–67.
 - **[Breiman2001]** Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.
