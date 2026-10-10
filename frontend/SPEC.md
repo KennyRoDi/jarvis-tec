@@ -130,7 +130,7 @@ estado actual **se ignora** (devuelve el mismo estado). El store es el único qu
 | `pensando` | Radar, órbitas, anillos rápidos | `RESPONDER` → `hablando` | Llega la respuesta (predicción o `respuesta_texto`) |
 | | | `FALLAR` → `hablando` | Cualquier `ApiError`: JARVIS lee el mensaje del §6 |
 | `hablando` | Deformación por la envolvente de la voz | `VOZ_TERMINADA` → `reposo` | `speechSynthesis` `onend` (o fin de la estimación si no hay TTS, §4) |
-| | | `INTERRUMPIR` → `reposo` | `pointerdown` en el micrófono o «Ejecutar modelo»: cancela la voz y **después** se aplica `PULSAR_MIC` / `EJECUTAR_MODELO` |
+| | | `INTERRUMPIR` → `reposo` | `pointerdown` en el micrófono, Enter en el comando o «Ejecutar modelo»: cancela la voz y **después** se aplica `PULSAR_MIC` / `ENVIAR_TEXTO` / `EJECUTAR_MODELO` |
 
 **Reglas:**
 - **El micrófono no graba mientras JARVIS habla.** En `hablando`, pulsar el micrófono primero cancela la voz

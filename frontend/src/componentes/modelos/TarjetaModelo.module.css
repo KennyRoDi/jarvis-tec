@@ -1,0 +1,94 @@
+.tarjeta {
+  flex: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--espacio-7) var(--espacio-10);
+  border: 1px solid var(--cian-a13);
+  background: var(--color-tarjeta);
+  clip-path: polygon(0 0, calc(100% - var(--corte-tarjeta)) 0, 100% var(--corte-tarjeta), 100% 100%, 0 100%);
+}
+
+.tarjeta:hover {
+  border-color: var(--cian-a50);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-9);
+}
+
+.numero {
+  font-size: var(--texto-s);
+  color: var(--color-texto-apagado);
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: var(--texto-l);
+  color: var(--color-texto-tarjeta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.estado {
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--espaciado-12);
+  color: var(--color-cian);
+  border: 1px solid var(--cian-a40);
+  padding: var(--espacio-2) var(--espacio-5);
+}
+
+.tipo {
+  margin: var(--espacio-2) 0 0 25px;
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-14);
+  color: var(--color-texto-apagado);
+}
+
+/* Seleccionada */
+.tarjeta[data-seleccionado='true'] {
+  border-color: var(--cian-a75);
+  background: var(--degradado-tarjeta-sel);
+}
+
+.tarjeta[data-seleccionado='true'] .numero {
+  color: var(--color-cian);
+}
+
+.tarjeta[data-seleccionado='true'] .nombre {
+  color: var(--color-texto-blanco);
+}
+
+/* Pendiente (no entrenada) */
+.tarjeta[data-pendiente='true'] {
+  border-color: var(--ambar-a25);
+  background: var(--ambar-a03);
+}
+
+.tarjeta[data-pendiente='true'] .numero {
+  color: var(--color-ambar);
+}
+
+.tarjeta[data-pendiente='true'] .nombre {
+  color: var(--color-ambar-nombre);
+}
+
+.tarjeta[data-pendiente='true'] .estado {
+  color: var(--color-ambar);
+  border-color: var(--ambar-a45);
+}
+
+.tarjeta[data-pendiente='true'][data-seleccionado='true'] {
+  border-color: var(--ambar-a80);
+  background: var(--degradado-tarjeta-sel-ambar);
+}
+
+.tarjeta[data-pendiente='true'][data-seleccionado='true'] .nombre {
+  color: var(--color-ambar-nombre-sel);
+}

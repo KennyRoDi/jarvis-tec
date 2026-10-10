@@ -12,3 +12,11 @@ export function numeroModelo(id) {
   const coincidencia = /^modelo_(\d+)/.exec(id ?? '')
   return coincidencia ? dosDigitos(Number(coincidencia[1])) : '--'
 }
+
+const ETIQUETA_TIPO = { regresion: 'REGRESIÓN', clasificacion: 'CLASIFICACIÓN', recomendacion: 'RECOMENDACIÓN' }
+
+/** Tipo de modelo de la API para mostrar: "regresion" → "REGRESIÓN". */
+export const etiquetaTipo = (tipo) => ETIQUETA_TIPO[tipo] ?? String(tipo ?? '').toUpperCase()
+
+/** Claves fijas de `puntajes` en POST /api/vision/emocion (specs/api_rest_spec.md §5), en el orden del diseño. */
+export const EMOCIONES = ['felicidad', 'tristeza', 'enojo', 'sorpresa', 'miedo', 'desprecio', 'disgusto', 'neutral']

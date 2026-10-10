@@ -12,10 +12,22 @@ export class ApiError extends Error {
   }
 }
 
+// Código propio del frontend (no está en la spec): el backend no responde. Ver frontend/SPEC.md §6.
+export const SIN_CONEXION = 'SIN_CONEXION'
+const sinConexion = () =>
+  new ApiError(0, { codigo: SIN_CONEXION, mensaje: 'Sin conexión con el backend.', detalle: null })
+
 async function solicitar(ruta, opciones = {}) {
-  const respuesta = await fetch(ruta, opciones)
+  let respuesta
+  try {
+    respuesta = await fetch(ruta, opciones)
+  } catch {
+    throw sinConexion()
+  }
   const cuerpo = await respuesta.json().catch(() => null)
   if (!respuesta.ok) {
+    // Un 5xx sin el formato de error de la spec viene del proxy de Vite: FastAPI está caído.
+    if (!cuerpo?.error && respuesta.status >= 500) throw sinConexion()
     throw new ApiError(respuesta.status, cuerpo?.error ?? { codigo: 'ERROR_INTERNO', mensaje: respuesta.statusText })
   }
   return cuerpo
@@ -52,7 +64,22 @@ const real = {
   detectarEmocion: (imagenBlob) => solicitar('/api/vision/emocion', archivo('imagen', imagenBlob, 'frame.jpg')),
 }
 
-const api = import.meta.env.VITE_USAR_MOCKS === 'true' ? mocks : real
+const fuente = import.meta.env.VITE_USAR_MOCKS === 'true' ? mocks : real
+
+// Latencia de la última llamada (telemetría «LAT» del núcleo).
+let alMedirLatencia = () => {}
+export const observarLatencia = (fn) => {
+  alMedirLatencia = fn
+}
+const medida = (fn) => async (...args) => {
+  const inicio = performance.now()
+  try {
+    return await fn(...args)
+  } finally {
+    alMedirLatencia(Math.round(performance.now() - inicio))
+  }
+}
+const api = Object.fromEntries(Object.entries(fuente).map(([nombre, fn]) => [nombre, medida(fn)]))
 
 export const {
   salud, listarModelos, infoModelo, predecir, transcribir, interpretarComando, detectarEmocion,

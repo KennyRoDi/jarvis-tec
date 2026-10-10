@@ -1,0 +1,51 @@
+.rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-7) var(--espacio-16);
+  margin: var(--espacio-10) 0 0;
+}
+
+.emocion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--texto-xs2);
+  letter-spacing: var(--espaciado-10);
+}
+
+.nombre {
+  color: var(--color-texto-tenue);
+}
+
+.valor {
+  margin: 0;
+  color: var(--color-texto-apagado);
+}
+
+.pista {
+  height: 3px;
+  background: var(--cian-a08);
+}
+
+.barra {
+  height: 100%;
+  background: var(--cian-a45);
+}
+
+.emocion[data-dominante='true'] .nombre {
+  color: var(--color-texto-fuerte);
+}
+
+.emocion[data-dominante='true'] .valor {
+  color: var(--color-cian);
+}
+
+.emocion[data-dominante='true'] .barra {
+  background: var(--color-cian);
+  box-shadow: var(--brillo-barra);
+}

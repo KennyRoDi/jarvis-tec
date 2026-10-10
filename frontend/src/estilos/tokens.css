@@ -176,4 +176,14 @@
   --degradado-boton-hover: linear-gradient(90deg, var(--color-cian-hover), var(--color-cian));
   --degradado-tarjeta-sel: linear-gradient(90deg, rgba(46, 230, 255, 0.14), rgba(46, 230, 255, 0.03));
   --degradado-tarjeta-sel-ambar: linear-gradient(90deg, var(--ambar-a13), var(--ambar-a02));
+  --degradado-mic: radial-gradient(circle at 50% 35%, var(--color-mic-fondo), var(--color-mic-fondo-oscuro));
+  --degradado-mic-activo: radial-gradient(circle at 50% 40%, var(--color-cian-mic), var(--color-cian-mic-oscuro));
+  --rayado-video: repeating-linear-gradient(135deg, #0a131c 0 6px, #08111a 6px 12px);
+
+  /* Fondo del lienzo: halo central + retícula de 40 px; líneas de barrido */
+  --fondo-lienzo:
+    radial-gradient(ellipse at 50% 42%, var(--cian-a07), transparent 55%),
+    linear-gradient(var(--cian-a03) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cian-a03) 1px, transparent 1px);
+  --barrido: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatearHora, numeroModelo } from './formato'
+import { etiquetaTipo, formatearHora, numeroModelo } from './formato'
 
 describe('formatearHora', () => {
   it('rellena con ceros', () => {
@@ -16,5 +16,13 @@ describe('numeroModelo', () => {
   it('devuelve guiones si el id no sigue la convención', () => {
     expect(numeroModelo('otro')).toBe('--')
     expect(numeroModelo(undefined)).toBe('--')
+  })
+})
+
+describe('etiquetaTipo', () => {
+  it('traduce los tipos de la spec y deja en mayúsculas los demás', () => {
+    expect(etiquetaTipo('regresion')).toBe('REGRESIÓN')
+    expect(etiquetaTipo('clasificacion')).toBe('CLASIFICACIÓN')
+    expect(etiquetaTipo('otro')).toBe('OTRO')
   })
 })

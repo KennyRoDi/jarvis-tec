@@ -1,0 +1,58 @@
+.pie {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nombre {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: var(--texto-titular);
+  letter-spacing: var(--espaciado-42);
+  margin-right: calc(-1 * var(--espaciado-42));
+  color: var(--color-texto-fuerte);
+  text-shadow: var(--brillo-titulo);
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-8);
+  margin-top: var(--espacio-4);
+  font-size: var(--texto-m);
+  letter-spacing: var(--espaciado-20);
+}
+
+.punto {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radio-circulo);
+  background: var(--color-cian);
+  box-shadow: var(--brillo-marca);
+}
+
+.etiqueta {
+  color: var(--color-cian);
+  font-weight: 700;
+}
+
+.descripcion {
+  color: var(--color-texto-apagado);
+}
+
+.voz {
+  height: 44px;
+  max-width: 460px;
+  margin: var(--espacio-8) 0 0;
+  text-align: center;
+  font-size: var(--texto-base2);
+  line-height: 1.5;
+  color: var(--color-texto-apagado);
+  text-wrap: pretty;
+  overflow: hidden;
+}
+
+.voz[data-hablando='true'] {
+  color: var(--color-texto-fuerte);
+}

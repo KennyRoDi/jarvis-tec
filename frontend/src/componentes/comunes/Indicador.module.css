@@ -1,0 +1,33 @@
+.indicador {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-6);
+}
+
+.cian {
+  color: var(--color-cian);
+}
+
+.ambar {
+  color: var(--color-ambar);
+}
+
+.rojo {
+  color: var(--color-rojo);
+}
+
+.nombre {
+  color: var(--color-texto-tenue);
+}
+
+.punto {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radio-circulo);
+  background: currentColor;
+  box-shadow: var(--brillo-punto);
+}
+
+.apagado {
+  color: var(--color-texto-apagado);
+}
