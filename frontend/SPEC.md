@@ -534,7 +534,7 @@ Existentes:
 - [ ] Cámara y micrófono verificados en Linux y en Windows dentro de PyWebView
 
 Nuevos:
-- [ ] Sin restos de la plantilla de Vite; fuentes autoalojadas (la app funciona sin internet)
+- [x] Sin restos de la plantilla de Vite; fuentes autoalojadas (la app funciona sin internet)
 - [ ] Las 7 zonas coinciden con `_diseno/JarvisTEC.dc.html` a 1280×800 (colores, tipografías, medidas del §7)
 - [ ] El núcleo reproduce los 4 estados de `Nucleo Estados.dc.html`, reacciona al nivel de audio, respeta
       `devicePixelRatio` y libera su `requestAnimationFrame` al desmontar

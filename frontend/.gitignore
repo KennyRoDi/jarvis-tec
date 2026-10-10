@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Audio con derechos de autor (solo local)
+public/audio/*.mp3
