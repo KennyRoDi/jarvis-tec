@@ -30,7 +30,7 @@ Cada modelo vive en `backend/features/modelo_XX_<slug>/` con estos archivos:
 
 | #  | Carpeta                       | `slug`            | Tipo                     | Variable objetivo          | Fuente del dataset |
 |----|-------------------------------|-------------------|--------------------------|----------------------------|--------------------|
-| 01 | `modelo_01_bitcoin`           | `bitcoin`         | Regresión (serie temporal) | `Close` del día siguiente | [Kaggle team-ai/bitcoin-price-prediction](https://www.kaggle.com/team-ai/bitcoin-price-prediction/version/1) (`bitcoin_price_Training - Training.csv`) |
+| 01 | `modelo_01_bitcoin`           | `bitcoin`         | Regresión (serie temporal) | retorno logarítmico del día siguiente (el precio es `Close`) | [Kaggle team-ai/bitcoin-price-prediction](https://www.kaggle.com/team-ai/bitcoin-price-prediction/version/1) (`bitcoin_price_Training - Training.csv`) |
 | 02 | `modelo_02_autos`             | `autos`           | Regresión                | `Selling_Price`            | [GitHub amankharwal/car data.csv](https://raw.githubusercontent.com/amankharwal/Website-data/master/car%20data.csv) ✅ descargado |
 | 03 | `modelo_03_vino`              | `vino`            | Clasificación            | `quality` (agrupada)       | [Kaggle rajyellow46/wine-quality](https://www.kaggle.com/rajyellow46/wine-quality) |
 | 04 | `modelo_04_churn`             | `churn`           | Clasificación binaria    | `Churn`                    | [GitHub IBM Telco-Customer-Churn.csv](https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv) ✅ descargado |
@@ -39,7 +39,7 @@ Cada modelo vive en `backend/features/modelo_XX_<slug>/` con estos archivos:
 | 07 | `modelo_07_cirrosis`          | `cirrosis`        | Clasificación multiclase | `Stage`                    | [Kaggle fedesoriano/cirrhosis-prediction-dataset](https://www.kaggle.com/fedesoriano/cirrhosis-prediction-dataset) |
 | 08 | `modelo_08_grasa_corporal`    | `grasa_corporal`  | Regresión                | `BodyFat`                  | [Kaggle fedesoriano/body-fat-prediction-dataset](https://www.kaggle.com/fedesoriano/body-fat-prediction-dataset) ⚠️ |
 | 09 | `modelo_09_aguacate`          | `aguacate`        | Regresión                | `AveragePrice`             | [Kaggle neuromusic/avocado-prices](https://www.kaggle.com/neuromusic/avocado-prices) |
-| 10 | `modelo_10_sp500`             | `sp500`           | Regresión (serie temporal) | `close` del día siguiente | [Kaggle camnugent/sandp500](https://www.kaggle.com/camnugent/sandp500) |
+| 10 | `modelo_10_sp500`             | `sp500`           | Regresión (serie temporal) | retorno logarítmico de la sesión siguiente (el precio es `close`) | [Kaggle camnugent/sandp500](https://www.kaggle.com/camnugent/sandp500) |
 
 ⚠️ En el enunciado los enlaces de *hepatitis* y *masa corporal* están intercambiados; arriba se usan los correctos.
 
@@ -51,13 +51,13 @@ y renombrar el CSV principal a `dataset.csv`.
 
 | #  | SPEC                                                                            | ¿Se ejecuta solo con la voz? | Estado |
 |----|---------------------------------------------------------------------------------|------------------------------|--------|
-| 01 | [bitcoin](../backend/features/modelo_01_bitcoin/SPEC.md)                        | Sí                           | ⏳ |
-| 02 | [autos](../backend/features/modelo_02_autos/SPEC.md)                            | No (formulario)              | ✅ entrenado (falta interfaz y referencias) |
-| 03 | [vino](../backend/features/modelo_03_vino/SPEC.md)                              | No                           | ⏳ |
-| 04 | [churn](../backend/features/modelo_04_churn/SPEC.md)                            | No                           | ⏳ |
-| 05 | [acv](../backend/features/modelo_05_acv/SPEC.md)                                | No                           | ⏳ |
-| 06 | [hepatitis](../backend/features/modelo_06_hepatitis/SPEC.md)                    | No                           | ⏳ |
-| 07 | [cirrosis](../backend/features/modelo_07_cirrosis/SPEC.md)                      | No                           | ⏳ |
-| 08 | [grasa_corporal](../backend/features/modelo_08_grasa_corporal/SPEC.md)          | No                           | ⏳ |
-| 09 | [aguacate](../backend/features/modelo_09_aguacate/SPEC.md)                      | Sí (valores por defecto)     | ⏳ |
-| 10 | [sp500](../backend/features/modelo_10_sp500/SPEC.md)                            | Sí                           | ⏳ |
+| 01 | [bitcoin](../backend/features/modelo_01_bitcoin/SPEC.md)                        | Sí                           | ✅ entrenado (falta interfaz) |
+| 02 | [autos](../backend/features/modelo_02_autos/SPEC.md)                            | No (formulario)              | ✅ entrenado (falta interfaz) |
+| 03 | [vino](../backend/features/modelo_03_vino/SPEC.md)                              | No                           | ✅ entrenado (falta interfaz) |
+| 04 | [churn](../backend/features/modelo_04_churn/SPEC.md)                            | No                           | ✅ entrenado (falta interfaz) |
+| 05 | [acv](../backend/features/modelo_05_acv/SPEC.md)                                | No                           | ✅ entrenado (falta interfaz) |
+| 06 | [hepatitis](../backend/features/modelo_06_hepatitis/SPEC.md)                    | No                           | ✅ entrenado (falta interfaz) |
+| 07 | [cirrosis](../backend/features/modelo_07_cirrosis/SPEC.md)                      | No                           | ✅ entrenado (falta interfaz) |
+| 08 | [grasa_corporal](../backend/features/modelo_08_grasa_corporal/SPEC.md)          | No                           | ✅ entrenado (falta interfaz) |
+| 09 | [aguacate](../backend/features/modelo_09_aguacate/SPEC.md)                      | Sí (valores por defecto)     | ✅ entrenado (falta interfaz) |
+| 10 | [sp500](../backend/features/modelo_10_sp500/SPEC.md)                            | Sí                           | ✅ entrenado (falta interfaz) |

@@ -72,7 +72,7 @@ Lista los modelos de ML registrados (se descubren automáticamente desde `backen
       "slug": "bitcoin",
       "nombre": "Predicción del precio del Bitcoin",
       "tipo": "regresion",
-      "comandos": ["precio del bitcoin", "bitcoin mañana"],
+      "comandos": ["precio del bitcoin", "bitcoin manana", "tipo de cambio del bitcoin"],
       "entrenado": false
     }
   ]
@@ -128,10 +128,10 @@ modelo se documenta en [`modelos_spec.md`](modelos_spec.md) y en `/docs`.
 ```json
 {
   "modelo": "autos",
-  "prediccion": 3.42,
+  "prediccion": 3.48,
   "unidad": "lakhs INR",
   "probabilidades": null,
-  "texto": "El precio estimado del vehículo es 3.42 lakhs INR."
+  "texto": "El precio de reventa estimado del vehículo es de 3.48 lakhs de rupias indias, unas 348 000 rupias, alrededor del 62 por ciento de su precio de agencia."
 }
 ```
 
