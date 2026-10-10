@@ -15,7 +15,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.modelos import RespuestaPrediccion, cargar_artefacto
-from features.modelo_10_sp500.serie import recursiva
+from core.serie import recursiva
 
 CARPETA = Path(__file__).parent
 

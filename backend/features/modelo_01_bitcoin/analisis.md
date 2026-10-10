@@ -38,7 +38,7 @@ exactamente un día, lo que la predicción recursiva necesita), y en todas las f
 y eso solo es posible con variables que el propio modelo pueda producir: se usan únicamente **cierres pasados**. Apertura, máximo, mínimo, volumen y capitalización
 del día siguiente no se conocen al consultar ni se pueden predecir por separado. El volumen, además, falta en los primeros 243 días.
 
-**Variables construidas** (`serie.py`, el mismo código en el entrenamiento y la API): retornos logarítmicos de 1 a 5, 7 y 30 días; distancia del cierre a su media de 7 y 30 días (en
+**Variables construidas** (`core/serie.py`, el mismo código en el entrenamiento y la API): retornos logarítmicos de 1 a 5, 7 y 30 días; distancia del cierre a su media de 7 y 30 días (en
 logaritmos); y desviación de los retornos de 7 y 30 días. **El objetivo no es el precio sino el retorno logarítmico del día siguiente**, y el precio se obtiene como cierre × exp(retorno): así el modelo no tiene que aprender la escala,
 que cambió 20 veces a lo largo de la serie.
 
@@ -123,9 +123,9 @@ cuya cobertura en la prueba fue adecuada (ligeramente conservadora) y que crece 
 - **[Meese1983]** Meese, R. A., & Rogoff, K. (1983). Empirical exchange rate models of the seventies: Do they fit out of sample? *Journal of International Economics*, 14(1–2), 3–24.
 - **[Cont2001]** Cont, R. (2001). Empirical properties of asset returns: Stylized facts and statistical issues. *Quantitative Finance*, 1(2), 223–236. https://doi.org/10.1080/713665670
 - **[Urquhart2016]** Urquhart, A. (2016). The inefficiency of Bitcoin. *Economics Letters*, 148, 80–82. https://doi.org/10.1016/j.econlet.2016.09.019
-- **[McNally2018]** McNally, S., Roche, J., & Caton, S. (2018). Predicting the price of Bitcoin using machine learning. *26th Euromicro International Conference on PDP*, 339–343. IEEE. *(falta confirmar el DOI en IEEE Xplore)*
+- **[McNally2018]** McNally, S., Roche, J., & Caton, S. (2018). Predicting the price of Bitcoin using machine learning. *26th Euromicro International Conference on PDP*, 339–343. IEEE. https://doi.org/10.1109/PDP2018.2018.00060
 - **[Kunsch1989]** Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, 17(3), 1217–1241. https://doi.org/10.1214/aos/1176347265
-- **[Bergmeir2012]** Bergmeir, C., & Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*. https://doi.org/10.1016/j.ins.2011.12.028 *(falta confirmar volumen y páginas)*
+- **[Bergmeir2012]** Bergmeir, C., & Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191, 192–213. https://doi.org/10.1016/j.ins.2011.12.028
 - **[Hyndman2021]** Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and Practice* (3.ª ed.). OTexts. https://otexts.com/fpp3/
 - **[Hoerl1970]** Hoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 55–67.
 - **[Breiman2001]** Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.

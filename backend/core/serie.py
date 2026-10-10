@@ -1,9 +1,6 @@
-"""Características de la serie de precios de una acción y predicción recursiva a varios días.
+"""Características de una serie de precios (cierres) y predicción recursiva a varios días; la comparten los modelos 01 (Bitcoin) y 10 (S&P 500).
 
-Es el mismo cálculo que `modelo_01_bitcoin/serie.py` (cada modelo es una carpeta aislada; pendiente: llevarlo a `core/`).
-
-Vive en su propio módulo (y no en train.py) porque lo usan el entrenamiento, la evaluación y el router, y para que joblib
-pueda cargar el modelo. Todas las características se calculan **solo con cierres pasados**: así se pueden encadenar
+Vive en `core/` (y no en cada `train.py`) porque lo usan el entrenamiento, la evaluación y el router de ambos modelos. Todas las características se calculan **solo con cierres pasados**: así se pueden encadenar
 predicciones (el cierre predicho de mañana entra al cálculo de pasado mañana).
 """
 import numpy as np

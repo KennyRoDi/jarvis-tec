@@ -3,7 +3,7 @@
 Contrato: specs/api_rest_spec.md §3 · Entrada y criterios: SPEC.md de esta carpeta.
 Todos los campos tienen valor por defecto: `{}` es una solicitud válida (así se ejecuta solo con la voz).
 El dataset termina el 31-jul-2017: el modelo no conoce el precio actual y la respuesta lo dice. Para varios días se
-encadenan predicciones de un día (ver `serie.recursiva`). El intervalo del 95 % crece con la raíz del número de días.
+encadenan predicciones de un día (ver `core.serie.recursiva`). El intervalo del 95 % crece con la raíz del número de días.
 """
 from datetime import date, timedelta
 from pathlib import Path
@@ -13,7 +13,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.modelos import RespuestaPrediccion, cargar_artefacto
-from features.modelo_01_bitcoin.serie import recursiva
+from core.serie import recursiva
 
 CARPETA = Path(__file__).parent
 

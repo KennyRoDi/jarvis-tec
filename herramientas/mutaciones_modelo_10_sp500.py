@@ -1,4 +1,5 @@
-R, T, S = "router.py", "train.py", "serie.py"
+R, T, S = "router.py", "train.py", "../../core/serie.py"  # serie.py vive en core/ y lo comparten los modelos 01 y 10
+EXTRA = [S]
 M = [
  # --- router ---
  (R, "campos extra permitidos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="ignore", strict=True)'),
@@ -32,7 +33,7 @@ M = [
  (R, "comandos de voz vacíos", '"comandos": ["precio de la accion", "bolsa", "sp500"],', '"comandos": [],'),
  (R, "meses desplazados", '"febrero", "marzo"', '"marzo", "febrero"'),
  (R, "intervalo invertido", "{dolares(valor / amplitud)} y {dolares(valor * amplitud)}", "{dolares(valor * amplitud)} y {dolares(valor / amplitud)}"),
- # --- serie (copia de la del modelo 01) ---
+ # --- serie (core/serie.py, compartida con el modelo 01) ---
  (S, "ventana mínima de 30", "VENTANA_MINIMA = 31", "VENTANA_MINIMA = 30"),
  (S, "sin logaritmo en las características", "lc = np.log(c)\n    r = lc.diff()", "lc = c\n    r = lc.diff()"),
  (S, "ret_2 sin desplazar", '"ret_2": r.shift(1)', '"ret_2": r'),

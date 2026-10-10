@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from core.modelos import REGISTRO, cargar_artefacto, leer_metricas
 from features.modelo_01_bitcoin import train
 from features.modelo_01_bitcoin.router import CARPETA, MAX_DIAS, Entrada, dolares, fecha_en_texto
-from features.modelo_01_bitcoin.serie import CARACTERISTICAS, VENTANA_MINIMA, caracteristicas, recursiva, ultima_fila
+from core.serie import CARACTERISTICAS, VENTANA_MINIMA, caracteristicas, recursiva, ultima_fila
 from features.modelo_01_bitcoin.train import (HORIZONTES, MAX_HORIZONTE, OBJETIVO, autocorrelacion, candidatos, cargar_datos, construir,
                                               entender, entrenar, es_linea_base, explorar, intervalo_habilidad, origenes, particion_temporal)
 

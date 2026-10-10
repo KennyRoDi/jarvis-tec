@@ -14,7 +14,7 @@ from core.modelos import REGISTRO, cargar_artefacto, leer_metricas
 from features.modelo_10_sp500 import train
 from features.modelo_10_sp500.router import (ALIAS_SIMBOLOS, CARPETA, MAX_DIAS, NOMBRES, SIMBOLOS, Entrada, dolares, fecha_destino,
                                              fecha_en_texto)
-from features.modelo_10_sp500.serie import CARACTERISTICAS, VENTANA_MINIMA, caracteristicas, recursiva, ultima_fila
+from core.serie import CARACTERISTICAS, VENTANA_MINIMA, caracteristicas, recursiva, ultima_fila
 from features.modelo_10_sp500.train import (HORIZONTES, MAX_HORIZONTE, OBJETIVO, autocorrelacion, candidatos, cargar_datos, construir, entender,
                                             entrenar, es_linea_base, explorar, habilidad, intervalo_habilidad, origenes, particion_temporal,
                                             pliegues_por_fecha, retornos)

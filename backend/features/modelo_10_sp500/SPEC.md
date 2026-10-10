@@ -51,9 +51,9 @@ Ridge que se reduce a la deriva (coeficientes ≈ 0), un modelo compartido por l
 | Archivo          | Contenido                                                                |
 |------------------|--------------------------------------------------------------------------|
 | `dataset.csv`    | Datos                                                                    |
-| `serie.py`       | Características de los cierres pasados y predicción recursiva (copia de la del modelo 01) |
 | `train.py`       | 6 etapas de la rúbrica → genera `modelo.joblib`, `metricas.json`, `figuras/` |
 | `router.py`      | `MODELO_INFO`, `Entrada` y `POST /predecir`                              |
+| `core/serie.py`  | (compartido con el otro modelo de series) características de los cierres pasados y predicción recursiva |
 | `test_modelo.py` | Pruebas del endpoint con el modelo real                                  |
 | `analisis.md`    | Redacción académica de las 6 etapas (pasa a LaTeX)                       |
 | `notebook.ipynb` | Versión didáctica para Google Colab (extra; no reemplaza a `train.py`)      |

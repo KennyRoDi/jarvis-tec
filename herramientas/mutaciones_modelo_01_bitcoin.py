@@ -1,4 +1,5 @@
-R, T, S = "router.py", "train.py", "serie.py"
+R, T, S = "router.py", "train.py", "../../core/serie.py"  # serie.py vive en core/ y lo comparten los modelos 01 y 10
+EXTRA = [S]
 M = [
  # --- router ---
  (R, "campos extra permitidos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="ignore", strict=True)'),
@@ -41,6 +42,7 @@ M = [
  (S, "recursiva no realimenta la predicción", "historiales[i] = np.append(h, salida[i, paso])[-VENTANA_MINIMA:]", "historiales[i] = h"),
  (S, "recursiva usa suma en lugar de exp", "h[-1] * np.exp(retornos[i])", "h[-1] * (1 + retornos[i])"),
  (S, "recursiva parte de un cierre equivocado", "h[-1] * np.exp(retornos[i])", "h[-2] * np.exp(retornos[i])"),
+ # Mutante equivalente (declarado): `ultima_fila` ya usa solo los últimos VENTANA_MINIMA cierres, así que no recortar el historial no cambia ningún resultado.
  (S, "recursiva sin recortar el historial", "np.append(h, salida[i, paso])[-VENTANA_MINIMA:]", "np.append(h, salida[i, paso])"),
  # --- train ---
  (T, "fracción de prueba 0.3", "FRACCION_PRUEBA = 0.20", "FRACCION_PRUEBA = 0.30"),

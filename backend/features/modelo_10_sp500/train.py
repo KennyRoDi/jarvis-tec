@@ -21,7 +21,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from core.entrenamiento import carpeta_figuras, guardar_figura, guardar_modelo
-from features.modelo_10_sp500.serie import CARACTERISTICAS, VENTANA_MINIMA, caracteristicas, recursiva
+from core.serie import CARACTERISTICAS, VENTANA_MINIMA, caracteristicas, recursiva
 
 CARPETA = Path(__file__).parent
 OBJETIVO = "cierre"
