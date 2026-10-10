@@ -44,7 +44,8 @@ módulos puros con pruebas (vitest); los componentes solo leen el store y llaman
 src/
   main.jsx               Punto de entrada: importa fuentes y estilos, monta <App/>
   App.jsx                Lienzo escalado 1280×800 con las 7 zonas y la capa de arranque
-  api/                   cliente.js (único punto de acceso a la API) y mocks.js (ya existen)
+  api/                   cliente.js (único punto de acceso a la API), errores.js (ApiError), mocks.js y
+                         mocks/modelos.json (respuestas reales de los 10 modelos)
   estilos/               tokens.css (variables CSS de §7) y global.css (reset, fuentes, scrollbars, retícula)
   estado/                maquinaNucleo.js (máquina de estados pura, §2) y store.js (zustand)
   flujos/                Orquestación asíncrona: ejecutarModelo, procesarComando, procesarAudio
@@ -257,8 +258,8 @@ formulario no conoce ningún modelo. Orden = orden de `properties`.
 
 | Esquema | Control |
 |---------|---------|
-| `enum` con ≤ 4 opciones | Botones segmentados (como el diseño). Ocupa 2 columnas si la suma de las etiquetas supera 18 caracteres |
-| `enum` con > 4 opciones (p. ej. regiones del aguacate) | `<select>` con el mismo estilo |
+| `enum` con ≤ 4 opciones cortas | Botones segmentados (como el diseño). Con `opciones × etiqueta más larga` ≤ 24 caracteres caben en una columna (Petrol/Diesel/CNG); hasta 52 ocupan 2 columnas (Month-to-month/One year/Two year) |
+| `enum` con > 4 opciones o etiquetas largas | `<select>` con el mismo estilo (54 regiones del aguacate, métodos de pago de churn) |
 | `boolean` | Botones «Sí» / «No» |
 | `integer` | Numérico, `step=1`, `min`/`max` de `minimum`/`maximum` (o `exclusiveMinimum`/`exclusiveMaximum`) |
 | `number` | Numérico, `step="any"`, mismos límites |
@@ -268,8 +269,9 @@ formulario no conoce ningún modelo. Orden = orden de `properties`.
 
 - **Etiqueta** = `description` del campo si existe; si no, el nombre del campo. Debajo, el **nombre técnico en
   gris**. Se ignora el `title` que pydantic genera solo («Fixed Acidity»). Obligatorio (`required`) = marca `*`.
-- **Prellenado:** `entrada_ejemplo` → si falta, `default` del esquema → si falta, vacío (enum: primera opción).
-  Si llegan `parametros` de un comando, se sobreponen al ejemplo.
+- **Prellenado:** `parametros` de un comando → `entrada_ejemplo` → `default` del esquema → `examples[0]` →
+  vacío (enum: primera opción). Los decimales del ejemplo se recortan a 4 (cirrosis trae `age = 32.4928131…`).
+  Los valores se guardan por modelo y se conservan al cambiar de tarjeta.
 - **Tipos al enviar:** los valores se convierten según el esquema antes de `predecir` (`integer` → entero,
   `number` → número, `boolean` → booleano, fecha → `AAAA-MM-DD`). Varios modelos usan pydantic `strict=True`
   y rechazan `"12"` en lugar de `12`.
@@ -427,6 +429,11 @@ El diseño casi no usa radios: las esquinas se **cortan** con `clip-path` (borde
    Verificar que funcione dentro de PyWebView; si no, mostrar el texto con la animación igualmente.
 6. **Errores:** según §6.
 
+**Respuesta:** los `texto` reales llegan a pasar de 400 caracteres (hepatitis, cirrosis). Si el texto cabe como
+titular (≤ 90 caracteres) se muestra a 19 px como en el diseño; si no, el titular es el resultado corto
+(«donante · 99 %», «2 881.62 USD») y el texto completo va debajo en un bloque con scroll. JARVIS siempre lee el
+texto completo. Los números se formatean como en los textos de la API: punto decimal y espacio fino de miles.
+
 **Historial de la sesión:** en memoria (se pierde al cerrar). Cada entrada: hora, comando (texto dicho o
 «Ejecutar «{nombre}»»), resultado corto (regresión: `prediccion unidad`; clasificación: `clase · pct %`;
 recomendación: primeros elementos) y si fue advertencia (ámbar).
@@ -439,7 +446,7 @@ Todo número visible sale de la API, del navegador o de constantes del propio c�
 |--------------|-----------|
 | «8 ENTRENADOS · 2 PENDIENTES», «8/10» | Conteo de `GET /api/modelos` |
 | «v0.1.0» | `version` de `GET /api/salud` |
-| Métricas `R² 0.962` | `metricas` de `/info`; claves conocidas con nombre corto (`r2`→R², `accuracy`→ACC, `f1`→F1, `roc_auc`→AUC…), las demás en mayúsculas |
+| Métricas `R² 0.962` | `metricas` de `/info`, cuya forma varía por modelo: hasta 3 claves conocidas (`r2`→R², `mae`, `rmse`, `accuracy`→ACC, `f1_macro`→F1, `roc_auc`→AUC…) del primer nivel o, si no hay, del primer bloque anidado que no sea línea base (bitcoin y sp500: `horizontes.1.modelo`). 3 cifras significativas |
 | «CAM-01 · 30 FPS», «640×480» | `track.getSettings()` (`frameRate`, `width`×`height`) |
 | «ROSTRO 01 · CONF 0.98» | «ROSTROS {cantidad}». *Pendiente de acordar con Dev A:* el contrato no trae confianza de detección |
 | «FREC 4.2 kHz · LAT 14 ms» | «NIVEL {nivel}» de la fuente de audio · «LAT {ms}» de la última llamada a la API |
@@ -509,8 +516,12 @@ desarrollador lo copia a mano. Sin él, la intro corre en silencio.
 
 - Todas las llamadas pasan por `src/api/cliente.js`; rutas relativas `/api/...`, sin URLs fijas.
 - Para trabajar sin backend: `VITE_USAR_MOCKS=true npm run dev`. Si cambia la spec, se actualiza `src/api/mocks.js`.
-  Los mocks cubren los 10 modelos con los esquemas reales de las ramas `feature/modelo-XX-*`, sin cambiar los
-  ejemplos que ya vienen de la spec.
+  Los mocks cubren los 10 modelos con **respuestas reales** del backend de Dev A (`src/api/mocks/modelos.json`:
+  `/api/modelos`, `/info` y `/predecir` de la rama `feature/modelo-02-autos-seguimiento`, obtenidas con
+  `TestClient` el 2026-10-10). Los ejemplos de la spec prevalecen (`ESPEC_*` en `mocks.js`): bitcoin queda
+  **pendiente** y autos responde 3.42 lakhs INR. `/predecir` valida como el backend (required, rangos, enum,
+  tipos estrictos y campos extra → 422 con `detalle` de FastAPI; sin entrenar → 503). Para regenerar los datos,
+  repetir el volcado con la rama más reciente. `cliente.js` importa los mocks bajo demanda: no llegan al build.
 - Para la app de escritorio: `npm run build`. FastAPI sirve `frontend/dist` automáticamente.
 - Cámara y micrófono: en Linux los concede `backend/core/escritorio.py` (verificado). **En Windows (WebView2)
   está sin verificar**: lo verificará el compañero (acordado el 2026-10-09); registrar el resultado aquí.
@@ -526,6 +537,8 @@ No bloquean: la interfaz sigue con mocks y se adapta cuando se acuerden.
 2. Forma de `detalle` en los errores 422 para marcar campos (§5).
 3. Confianza de detección del rostro en `/api/vision/emocion` (§8).
 4. Campo opcional `nota` por modelo (p. ej. rango de fechas de los datos) en `/info` (§8).
+5. Resumen plano de las métricas principales en `/info` (p. ej. `metricas_resumen: { r2, mae, rmse }`): hoy cada
+   modelo guarda `metricas` con otra forma y la interfaz las busca (§8).
 
 ## Criterios de aceptación
 
@@ -533,8 +546,9 @@ Existentes:
 - [ ] Estética HUD inspirada en la Figura 1, legible a 1280×800 (tamaño de la ventana)
 - [ ] La cámara muestra video y la emoción se actualiza sola
 - [ ] Un comando de voz completo produce una respuesta mostrada y hablada
-- [ ] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno)
-- [ ] Funciona con mocks y con el backend real
+- [x] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno). Verificado el 2026-10-10 contra el
+      backend real de la rama `feature/modelo-02-autos-seguimiento`: los 10 `POST /predecir` respondieron 200
+- [ ] Funciona con mocks y con el backend real (modelos ✅; falta voz y cámara)
 - [ ] Cámara y micrófono verificados en Linux y en Windows dentro de PyWebView
 
 Nuevos:
@@ -542,11 +556,11 @@ Nuevos:
 - [ ] Las 7 zonas coinciden con `_diseno/JarvisTEC.dc.html` a 1280×800 (colores, tipografías, medidas del §7)
 - [ ] El núcleo reproduce los 4 estados de `Nucleo Estados.dc.html`, reacciona al nivel de audio, respeta
       `devicePixelRatio` y libera su `requestAnimationFrame` al desmontar
-- [ ] La máquina de estados cumple §2 (con pruebas), incluido que el micrófono no graba mientras JARVIS habla
+- [x] La máquina de estados cumple §2 (con pruebas), incluido que el micrófono no graba mientras JARVIS habla
 - [ ] La secuencia de arranque sigue la línea de tiempo del §3 con datos reales en el registro y fallas en ámbar
 - [ ] Omitir con botón y Esc; intro una vez por sesión; `VITE_SALTAR_INTRO=true` la salta; funciona sin el MP3
-- [ ] Formularios generados del esquema para 0 a 15+ campos, con scroll interno y botón fijo (con pruebas de `esquema.js`)
-- [ ] Los valores se envían con el tipo del esquema (aceptados por los modelos `strict`)
+- [x] Formularios generados del esquema para 0 a 15+ campos, con scroll interno y botón fijo (con pruebas de `esquema.js`)
+- [x] Los valores se envían con el tipo del esquema (aceptados por los modelos `strict`)
 - [ ] Cada estado de error del §6 se ve como en `Estados de Error.dc.html`
 - [ ] Ningún número quemado (§8)
 - [ ] Lo exclusivo del prototipo solo aparece en desarrollo (§10)

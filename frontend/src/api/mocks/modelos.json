@@ -1,0 +1,2907 @@
+{
+  "_origen": "Respuestas reales del backend de la rama feature/modelo-02-autos-seguimiento (2026-10-10), obtenidas con TestClient. Las sobrescrituras con los ejemplos de la spec están en mocks.js.",
+  "modelos": [
+    {
+      "id": "modelo_01_bitcoin",
+      "slug": "bitcoin",
+      "nombre": "Predicción del precio del Bitcoin",
+      "tipo": "regresion",
+      "comandos": [
+        "precio del bitcoin",
+        "bitcoin manana",
+        "tipo de cambio del bitcoin"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_02_autos",
+      "slug": "autos",
+      "nombre": "Predicción del precio de un automóvil",
+      "tipo": "regresion",
+      "comandos": [
+        "precio de un auto",
+        "precio de un carro",
+        "cuanto vale mi carro"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_03_vino",
+      "slug": "vino",
+      "nombre": "Clasificación de la calidad del vino",
+      "tipo": "clasificacion",
+      "comandos": [
+        "calidad del vino",
+        "clasificar vino",
+        "que tan bueno es el vino"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_04_churn",
+      "slug": "churn",
+      "nombre": "Clasificación de abandono de clientes de telefonía",
+      "tipo": "clasificacion",
+      "comandos": [
+        "cliente se va",
+        "abandono de cliente",
+        "churn",
+        "se va a pasar de compania"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_05_acv",
+      "slug": "acv",
+      "nombre": "Clasificación del riesgo de accidente cerebrovascular",
+      "tipo": "clasificacion",
+      "comandos": [
+        "riesgo de derrame",
+        "accidente cerebrovascular",
+        "riesgo de acv"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_06_hepatitis",
+      "slug": "hepatitis",
+      "nombre": "Clasificación del estado hepático por hepatitis C",
+      "tipo": "clasificacion",
+      "comandos": [
+        "tipo de hepatitis",
+        "diagnostico de hepatitis",
+        "estado del higado"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_07_cirrosis",
+      "slug": "cirrosis",
+      "nombre": "Clasificación de la etapa de cirrosis",
+      "tipo": "clasificacion",
+      "comandos": [
+        "etapa de cirrosis",
+        "tipo de cirrosis",
+        "estadio de la cirrosis"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_08_grasa_corporal",
+      "slug": "grasa_corporal",
+      "nombre": "Predicción del porcentaje de grasa corporal",
+      "tipo": "regresion",
+      "comandos": [
+        "grasa corporal",
+        "masa corporal",
+        "porcentaje de grasa"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_09_aguacate",
+      "slug": "aguacate",
+      "nombre": "Predicción del precio del aguacate",
+      "tipo": "regresion",
+      "comandos": [
+        "precio del aguacate",
+        "precio de aguacate",
+        "cuanto cuesta el aguacate"
+      ],
+      "entrenado": true
+    },
+    {
+      "id": "modelo_10_sp500",
+      "slug": "sp500",
+      "nombre": "Predicción del precio de acciones del S&P 500",
+      "tipo": "regresion",
+      "comandos": [
+        "precio de la accion",
+        "bolsa",
+        "sp500"
+      ],
+      "entrenado": true
+    }
+  ],
+  "info": {
+    "bitcoin": {
+      "id": "modelo_01_bitcoin",
+      "slug": "bitcoin",
+      "nombre": "Predicción del precio del Bitcoin",
+      "tipo": "regresion",
+      "comandos": [
+        "precio del bitcoin",
+        "bitcoin manana",
+        "tipo de cambio del bitcoin"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "horizontes": {
+          "1": {
+            "modelo": {
+              "r2": 0.9903,
+              "mae": 37.799,
+              "rmse": 68.0113,
+              "mape_pct": 2.407,
+              "acierto_direccion": 0.6307
+            },
+            "persistencia": {
+              "r2": 0.9902,
+              "mae": 38.1414,
+              "rmse": 68.1261,
+              "mape_pct": 2.434
+            },
+            "deriva": {
+              "r2": 0.9903,
+              "mae": 37.8121,
+              "rmse": 68.0042,
+              "mape_pct": 2.408
+            },
+            "siempre_sube": {
+              "acierto_direccion": 0.6307
+            },
+            "cobertura_intervalo_95": 0.9641,
+            "cobertura_intervalo_95_por_mitad": [
+              0.9673,
+              0.9608
+            ],
+            "habilidad_frente_a_persistencia": 0.0017,
+            "habilidad_ic95": [
+              -0.0023,
+              0.0067
+            ],
+            "n_origenes": 306
+          },
+          "3": {
+            "modelo": {
+              "r2": 0.9721,
+              "mae": 70.2295,
+              "rmse": 116.008,
+              "mape_pct": 4.514,
+              "acierto_direccion": 0.6765
+            },
+            "persistencia": {
+              "r2": 0.9718,
+              "mae": 71.3626,
+              "rmse": 116.6489,
+              "mape_pct": 4.612
+            },
+            "deriva": {
+              "r2": 0.9721,
+              "mae": 70.2282,
+              "rmse": 115.9878,
+              "mape_pct": 4.513
+            },
+            "siempre_sube": {
+              "acierto_direccion": 0.6765
+            },
+            "cobertura_intervalo_95": 0.9575,
+            "cobertura_intervalo_95_por_mitad": [
+              0.9804,
+              0.9346
+            ],
+            "habilidad_frente_a_persistencia": 0.0055,
+            "habilidad_ic95": [
+              -0.0056,
+              0.0178
+            ],
+            "n_origenes": 306
+          },
+          "7": {
+            "modelo": {
+              "r2": 0.9396,
+              "mae": 110.1935,
+              "rmse": 174.266,
+              "mape_pct": 7.035,
+              "acierto_direccion": 0.6928
+            },
+            "persistencia": {
+              "r2": 0.9378,
+              "mae": 112.6928,
+              "rmse": 176.9777,
+              "mape_pct": 7.245
+            },
+            "deriva": {
+              "r2": 0.9397,
+              "mae": 110.1244,
+              "rmse": 174.225,
+              "mape_pct": 7.027
+            },
+            "siempre_sube": {
+              "acierto_direccion": 0.6928
+            },
+            "cobertura_intervalo_95": 0.9706,
+            "cobertura_intervalo_95_por_mitad": [
+              0.9869,
+              0.9542
+            ],
+            "habilidad_frente_a_persistencia": 0.0153,
+            "habilidad_ic95": [
+              -0.0087,
+              0.035
+            ],
+            "n_origenes": 306
+          }
+        },
+        "modelo": "ridge",
+        "comparacion_cv": {
+          "persistencia (línea base)": {
+            "cv_rmse_retorno": 0.03641,
+            "cv_rmse_desv": 0.01025
+          },
+          "deriva (línea base)": {
+            "cv_rmse_retorno": 0.03665,
+            "cv_rmse_desv": 0.01053
+          },
+          "ridge": {
+            "cv_rmse_retorno": 0.03665,
+            "cv_rmse_desv": 0.01053
+          },
+          "random forest": {
+            "cv_rmse_retorno": 0.03716,
+            "cv_rmse_desv": 0.01117
+          },
+          "gradient boosting": {
+            "cv_rmse_retorno": 0.03776,
+            "cv_rmse_desv": 0.01177
+          }
+        },
+        "mejor_linea_base_cv": "persistencia (línea base)",
+        "n_entrenamiento": 1213,
+        "n_prueba": 312,
+        "sigma_retorno_diario": 0.04348,
+        "fecha_inicio_prueba": "2016-09-23",
+        "prueba_sube_x": 4.77,
+        "retorno_medio_dia_entrenamiento": 0.00126
+      },
+      "entrada_ejemplo": {
+        "dias_adelante": 1
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "dias_adelante": {
+            "default": 1,
+            "description": "Días después del último dato (1 = el día siguiente)",
+            "examples": [
+              1
+            ],
+            "maximum": 7,
+            "minimum": 1,
+            "title": "Dias Adelante",
+            "type": "integer"
+          }
+        },
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "autos": {
+      "id": "modelo_02_autos",
+      "slug": "autos",
+      "nombre": "Predicción del precio de un automóvil",
+      "tipo": "regresion",
+      "comandos": [
+        "precio de un auto",
+        "precio de un carro",
+        "cuanto vale mi carro"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "r2": 0.9542,
+        "mae": 0.697,
+        "rmse": 1.0862,
+        "ic95": {
+          "rmse": [
+            0.793,
+            1.3419
+          ],
+          "mae": [
+            0.4968,
+            0.9061
+          ],
+          "r2": [
+            0.8696,
+            0.9806
+          ]
+        },
+        "modelo": "random forest (razón)",
+        "cv_r2_media": 0.971,
+        "comparacion_cv": {
+          "precio medio (línea base)": {
+            "cv_rmse": 4.887,
+            "cv_rmse_desv": 0.844,
+            "cv_r2": -0.01
+          },
+          "regla de depreciación (línea base)": {
+            "cv_rmse": 2.363,
+            "cv_rmse_desv": 0.856,
+            "cv_r2": 0.754
+          },
+          "regresión lineal": {
+            "cv_rmse": 1.731,
+            "cv_rmse_desv": 0.395,
+            "cv_r2": 0.872
+          },
+          "random forest": {
+            "cv_rmse": 1.507,
+            "cv_rmse_desv": 0.894,
+            "cv_r2": 0.892
+          },
+          "gradient boosting": {
+            "cv_rmse": 2.125,
+            "cv_rmse_desv": 0.857,
+            "cv_r2": 0.807
+          },
+          "random forest (razón)": {
+            "cv_rmse": 0.792,
+            "cv_rmse_desv": 0.176,
+            "cv_r2": 0.971
+          },
+          "gradient boosting (razón)": {
+            "cv_rmse": 0.823,
+            "cv_rmse_desv": 0.165,
+            "cv_r2": 0.97
+          },
+          "regresión lineal (log-razón)": {
+            "cv_rmse": 1.156,
+            "cv_rmse_desv": 0.75,
+            "cv_r2": 0.937
+          }
+        },
+        "baseline_media": {
+          "r2": -0.0,
+          "mae": 3.3269,
+          "rmse": 5.0768
+        },
+        "baseline_depreciacion": {
+          "r2": 0.5545,
+          "mae": 1.8107,
+          "rmse": 3.3886
+        },
+        "n_entrenamiento": 239,
+        "n_prueba": 60,
+        "prueba_de_los_demas_candidatos": {
+          "precio medio (línea base)": {
+            "r2": -0.0,
+            "mae": 3.3269,
+            "rmse": 5.0768
+          },
+          "regla de depreciación (línea base)": {
+            "r2": 0.5545,
+            "mae": 1.8107,
+            "rmse": 3.3886
+          },
+          "regresión lineal": {
+            "r2": 0.7528,
+            "mae": 1.4729,
+            "rmse": 2.524
+          },
+          "random forest": {
+            "r2": 0.5007,
+            "mae": 1.5023,
+            "rmse": 3.5874
+          },
+          "gradient boosting": {
+            "r2": 0.6947,
+            "mae": 1.3806,
+            "rmse": 2.805
+          },
+          "gradient boosting (razón)": {
+            "r2": 0.965,
+            "mae": 0.5887,
+            "rmse": 0.9502
+          },
+          "regresión lineal (log-razón)": {
+            "r2": 0.9633,
+            "mae": 0.6028,
+            "rmse": 0.9731
+          }
+        },
+        "experimento_extrapolacion": {
+          "autos_de_entrenamiento": 271,
+          "autos_caros_de_prueba": 28,
+          "regresión lineal": {
+            "rmse": 6.013,
+            "sesgo": 2.169
+          },
+          "random forest": {
+            "rmse": 8.978,
+            "sesgo": -5.799
+          },
+          "gradient boosting": {
+            "rmse": 9.499,
+            "sesgo": -6.455
+          },
+          "random forest (razón)": {
+            "rmse": 2.053,
+            "sesgo": 0.297
+          },
+          "gradient boosting (razón)": {
+            "rmse": 1.922,
+            "sesgo": 0.768
+          },
+          "regresión lineal (log-razón)": {
+            "rmse": 5.352,
+            "sesgo": -2.039
+          }
+        },
+        "experimento_particiones": {
+          "particiones": 100,
+          "random forest": {
+            "r2_media": 0.915,
+            "r2_mediana": 0.935,
+            "r2_minimo": 0.501,
+            "r2_menor_que_0_8": 5,
+            "rmse_medio": 1.352
+          },
+          "random forest (razón)": {
+            "r2_media": 0.969,
+            "r2_mediana": 0.972,
+            "r2_minimo": 0.915,
+            "r2_menor_que_0_8": 0,
+            "rmse_medio": 0.809
+          },
+          "la_razon_gana_en": 87
+        },
+        "experimento_sin_cada_variable": {
+          "year": 1.54,
+          "kms_driven": 0.78,
+          "owner": 0.788,
+          "fuel_type": 0.865,
+          "seller_type": 0.788,
+          "transmission": 0.794
+        }
+      },
+      "entrada_ejemplo": {
+        "year": 2016,
+        "present_price": 11.8,
+        "kms_driven": 9010,
+        "owner": 0,
+        "fuel_type": "Petrol",
+        "seller_type": "Dealer",
+        "transmission": "Manual"
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "description": "Año de fabricación",
+            "examples": [
+              2014
+            ],
+            "maximum": 2026,
+            "minimum": 1990,
+            "title": "Year",
+            "type": "integer"
+          },
+          "present_price": {
+            "description": "Precio de agencia actual (lakhs INR; el mínimo es 0.1)",
+            "examples": [
+              5.59
+            ],
+            "maximum": 150,
+            "minimum": 0.1,
+            "title": "Present Price",
+            "type": "number"
+          },
+          "kms_driven": {
+            "description": "Kilometraje recorrido (km)",
+            "examples": [
+              27000
+            ],
+            "maximum": 1000000,
+            "minimum": 0,
+            "title": "Kms Driven",
+            "type": "integer"
+          },
+          "fuel_type": {
+            "description": "Combustible: gasolina, diésel o gas natural",
+            "enum": [
+              "Petrol",
+              "Diesel",
+              "CNG"
+            ],
+            "examples": [
+              "Petrol"
+            ],
+            "title": "Fuel Type",
+            "type": "string"
+          },
+          "seller_type": {
+            "description": "Vendedor: agencia (Dealer) o particular (Individual)",
+            "enum": [
+              "Dealer",
+              "Individual"
+            ],
+            "examples": [
+              "Dealer"
+            ],
+            "title": "Seller Type",
+            "type": "string"
+          },
+          "transmission": {
+            "description": "Transmisión manual o automática",
+            "enum": [
+              "Manual",
+              "Automatic"
+            ],
+            "examples": [
+              "Manual"
+            ],
+            "title": "Transmission",
+            "type": "string"
+          },
+          "owner": {
+            "description": "Cantidad de dueños anteriores",
+            "examples": [
+              0
+            ],
+            "maximum": 3,
+            "minimum": 0,
+            "title": "Owner",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "present_price",
+          "kms_driven",
+          "fuel_type",
+          "seller_type",
+          "transmission",
+          "owner"
+        ],
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "vino": {
+      "id": "modelo_03_vino",
+      "slug": "vino",
+      "nombre": "Clasificación de la calidad del vino",
+      "tipo": "clasificacion",
+      "comandos": [
+        "calidad del vino",
+        "clasificar vino",
+        "que tan bueno es el vino"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "accuracy": 0.5938,
+        "precision_macro": 0.5826,
+        "recall_macro": 0.6065,
+        "f1_macro": 0.5912,
+        "matriz_confusion": [
+          [
+            279,
+            105,
+            14
+          ],
+          [
+            134,
+            226,
+            106
+          ],
+          [
+            10,
+            64,
+            128
+          ]
+        ],
+        "orden_clases": [
+          "baja",
+          "media",
+          "alta"
+        ],
+        "por_clase": {
+          "baja": {
+            "precision": 0.66,
+            "recall": 0.701,
+            "f1-score": 0.68,
+            "support": 398.0
+          },
+          "media": {
+            "precision": 0.572,
+            "recall": 0.485,
+            "f1-score": 0.525,
+            "support": 466.0
+          },
+          "alta": {
+            "precision": 0.516,
+            "recall": 0.634,
+            "f1-score": 0.569,
+            "support": 202.0
+          }
+        },
+        "modelo": "random forest",
+        "comparacion_cv": {
+          "mayoritaria (línea base)": {
+            "cv_f1_macro": 0.203,
+            "cv_f1_desv": 0.0,
+            "cv_accuracy": 0.437
+          },
+          "regresión logística": {
+            "cv_f1_macro": 0.554,
+            "cv_f1_desv": 0.012,
+            "cv_accuracy": 0.559
+          },
+          "svm rbf": {
+            "cv_f1_macro": 0.567,
+            "cv_f1_desv": 0.019,
+            "cv_accuracy": 0.572
+          },
+          "random forest": {
+            "cv_f1_macro": 0.595,
+            "cv_f1_desv": 0.012,
+            "cv_accuracy": 0.602
+          },
+          "gradient boosting": {
+            "cv_f1_macro": 0.586,
+            "cv_f1_desv": 0.016,
+            "cv_accuracy": 0.598
+          }
+        },
+        "baseline": {
+          "accuracy": 0.4371,
+          "precision_macro": 0.1457,
+          "recall_macro": 0.3333,
+          "f1_macro": 0.2028
+        },
+        "n_entrenamiento": 4263,
+        "n_prueba": 1066,
+        "experimento_duplicados": {
+          "accuracy_con_duplicados": 0.6954,
+          "f1_macro_con_duplicados": 0.6935,
+          "filas_duplicadas": 1168,
+          "n_prueba_con_duplicados": 1300,
+          "prueba_con_copia_en_entrenamiento": 356
+        }
+      },
+      "entrada_ejemplo": {
+        "fixed_acidity": 6.9,
+        "volatile_acidity": 0.5,
+        "citric_acid": 0.04,
+        "residual_sugar": 1.5,
+        "chlorides": 0.085,
+        "free_sulfur_dioxide": 19.0,
+        "total_sulfur_dioxide": 49.0,
+        "density": 0.9958,
+        "ph": 3.35,
+        "sulphates": 0.78,
+        "alcohol": 9.5,
+        "tipo": "red"
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "tipo": {
+            "description": "Tinto (red) o blanco (white)",
+            "enum": [
+              "red",
+              "white"
+            ],
+            "examples": [
+              "white"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "fixed_acidity": {
+            "description": "Acidez fija (g/dm³, ácido tartárico)",
+            "examples": [
+              7.0
+            ],
+            "maximum": 17,
+            "minimum": 3,
+            "title": "Fixed Acidity",
+            "type": "number"
+          },
+          "volatile_acidity": {
+            "description": "Acidez volátil (g/dm³, ácido acético)",
+            "examples": [
+              0.3
+            ],
+            "maximum": 2,
+            "minimum": 0.05,
+            "title": "Volatile Acidity",
+            "type": "number"
+          },
+          "citric_acid": {
+            "description": "Ácido cítrico (g/dm³)",
+            "examples": [
+              0.32
+            ],
+            "maximum": 2,
+            "minimum": 0,
+            "title": "Citric Acid",
+            "type": "number"
+          },
+          "residual_sugar": {
+            "description": "Azúcar residual (g/dm³)",
+            "examples": [
+              2.0
+            ],
+            "maximum": 70,
+            "minimum": 0.3,
+            "title": "Residual Sugar",
+            "type": "number"
+          },
+          "chlorides": {
+            "description": "Cloruros (g/dm³, cloruro de sodio)",
+            "examples": [
+              0.045
+            ],
+            "maximum": 0.7,
+            "minimum": 0.005,
+            "title": "Chlorides",
+            "type": "number"
+          },
+          "free_sulfur_dioxide": {
+            "description": "Dióxido de azufre libre (mg/dm³)",
+            "examples": [
+              30.0
+            ],
+            "maximum": 320,
+            "minimum": 0.5,
+            "title": "Free Sulfur Dioxide",
+            "type": "number"
+          },
+          "total_sulfur_dioxide": {
+            "description": "Dióxido de azufre total (mg/dm³)",
+            "examples": [
+              115.0
+            ],
+            "maximum": 460,
+            "minimum": 5,
+            "title": "Total Sulfur Dioxide",
+            "type": "number"
+          },
+          "density": {
+            "description": "Densidad (g/cm³)",
+            "examples": [
+              0.994
+            ],
+            "maximum": 1.05,
+            "minimum": 0.98,
+            "title": "Density",
+            "type": "number"
+          },
+          "ph": {
+            "description": "pH",
+            "examples": [
+              3.2
+            ],
+            "maximum": 4.2,
+            "minimum": 2.6,
+            "title": "Ph",
+            "type": "number"
+          },
+          "sulphates": {
+            "description": "Sulfatos (g/dm³, sulfato de potasio)",
+            "examples": [
+              0.5
+            ],
+            "maximum": 2.1,
+            "minimum": 0.2,
+            "title": "Sulphates",
+            "type": "number"
+          },
+          "alcohol": {
+            "description": "Grado alcohólico (% vol.)",
+            "examples": [
+              10.5
+            ],
+            "maximum": 15.5,
+            "minimum": 7.5,
+            "title": "Alcohol",
+            "type": "number"
+          }
+        },
+        "required": [
+          "tipo",
+          "fixed_acidity",
+          "volatile_acidity",
+          "citric_acid",
+          "residual_sugar",
+          "chlorides",
+          "free_sulfur_dioxide",
+          "total_sulfur_dioxide",
+          "density",
+          "ph",
+          "sulphates",
+          "alcohol"
+        ],
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "churn": {
+      "id": "modelo_04_churn",
+      "slug": "churn",
+      "nombre": "Clasificación de abandono de clientes de telefonía",
+      "tipo": "clasificacion",
+      "comandos": [
+        "cliente se va",
+        "abandono de cliente",
+        "churn",
+        "se va a pasar de compania"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "roc_auc": 0.8403,
+        "pr_auc": 0.6493,
+        "brier": 0.1378,
+        "orden_clases": [
+          "No",
+          "Yes"
+        ],
+        "umbral": 0.35,
+        "accuracy": 0.7693,
+        "precision_yes": 0.5525,
+        "recall_yes": 0.6898,
+        "f1_yes": 0.6136,
+        "precision_macro": 0.7147,
+        "recall_macro": 0.744,
+        "f1_macro": 0.7246,
+        "matriz_confusion": [
+          [
+            826,
+            209
+          ],
+          [
+            116,
+            258
+          ]
+        ],
+        "en_umbral_0_5": {
+          "umbral": 0.5,
+          "accuracy": 0.8013,
+          "precision_yes": 0.6556,
+          "recall_yes": 0.5294,
+          "f1_yes": 0.5858,
+          "precision_macro": 0.7483,
+          "recall_macro": 0.7145,
+          "f1_macro": 0.7275,
+          "matriz_confusion": [
+            [
+              931,
+              104
+            ],
+            [
+              176,
+              198
+            ]
+          ]
+        },
+        "calibracion": [
+          {
+            "prob_media": 0.011,
+            "tasa_real": 0.004
+          },
+          {
+            "prob_media": 0.057,
+            "tasa_real": 0.06
+          },
+          {
+            "prob_media": 0.142,
+            "tasa_real": 0.145
+          },
+          {
+            "prob_media": 0.263,
+            "tasa_real": 0.282
+          },
+          {
+            "prob_media": 0.452,
+            "tasa_real": 0.404
+          },
+          {
+            "prob_media": 0.67,
+            "tasa_real": 0.698
+          }
+        ],
+        "modelo": "random forest",
+        "comparacion_cv": {
+          "tasa base (línea base)": {
+            "cv_roc_auc": 0.5,
+            "cv_roc_auc_desv": 0.0,
+            "cv_pr_auc": 0.2654
+          },
+          "regresión logística": {
+            "cv_roc_auc": 0.8426,
+            "cv_roc_auc_desv": 0.011,
+            "cv_pr_auc": 0.6503
+          },
+          "random forest": {
+            "cv_roc_auc": 0.8452,
+            "cv_roc_auc_desv": 0.011,
+            "cv_pr_auc": 0.6553
+          },
+          "gradient boosting": {
+            "cv_roc_auc": 0.8387,
+            "cv_roc_auc_desv": 0.0116,
+            "cv_pr_auc": 0.6501
+          }
+        },
+        "baseline": {
+          "roc_auc": 0.5,
+          "accuracy": 0.7346,
+          "recall_yes": 0.0
+        },
+        "n_entrenamiento": 5634,
+        "n_prueba": 1409,
+        "experimento_variables": {
+          "18 (todas, sin total_charges)": {
+            "variables": 18,
+            "cv_roc_auc": 0.845,
+            "cv_roc_auc_desv": 0.0116
+          },
+          "9 (las elegidas)": {
+            "variables": 9,
+            "cv_roc_auc": 0.8426,
+            "cv_roc_auc_desv": 0.011
+          },
+          "6 mínimas": {
+            "variables": 6,
+            "cv_roc_auc": 0.8389,
+            "cv_roc_auc_desv": 0.0117
+          },
+          "3 (antigüedad, mensualidad, contrato)": {
+            "variables": 3,
+            "cv_roc_auc": 0.8276,
+            "cv_roc_auc_desv": 0.0126
+          }
+        }
+      },
+      "entrada_ejemplo": {
+        "tenure": 72,
+        "monthly_charges": 114.05,
+        "contract": "Two year",
+        "internet_service": "Fiber optic",
+        "payment_method": "Credit card (automatic)",
+        "paperless_billing": "Yes",
+        "tech_support": "Yes",
+        "online_security": "Yes",
+        "senior_citizen": "No"
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "tenure": {
+            "description": "Meses como cliente",
+            "examples": [
+              12
+            ],
+            "maximum": 120,
+            "minimum": 0,
+            "title": "Tenure",
+            "type": "integer"
+          },
+          "monthly_charges": {
+            "description": "Mensualidad en USD",
+            "examples": [
+              70.0
+            ],
+            "maximum": 130,
+            "minimum": 15,
+            "title": "Monthly Charges",
+            "type": "number"
+          },
+          "contract": {
+            "description": "Tipo de contrato",
+            "enum": [
+              "Month-to-month",
+              "One year",
+              "Two year"
+            ],
+            "title": "Contract",
+            "type": "string"
+          },
+          "internet_service": {
+            "description": "Servicio de internet",
+            "enum": [
+              "DSL",
+              "Fiber optic",
+              "No"
+            ],
+            "title": "Internet Service",
+            "type": "string"
+          },
+          "payment_method": {
+            "description": "Método de pago",
+            "enum": [
+              "Electronic check",
+              "Mailed check",
+              "Bank transfer (automatic)",
+              "Credit card (automatic)"
+            ],
+            "title": "Payment Method",
+            "type": "string"
+          },
+          "paperless_billing": {
+            "description": "Factura electrónica",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "title": "Paperless Billing",
+            "type": "string"
+          },
+          "tech_support": {
+            "description": "Soporte técnico (si no hay internet: 'No internet service')",
+            "enum": [
+              "Yes",
+              "No",
+              "No internet service"
+            ],
+            "title": "Tech Support",
+            "type": "string"
+          },
+          "online_security": {
+            "description": "Seguridad en línea (si no hay internet: 'No internet service')",
+            "enum": [
+              "Yes",
+              "No",
+              "No internet service"
+            ],
+            "title": "Online Security",
+            "type": "string"
+          },
+          "senior_citizen": {
+            "description": "Adulto mayor",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "title": "Senior Citizen",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenure",
+          "monthly_charges",
+          "contract",
+          "internet_service",
+          "payment_method",
+          "paperless_billing",
+          "tech_support",
+          "online_security",
+          "senior_citizen"
+        ],
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "acv": {
+      "id": "modelo_05_acv",
+      "slug": "acv",
+      "nombre": "Clasificación del riesgo de accidente cerebrovascular",
+      "tipo": "clasificacion",
+      "comandos": [
+        "riesgo de derrame",
+        "accidente cerebrovascular",
+        "riesgo de acv"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "roc_auc": 0.8402,
+        "pr_auc": 0.2623,
+        "pr_auc_azar": 0.0489,
+        "brier": 0.0409,
+        "brier_tasa_base": 0.0465,
+        "orden_clases": [
+          "No",
+          "Yes"
+        ],
+        "umbral": 0.11,
+        "accuracy": 0.8611,
+        "precision_yes": 0.2051,
+        "recall_yes": 0.64,
+        "f1_yes": 0.3107,
+        "precision_macro": 0.5922,
+        "recall_macro": 0.7562,
+        "f1_macro": 0.6167,
+        "matriz_confusion": [
+          [
+            848,
+            124
+          ],
+          [
+            18,
+            32
+          ]
+        ],
+        "al_umbral_de_sensibilidad": {
+          "umbral": 0.045,
+          "accuracy": 0.725,
+          "precision_yes": 0.131,
+          "recall_yes": 0.82,
+          "f1_yes": 0.2259,
+          "precision_macro": 0.5591,
+          "recall_macro": 0.7701,
+          "f1_macro": 0.5294,
+          "matriz_confusion": [
+            [
+              700,
+              272
+            ],
+            [
+              9,
+              41
+            ]
+          ]
+        },
+        "en_umbral_0_5": {
+          "umbral": 0.5,
+          "accuracy": 0.9511,
+          "precision_yes": 0.0,
+          "recall_yes": 0.0,
+          "f1_yes": 0.0,
+          "precision_macro": 0.4755,
+          "recall_macro": 0.5,
+          "f1_macro": 0.4875,
+          "matriz_confusion": [
+            [
+              972,
+              0
+            ],
+            [
+              50,
+              0
+            ]
+          ]
+        },
+        "ic95": {
+          "roc_auc": [
+            0.7798,
+            0.8952
+          ],
+          "pr_auc": [
+            0.1737,
+            0.3701
+          ],
+          "recall_yes": [
+            0.5,
+            0.7692
+          ],
+          "recall_yes_al_umbral_de_sensibilidad": [
+            0.7083,
+            0.9259
+          ]
+        },
+        "calibracion": [
+          {
+            "prob_media": 0.002,
+            "tasa_real": 0.005
+          },
+          {
+            "prob_media": 0.006,
+            "tasa_real": 0.005
+          },
+          {
+            "prob_media": 0.018,
+            "tasa_real": 0.029
+          },
+          {
+            "prob_media": 0.049,
+            "tasa_real": 0.02
+          },
+          {
+            "prob_media": 0.169,
+            "tasa_real": 0.185
+          }
+        ],
+        "modelo": "regresión logística",
+        "umbral_sensibilidad": 0.045,
+        "recall_objetivo": 0.8,
+        "comparacion_cv": {
+          "tasa base (línea base)": {
+            "cv_roc_auc": 0.5,
+            "cv_roc_auc_desv": 0.0,
+            "cv_pr_auc": 0.0487
+          },
+          "regresión logística": {
+            "cv_roc_auc": 0.8421,
+            "cv_roc_auc_desv": 0.0202,
+            "cv_pr_auc": 0.1887
+          },
+          "random forest": {
+            "cv_roc_auc": 0.8347,
+            "cv_roc_auc_desv": 0.0194,
+            "cv_pr_auc": 0.1731
+          },
+          "gradient boosting": {
+            "cv_roc_auc": 0.8295,
+            "cv_roc_auc_desv": 0.0204,
+            "cv_pr_auc": 0.1686
+          }
+        },
+        "baseline": {
+          "roc_auc": 0.5,
+          "accuracy": 0.9511,
+          "recall_yes": 0.0
+        },
+        "n_entrenamiento": 4088,
+        "n_prueba": 1022,
+        "positivos_entrenamiento": 199,
+        "positivos_prueba": 50,
+        "experimento_variables": {
+          "10 (todas)": {
+            "variables": 10,
+            "cv_roc_auc": 0.8374,
+            "cv_roc_auc_desv": 0.0193
+          },
+          "9 (sin género)": {
+            "variables": 9,
+            "cv_roc_auc": 0.8384,
+            "cv_roc_auc_desv": 0.0187
+          },
+          "5 (las 4 elegidas + bmi imputado)": {
+            "variables": 5,
+            "cv_roc_auc": 0.8418,
+            "cv_roc_auc_desv": 0.02
+          },
+          "4 (las elegidas, sin bmi)": {
+            "variables": 4,
+            "cv_roc_auc": 0.8421,
+            "cv_roc_auc_desv": 0.0202
+          },
+          "1 (solo la edad)": {
+            "variables": 1,
+            "cv_roc_auc": 0.8341,
+            "cv_roc_auc_desv": 0.0217
+          },
+          "4 + indicador de bmi faltante (artefacto, no se usa)": {
+            "variables": 5,
+            "cv_roc_auc": 0.855,
+            "cv_roc_auc_desv": 0.0186
+          }
+        },
+        "experimento_bmi_random_forest": {
+          "random forest sin bmi (elegido)": {
+            "cv_roc_auc": 0.8347,
+            "cv_roc_auc_desv": 0.0194
+          },
+          "random forest con bmi imputado por la mediana": {
+            "cv_roc_auc": 0.8455,
+            "cv_roc_auc_desv": 0.0185
+          }
+        }
+      },
+      "entrada_ejemplo": {
+        "age": 63.0,
+        "avg_glucose_level": 78.23,
+        "hypertension": "No",
+        "heart_disease": "No"
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "age": {
+            "description": "Edad en años",
+            "examples": [
+              67.0
+            ],
+            "maximum": 120,
+            "minimum": 0,
+            "title": "Age",
+            "type": "number"
+          },
+          "hypertension": {
+            "description": "Hipertensión diagnosticada",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "title": "Hypertension",
+            "type": "string"
+          },
+          "heart_disease": {
+            "description": "Enfermedad cardíaca diagnosticada",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "title": "Heart Disease",
+            "type": "string"
+          },
+          "avg_glucose_level": {
+            "description": "Nivel promedio de glucosa en sangre (mg/dL)",
+            "examples": [
+              105.0
+            ],
+            "maximum": 400,
+            "minimum": 40,
+            "title": "Avg Glucose Level",
+            "type": "number"
+          }
+        },
+        "required": [
+          "age",
+          "hypertension",
+          "heart_disease",
+          "avg_glucose_level"
+        ],
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "hepatitis": {
+      "id": "modelo_06_hepatitis",
+      "slug": "hepatitis",
+      "nombre": "Clasificación del estado hepático por hepatitis C",
+      "tipo": "clasificacion",
+      "comandos": [
+        "tipo de hepatitis",
+        "diagnostico de hepatitis",
+        "estado del higado"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "accuracy": 0.9262,
+        "precision_macro": 0.7701,
+        "recall_macro": 0.5292,
+        "f1_macro": 0.5798,
+        "matriz_confusion": [
+          [
+            107,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            1,
+            0
+          ],
+          [
+            2,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            4
+          ]
+        ],
+        "orden_clases": [
+          "donante",
+          "hepatitis",
+          "fibrosis",
+          "cirrosis"
+        ],
+        "por_clase": {
+          "donante": {
+            "precision": 0.947,
+            "recall": 1.0,
+            "f1-score": 0.973,
+            "support": 107.0
+          },
+          "hepatitis": {
+            "precision": 1.0,
+            "recall": 0.2,
+            "f1-score": 0.333,
+            "support": 5.0
+          },
+          "fibrosis": {
+            "precision": 0.333,
+            "recall": 0.25,
+            "f1-score": 0.286,
+            "support": 4.0
+          },
+          "cirrosis": {
+            "precision": 0.8,
+            "recall": 0.667,
+            "f1-score": 0.727,
+            "support": 6.0
+          }
+        },
+        "enfermedad_vs_donante": {
+          "sensibilidad": 0.6,
+          "especificidad": 1.0
+        },
+        "ic95": {
+          "f1_macro": [
+            0.3682,
+            0.7525
+          ],
+          "accuracy": [
+            0.877,
+            0.9672
+          ]
+        },
+        "modelo": "random forest",
+        "comparacion_cv": {
+          "clase mayoritaria (línea base)": {
+            "cv_f1_macro": 0.2336,
+            "cv_f1_desv": 0.0001,
+            "cv_balanced_accuracy": 0.25
+          },
+          "regresión logística": {
+            "cv_f1_macro": 0.5946,
+            "cv_f1_desv": 0.0719,
+            "cv_balanced_accuracy": 0.6621
+          },
+          "k vecinos": {
+            "cv_f1_macro": 0.5472,
+            "cv_f1_desv": 0.0935,
+            "cv_balanced_accuracy": 0.5113
+          },
+          "random forest": {
+            "cv_f1_macro": 0.6346,
+            "cv_f1_desv": 0.1105,
+            "cv_balanced_accuracy": 0.6034
+          }
+        },
+        "baseline": {
+          "accuracy": 0.877,
+          "precision_macro": 0.2193,
+          "recall_macro": 0.25,
+          "f1_macro": 0.2336,
+          "orden_clases": [
+            "donante",
+            "hepatitis",
+            "fibrosis",
+            "cirrosis"
+          ]
+        },
+        "n_entrenamiento": 486,
+        "n_prueba": 122,
+        "casos_por_clase_prueba": {
+          "donante": 107,
+          "hepatitis": 5,
+          "fibrosis": 4,
+          "cirrosis": 6
+        },
+        "oof_entrenamiento": {
+          "accuracy": 0.9383,
+          "recall_macro": 0.6173,
+          "f1_macro": 0.6614,
+          "por_clase": {
+            "donante": {
+              "precision": 0.964,
+              "recall": 0.998,
+              "f1-score": 0.98,
+              "support": 426.0
+            },
+            "hepatitis": {
+              "precision": 0.583,
+              "recall": 0.368,
+              "f1-score": 0.452,
+              "support": 19.0
+            },
+            "fibrosis": {
+              "precision": 0.5,
+              "recall": 0.353,
+              "f1-score": 0.414,
+              "support": 17.0
+            },
+            "cirrosis": {
+              "precision": 0.857,
+              "recall": 0.75,
+              "f1-score": 0.8,
+              "support": 24.0
+            }
+          },
+          "enfermedad_vs_donante": {
+            "sensibilidad": 0.7333,
+            "especificidad": 0.9977
+          }
+        },
+        "experimento_variables": {
+          "12 (todas, con sexo)": {
+            "variables": 12,
+            "cv_f1_macro": 0.5823,
+            "cv_f1_desv": 0.0732
+          },
+          "11 (las elegidas: edad + 10 análisis)": {
+            "variables": 11,
+            "cv_f1_macro": 0.5946,
+            "cv_f1_desv": 0.0719
+          },
+          "10 (edad + 9 análisis, sin ALP)": {
+            "variables": 10,
+            "cv_f1_macro": 0.5812,
+            "cv_f1_desv": 0.0623
+          },
+          "10 (solo laboratorio, sin edad)": {
+            "variables": 10,
+            "cv_f1_macro": 0.5314,
+            "cv_f1_desv": 0.065
+          },
+          "2 (solo edad y sexo)": {
+            "variables": 2,
+            "cv_f1_macro": 0.2099,
+            "cv_f1_desv": 0.0442
+          },
+          "11 + indicador de ALP faltante (diagnóstico, no se usa)": {
+            "variables": 12,
+            "cv_f1_macro": 0.6038,
+            "cv_f1_desv": 0.0905
+          }
+        },
+        "experimento_alp_random_forest": {
+          "random forest con ALP (elegido)": {
+            "cv_f1_macro": 0.6346,
+            "cv_f1_desv": 0.1105
+          },
+          "random forest sin ALP": {
+            "cv_f1_macro": 0.58,
+            "cv_f1_desv": 0.1098
+          },
+          "random forest con los vacíos de ALP rellenados al azar con valores observados": {
+            "cv_f1_macro": 0.6234,
+            "cv_f1_desv": 0.1284
+          },
+          "random forest solo con el indicador de ALP faltante (sin ALP)": {
+            "cv_f1_macro": 0.5977,
+            "cv_f1_desv": 0.1224
+          },
+          "random forest solo en las filas con ALP observada, con ALP": {
+            "cv_f1_macro": 0.6727,
+            "cv_f1_desv": 0.1058
+          },
+          "random forest solo en las filas con ALP observada, sin ALP": {
+            "cv_f1_macro": 0.5749,
+            "cv_f1_desv": 0.0956
+          }
+        },
+        "oof_regresion_logistica": {
+          "f1_macro": 0.6257,
+          "recall_hepatitis": 0.579,
+          "enfermedad_vs_donante": {
+            "sensibilidad": 0.9167,
+            "especificidad": 0.9272
+          }
+        }
+      },
+      "entrada_ejemplo": {
+        "age": 32,
+        "alb": 50.9,
+        "alp": 65.5,
+        "alt": 23.2,
+        "ast": 21.2,
+        "bil": 6.9,
+        "che": 8.69,
+        "chol": 4.1,
+        "crea": 83.0,
+        "ggt": 13.7,
+        "prot": 71.3
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "age": {
+            "description": "Edad en años",
+            "examples": [
+              47
+            ],
+            "maximum": 100,
+            "minimum": 18,
+            "title": "Age",
+            "type": "integer"
+          },
+          "alb": {
+            "description": "Albúmina (g/L)",
+            "examples": [
+              42.0
+            ],
+            "maximum": 90,
+            "minimum": 10,
+            "title": "Alb",
+            "type": "number"
+          },
+          "alp": {
+            "description": "Fosfatasa alcalina, ALP (U/L)",
+            "examples": [
+              66.0
+            ],
+            "maximum": 500,
+            "minimum": 6,
+            "title": "Alp",
+            "type": "number"
+          },
+          "alt": {
+            "description": "Alanina aminotransferasa, ALT (U/L)",
+            "examples": [
+              23.0
+            ],
+            "maximum": 350,
+            "minimum": 0.5,
+            "title": "Alt",
+            "type": "number"
+          },
+          "ast": {
+            "description": "Aspartato aminotransferasa, AST (U/L)",
+            "examples": [
+              25.0
+            ],
+            "maximum": 400,
+            "minimum": 6,
+            "title": "Ast",
+            "type": "number"
+          },
+          "bil": {
+            "description": "Bilirrubina (µmol/L)",
+            "examples": [
+              7.3
+            ],
+            "maximum": 300,
+            "minimum": 1,
+            "title": "Bil",
+            "type": "number"
+          },
+          "che": {
+            "description": "Colinesterasa (kU/L)",
+            "examples": [
+              8.3
+            ],
+            "maximum": 20,
+            "minimum": 1,
+            "title": "Che",
+            "type": "number"
+          },
+          "chol": {
+            "description": "Colesterol (mmol/L)",
+            "examples": [
+              5.3
+            ],
+            "maximum": 12,
+            "minimum": 1,
+            "title": "Chol",
+            "type": "number"
+          },
+          "crea": {
+            "description": "Creatinina (µmol/L)",
+            "examples": [
+              77.0
+            ],
+            "maximum": 1200,
+            "minimum": 5,
+            "title": "Crea",
+            "type": "number"
+          },
+          "ggt": {
+            "description": "Gamma-glutamil transferasa, GGT (U/L)",
+            "examples": [
+              23.0
+            ],
+            "maximum": 800,
+            "minimum": 2.5,
+            "title": "Ggt",
+            "type": "number"
+          },
+          "prot": {
+            "description": "Proteínas totales (g/L)",
+            "examples": [
+              72.0
+            ],
+            "maximum": 100,
+            "minimum": 40,
+            "title": "Prot",
+            "type": "number"
+          }
+        },
+        "required": [
+          "age",
+          "alb",
+          "alp",
+          "alt",
+          "ast",
+          "bil",
+          "che",
+          "chol",
+          "crea",
+          "ggt",
+          "prot"
+        ],
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "cirrosis": {
+      "id": "modelo_07_cirrosis",
+      "slug": "cirrosis",
+      "nombre": "Clasificación de la etapa de cirrosis",
+      "tipo": "clasificacion",
+      "comandos": [
+        "etapa de cirrosis",
+        "tipo de cirrosis",
+        "estadio de la cirrosis"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "accuracy": 0.4286,
+        "precision_macro": 0.4536,
+        "recall_macro": 0.5427,
+        "f1_macro": 0.4647,
+        "matriz_confusion": [
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            6,
+            2
+          ],
+          [
+            2,
+            7,
+            12,
+            2
+          ],
+          [
+            0,
+            3,
+            10,
+            6
+          ]
+        ],
+        "orden_clases": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "mae_etapas": 0.6964,
+        "dentro_de_1_etapa": 0.875,
+        "kappa_cuadratico": 0.3399,
+        "por_clase": {
+          "1": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1-score": 0.667,
+            "support": 2.0
+          },
+          "2": {
+            "precision": 0.286,
+            "recall": 0.333,
+            "f1-score": 0.308,
+            "support": 12.0
+          },
+          "3": {
+            "precision": 0.429,
+            "recall": 0.522,
+            "f1-score": 0.471,
+            "support": 23.0
+          },
+          "4": {
+            "precision": 0.6,
+            "recall": 0.316,
+            "f1-score": 0.414,
+            "support": 19.0
+          }
+        },
+        "ic95": {
+          "f1_macro": [
+            0.251,
+            0.5986
+          ],
+          "dentro_de_1_etapa": [
+            0.7857,
+            0.9464
+          ],
+          "kappa_cuadratico": [
+            0.0454,
+            0.5611
+          ]
+        },
+        "modelo": "random forest",
+        "comparacion_cv": {
+          "clase mayoritaria (línea base)": {
+            "cv_f1_macro": 0.1428,
+            "cv_f1_desv": 0.0028,
+            "cv_balanced_accuracy": 0.25
+          },
+          "regresión logística": {
+            "cv_f1_macro": 0.3978,
+            "cv_f1_desv": 0.0634,
+            "cv_balanced_accuracy": 0.4487
+          },
+          "random forest": {
+            "cv_f1_macro": 0.4596,
+            "cv_f1_desv": 0.0827,
+            "cv_balanced_accuracy": 0.4674
+          },
+          "gradient boosting": {
+            "cv_f1_macro": 0.4241,
+            "cv_f1_desv": 0.0857,
+            "cv_balanced_accuracy": 0.4306
+          }
+        },
+        "baseline": {
+          "accuracy": 0.4107,
+          "precision_macro": 0.1027,
+          "recall_macro": 0.25,
+          "f1_macro": 0.1456,
+          "orden_clases": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "mae_etapas": 0.625,
+          "dentro_de_1_etapa": 0.9643,
+          "kappa_cuadratico": 0.0
+        },
+        "n_entrenamiento": 220,
+        "n_prueba": 56,
+        "casos_por_clase_prueba": {
+          "1": 2,
+          "2": 12,
+          "3": 23,
+          "4": 19
+        },
+        "casos_por_clase_entrenamiento": {
+          "1": 10,
+          "2": 47,
+          "3": 88,
+          "4": 75
+        },
+        "oof_entrenamiento": {
+          "accuracy": 0.5091,
+          "recall_macro": 0.4835,
+          "f1_macro": 0.4841,
+          "mae_etapas": 0.5636,
+          "dentro_de_1_etapa": 0.9273,
+          "kappa_cuadratico": 0.5313,
+          "por_clase": {
+            "1": {
+              "precision": 0.5,
+              "recall": 0.4,
+              "f1-score": 0.444,
+              "support": 10.0
+            },
+            "2": {
+              "precision": 0.37,
+              "recall": 0.426,
+              "f1-score": 0.396,
+              "support": 47.0
+            },
+            "3": {
+              "precision": 0.458,
+              "recall": 0.375,
+              "f1-score": 0.412,
+              "support": 88.0
+            },
+            "4": {
+              "precision": 0.64,
+              "recall": 0.733,
+              "f1-score": 0.683,
+              "support": 75.0
+            }
+          }
+        },
+        "experimento_variables": {
+          "15 (todas las de la consulta inicial)": {
+            "variables": 15,
+            "cv_f1_macro": 0.3978,
+            "cv_f1_desv": 0.0634
+          },
+          "13 (sin colesterol ni triglicéridos)": {
+            "variables": 13,
+            "cv_f1_macro": 0.3756,
+            "cv_f1_desv": 0.0543
+          },
+          "7 básicas (las disponibles en todos los pacientes)": {
+            "variables": 7,
+            "cv_f1_macro": 0.3012,
+            "cv_f1_desv": 0.0699
+          },
+          "15 + N_Days y Status (seguimiento posterior: no existe en la consulta, no se usa)": {
+            "variables": 17,
+            "cv_f1_macro": 0.3951,
+            "cv_f1_desv": 0.0721
+          },
+          "solo N_Days y Status (seguimiento posterior, no se usa)": {
+            "variables": 2,
+            "cv_f1_macro": 0.2278,
+            "cv_f1_desv": 0.0465
+          }
+        },
+        "experimento_pacientes_incompletos": {
+          "regresión logística": {
+            "solo_completos": {
+              "cv_f1_macro": 0.3978,
+              "cv_f1_desv": 0.0634
+            },
+            "con_incompletos_imputados": {
+              "cv_f1_macro": 0.4004,
+              "cv_f1_desv": 0.0643
+            },
+            "pacientes_incompletos": 136
+          },
+          "random forest": {
+            "solo_completos": {
+              "cv_f1_macro": 0.4596,
+              "cv_f1_desv": 0.0827
+            },
+            "con_incompletos_imputados": {
+              "cv_f1_macro": 0.4449,
+              "cv_f1_desv": 0.091
+            },
+            "pacientes_incompletos": 136
+          }
+        },
+        "experimento_sin_cada_variable": {
+          "cv_f1_macro_15_variables": 0.3978,
+          "diferencia_al_quitar": {
+            "age": -0.0255,
+            "bilirubin": 0.0027,
+            "cholesterol": -0.0052,
+            "albumin": -0.0023,
+            "copper": 0.0016,
+            "alk_phos": 0.0083,
+            "sgot": -0.0246,
+            "tryglicerides": -0.0161,
+            "platelets": 0.0043,
+            "prothrombin": 0.0127,
+            "sex": 0.0022,
+            "ascites": -0.0013,
+            "hepatomegaly": -0.0205,
+            "spiders": 0.0018,
+            "edema": 0.0015
+          }
+        }
+      },
+      "entrada_ejemplo": {
+        "age": 32.492813141683776,
+        "bilirubin": 0.5,
+        "cholesterol": 320.0,
+        "albumin": 3.54,
+        "copper": 51.0,
+        "alk_phos": 1243.0,
+        "sgot": 122.45,
+        "tryglicerides": 80.0,
+        "platelets": 225.0,
+        "prothrombin": 10.0,
+        "sex": "F",
+        "ascites": "N",
+        "hepatomegaly": "N",
+        "spiders": "N",
+        "edema": "N"
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "age": {
+            "description": "Edad en años",
+            "examples": [
+              50.0
+            ],
+            "maximum": 100,
+            "minimum": 18,
+            "title": "Age",
+            "type": "number"
+          },
+          "sex": {
+            "description": "Sexo: F (femenino) o M (masculino)",
+            "enum": [
+              "F",
+              "M"
+            ],
+            "title": "Sex",
+            "type": "string"
+          },
+          "ascites": {
+            "description": "Ascitis (Y/N)",
+            "enum": [
+              "Y",
+              "N"
+            ],
+            "title": "Ascites",
+            "type": "string"
+          },
+          "hepatomegaly": {
+            "description": "Hepatomegalia (Y/N)",
+            "enum": [
+              "Y",
+              "N"
+            ],
+            "title": "Hepatomegaly",
+            "type": "string"
+          },
+          "spiders": {
+            "description": "Angiomas en araña (Y/N)",
+            "enum": [
+              "Y",
+              "N"
+            ],
+            "title": "Spiders",
+            "type": "string"
+          },
+          "edema": {
+            "description": "Edema: N (no), S (sin diuréticos o resuelto con ellos), Y (a pesar de diuréticos)",
+            "enum": [
+              "N",
+              "S",
+              "Y"
+            ],
+            "title": "Edema",
+            "type": "string"
+          },
+          "bilirubin": {
+            "description": "Bilirrubina sérica (mg/dL)",
+            "examples": [
+              1.4
+            ],
+            "maximum": 40,
+            "minimum": 0.1,
+            "title": "Bilirubin",
+            "type": "number"
+          },
+          "cholesterol": {
+            "description": "Colesterol sérico (mg/dL)",
+            "examples": [
+              310.0
+            ],
+            "maximum": 2200,
+            "minimum": 100,
+            "title": "Cholesterol",
+            "type": "number"
+          },
+          "albumin": {
+            "description": "Albúmina (g/dL)",
+            "examples": [
+              3.5
+            ],
+            "maximum": 5.5,
+            "minimum": 1.5,
+            "title": "Albumin",
+            "type": "number"
+          },
+          "copper": {
+            "description": "Cobre en orina de 24 horas (µg/día)",
+            "examples": [
+              74.0
+            ],
+            "maximum": 800,
+            "minimum": 3,
+            "title": "Copper",
+            "type": "number"
+          },
+          "alk_phos": {
+            "description": "Fosfatasa alcalina (U/L)",
+            "examples": [
+              1277.0
+            ],
+            "maximum": 18000,
+            "minimum": 200,
+            "title": "Alk Phos",
+            "type": "number"
+          },
+          "sgot": {
+            "description": "SGOT/AST (U/L)",
+            "examples": [
+              116.0
+            ],
+            "maximum": 600,
+            "minimum": 20,
+            "title": "Sgot",
+            "type": "number"
+          },
+          "tryglicerides": {
+            "description": "Triglicéridos (mg/dL)",
+            "examples": [
+              108.0
+            ],
+            "maximum": 800,
+            "minimum": 25,
+            "title": "Tryglicerides",
+            "type": "number"
+          },
+          "platelets": {
+            "description": "Plaquetas (10³/µL, miles por microlitro)",
+            "examples": [
+              257.0
+            ],
+            "maximum": 700,
+            "minimum": 40,
+            "title": "Platelets",
+            "type": "number"
+          },
+          "prothrombin": {
+            "description": "Tiempo de protrombina (segundos)",
+            "examples": [
+              10.6
+            ],
+            "maximum": 22,
+            "minimum": 7,
+            "title": "Prothrombin",
+            "type": "number"
+          }
+        },
+        "required": [
+          "age",
+          "sex",
+          "ascites",
+          "hepatomegaly",
+          "spiders",
+          "edema",
+          "bilirubin",
+          "cholesterol",
+          "albumin",
+          "copper",
+          "alk_phos",
+          "sgot",
+          "tryglicerides",
+          "platelets",
+          "prothrombin"
+        ],
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "grasa_corporal": {
+      "id": "modelo_08_grasa_corporal",
+      "slug": "grasa_corporal",
+      "nombre": "Predicción del porcentaje de grasa corporal",
+      "tipo": "regresion",
+      "comandos": [
+        "grasa corporal",
+        "masa corporal",
+        "porcentaje de grasa"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "r2": 0.5572,
+        "mae": 3.9238,
+        "rmse": 5.093,
+        "modelo": "lasso",
+        "comparacion_cv": {
+          "media (línea base)": {
+            "cv_rmse": 8.425,
+            "cv_rmse_desv": 0.808,
+            "cv_r2": -0.051
+          },
+          "regresión lineal": {
+            "cv_rmse": 4.527,
+            "cv_rmse_desv": 0.456,
+            "cv_r2": 0.689
+          },
+          "ridge": {
+            "cv_rmse": 4.535,
+            "cv_rmse_desv": 0.425,
+            "cv_r2": 0.689
+          },
+          "lasso": {
+            "cv_rmse": 4.501,
+            "cv_rmse_desv": 0.386,
+            "cv_r2": 0.695
+          },
+          "random forest": {
+            "cv_rmse": 4.781,
+            "cv_rmse_desv": 0.433,
+            "cv_r2": 0.656
+          }
+        },
+        "baseline_media": {
+          "r2": -0.0059,
+          "mae": 6.5,
+          "rmse": 7.6765
+        },
+        "n_entrenamiento": 200,
+        "n_prueba": 50,
+        "r2_con_density_fuga": 0.9936
+      },
+      "entrada_ejemplo": {
+        "age": 23,
+        "weight_kg": 72.46,
+        "height_cm": 183.5,
+        "neck_cm": 35.5,
+        "chest_cm": 92.1,
+        "abdomen_cm": 77.1,
+        "hip_cm": 93.9,
+        "thigh_cm": 56.1,
+        "knee_cm": 36.1,
+        "ankle_cm": 22.7,
+        "biceps_cm": 30.5,
+        "forearm_cm": 27.2,
+        "wrist_cm": 18.2
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "age": {
+            "description": "Edad en años",
+            "examples": [
+              45
+            ],
+            "maximum": 90,
+            "minimum": 18,
+            "title": "Age",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "description": "Peso en kg",
+            "examples": [
+              80.0
+            ],
+            "maximum": 180,
+            "minimum": 45,
+            "title": "Weight Kg",
+            "type": "number"
+          },
+          "height_cm": {
+            "description": "Estatura en cm",
+            "examples": [
+              178.0
+            ],
+            "maximum": 205,
+            "minimum": 145,
+            "title": "Height Cm",
+            "type": "number"
+          },
+          "neck_cm": {
+            "description": "Circunferencia del cuello (cm)",
+            "examples": [
+              38.0
+            ],
+            "maximum": 55,
+            "minimum": 28,
+            "title": "Neck Cm",
+            "type": "number"
+          },
+          "chest_cm": {
+            "description": "Circunferencia del pecho (cm)",
+            "examples": [
+              100.0
+            ],
+            "maximum": 145,
+            "minimum": 75,
+            "title": "Chest Cm",
+            "type": "number"
+          },
+          "abdomen_cm": {
+            "description": "Circunferencia del abdomen (cm)",
+            "examples": [
+              92.0
+            ],
+            "maximum": 155,
+            "minimum": 65,
+            "title": "Abdomen Cm",
+            "type": "number"
+          },
+          "hip_cm": {
+            "description": "Circunferencia de la cadera (cm)",
+            "examples": [
+              99.0
+            ],
+            "maximum": 150,
+            "minimum": 80,
+            "title": "Hip Cm",
+            "type": "number"
+          },
+          "thigh_cm": {
+            "description": "Circunferencia del muslo (cm)",
+            "examples": [
+              59.0
+            ],
+            "maximum": 90,
+            "minimum": 43,
+            "title": "Thigh Cm",
+            "type": "number"
+          },
+          "knee_cm": {
+            "description": "Circunferencia de la rodilla (cm)",
+            "examples": [
+              38.5
+            ],
+            "maximum": 52,
+            "minimum": 30,
+            "title": "Knee Cm",
+            "type": "number"
+          },
+          "ankle_cm": {
+            "description": "Circunferencia del tobillo (cm)",
+            "examples": [
+              23.0
+            ],
+            "maximum": 36,
+            "minimum": 17,
+            "title": "Ankle Cm",
+            "type": "number"
+          },
+          "biceps_cm": {
+            "description": "Circunferencia del bíceps (cm)",
+            "examples": [
+              32.0
+            ],
+            "maximum": 48,
+            "minimum": 22,
+            "title": "Biceps Cm",
+            "type": "number"
+          },
+          "forearm_cm": {
+            "description": "Circunferencia del antebrazo (cm)",
+            "examples": [
+              28.7
+            ],
+            "maximum": 37,
+            "minimum": 19,
+            "title": "Forearm Cm",
+            "type": "number"
+          },
+          "wrist_cm": {
+            "description": "Circunferencia de la muñeca (cm)",
+            "examples": [
+              18.3
+            ],
+            "maximum": 24,
+            "minimum": 14,
+            "title": "Wrist Cm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "age",
+          "weight_kg",
+          "height_cm",
+          "neck_cm",
+          "chest_cm",
+          "abdomen_cm",
+          "hip_cm",
+          "thigh_cm",
+          "knee_cm",
+          "ankle_cm",
+          "biceps_cm",
+          "forearm_cm",
+          "wrist_cm"
+        ],
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "aguacate": {
+      "id": "modelo_09_aguacate",
+      "slug": "aguacate",
+      "nombre": "Predicción del precio del aguacate",
+      "tipo": "regresion",
+      "comandos": [
+        "precio del aguacate",
+        "precio de aguacate",
+        "cuanto cuesta el aguacate"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "r2": 0.4182,
+        "mae": 0.2267,
+        "rmse": 0.3006,
+        "modelo": "gradient boosting + tendencia",
+        "comparacion_cv": {
+          "efecto región y tipo (línea base)": {
+            "cv_rmse": 0.307,
+            "cv_rmse_desv": 0.016,
+            "cv_r2": 0.447
+          },
+          "ridge estacional": {
+            "cv_rmse": 0.303,
+            "cv_rmse_desv": 0.025,
+            "cv_r2": 0.459
+          },
+          "ridge estacional + tendencia": {
+            "cv_rmse": 0.322,
+            "cv_rmse_desv": 0.026,
+            "cv_r2": 0.388
+          },
+          "random forest": {
+            "cv_rmse": 0.33,
+            "cv_rmse_desv": 0.024,
+            "cv_r2": 0.358
+          },
+          "random forest + tendencia": {
+            "cv_rmse": 0.337,
+            "cv_rmse_desv": 0.008,
+            "cv_r2": 0.327
+          },
+          "gradient boosting": {
+            "cv_rmse": 0.298,
+            "cv_rmse_desv": 0.021,
+            "cv_r2": 0.477
+          },
+          "gradient boosting + tendencia": {
+            "cv_rmse": 0.288,
+            "cv_rmse_desv": 0.019,
+            "cv_r2": 0.509
+          }
+        },
+        "baseline": {
+          "r2": 0.1128,
+          "mae": 0.2754,
+          "rmse": 0.3712
+        },
+        "n_entrenamiento": 14577,
+        "n_prueba": 3672
+      },
+      "entrada_ejemplo": {
+        "region": "TotalUS",
+        "tipo": "conventional",
+        "fecha": "2018-03-25"
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "region": {
+            "default": "TotalUS",
+            "description": "Región de EE. UU. (TotalUS = todo el país)",
+            "enum": [
+              "Albany",
+              "Atlanta",
+              "BaltimoreWashington",
+              "Boise",
+              "Boston",
+              "BuffaloRochester",
+              "California",
+              "Charlotte",
+              "Chicago",
+              "CincinnatiDayton",
+              "Columbus",
+              "DallasFtWorth",
+              "Denver",
+              "Detroit",
+              "GrandRapids",
+              "GreatLakes",
+              "HarrisburgScranton",
+              "HartfordSpringfield",
+              "Houston",
+              "Indianapolis",
+              "Jacksonville",
+              "LasVegas",
+              "LosAngeles",
+              "Louisville",
+              "MiamiFtLauderdale",
+              "Midsouth",
+              "Nashville",
+              "NewOrleansMobile",
+              "NewYork",
+              "Northeast",
+              "NorthernNewEngland",
+              "Orlando",
+              "Philadelphia",
+              "PhoenixTucson",
+              "Pittsburgh",
+              "Plains",
+              "Portland",
+              "RaleighGreensboro",
+              "RichmondNorfolk",
+              "Roanoke",
+              "Sacramento",
+              "SanDiego",
+              "SanFrancisco",
+              "Seattle",
+              "SouthCarolina",
+              "SouthCentral",
+              "Southeast",
+              "Spokane",
+              "StLouis",
+              "Syracuse",
+              "Tampa",
+              "TotalUS",
+              "West",
+              "WestTexNewMexico"
+            ],
+            "title": "Region",
+            "type": "string"
+          },
+          "tipo": {
+            "default": "conventional",
+            "description": "Convencional u orgánico",
+            "enum": [
+              "conventional",
+              "organic"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "fecha": {
+            "description": "Fecha de la estimación, AAAA-MM-DD (por defecto, hoy)",
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          }
+        },
+        "title": "Entrada",
+        "type": "object"
+      }
+    },
+    "sp500": {
+      "id": "modelo_10_sp500",
+      "slug": "sp500",
+      "nombre": "Predicción del precio de acciones del S&P 500",
+      "tipo": "regresion",
+      "comandos": [
+        "precio de la accion",
+        "bolsa",
+        "sp500"
+      ],
+      "entrenado": true,
+      "metricas": {
+        "horizontes": {
+          "1": {
+            "modelo": {
+              "rmse_relativo_pct": 1.0814,
+              "mape_pct": 0.7481,
+              "acierto_direccion": 0.5467
+            },
+            "persistencia": {
+              "rmse_relativo_pct": 1.0879,
+              "mape_pct": 0.7519
+            },
+            "deriva": {
+              "rmse_relativo_pct": 1.0802,
+              "mape_pct": 0.7465
+            },
+            "siempre_sube": {
+              "acierto_direccion": 0.5579
+            },
+            "cobertura_intervalo_95": {
+              "global": 0.9878,
+              "AAPL": 0.9797,
+              "AMZN": 0.9959,
+              "GOOGL": 0.9837,
+              "MSFT": 0.9919
+            },
+            "cobertura_intervalo_95_por_mitad": [
+              0.9878,
+              0.9878
+            ],
+            "habilidad_frente_a_persistencia": 0.0059,
+            "habilidad_ic95": [
+              -0.001,
+              0.0132
+            ],
+            "habilidad_frente_a_deriva": -0.0011,
+            "habilidad_frente_a_deriva_ic95": [
+              -0.0045,
+              0.0016
+            ],
+            "habilidad_deriva_frente_a_persistencia": 0.007,
+            "habilidad_por_simbolo": {
+              "AAPL": 0.0011,
+              "AMZN": 0.0085,
+              "GOOGL": 0.0065,
+              "MSFT": 0.0072
+            },
+            "por_simbolo_usd": {
+              "AAPL": {
+                "rmse_modelo": 1.761,
+                "rmse_persistencia": 1.764
+              },
+              "AMZN": {
+                "rmse_modelo": 13.607,
+                "rmse_persistencia": 13.736
+              },
+              "GOOGL": {
+                "rmse_modelo": 9.377,
+                "rmse_persistencia": 9.452
+              },
+              "MSFT": {
+                "rmse_modelo": 0.729,
+                "rmse_persistencia": 0.735
+              }
+            },
+            "n_origenes": 246
+          },
+          "3": {
+            "modelo": {
+              "rmse_relativo_pct": 1.8925,
+              "mape_pct": 1.3905,
+              "acierto_direccion": 0.6047
+            },
+            "persistencia": {
+              "rmse_relativo_pct": 1.9255,
+              "mape_pct": 1.4224
+            },
+            "deriva": {
+              "rmse_relativo_pct": 1.8869,
+              "mape_pct": 1.3809
+            },
+            "siempre_sube": {
+              "acierto_direccion": 0.6199
+            },
+            "cobertura_intervalo_95": {
+              "global": 0.9878,
+              "AAPL": 0.9837,
+              "AMZN": 0.9837,
+              "GOOGL": 0.9959,
+              "MSFT": 0.9878
+            },
+            "cobertura_intervalo_95_por_mitad": [
+              0.9919,
+              0.9837
+            ],
+            "habilidad_frente_a_persistencia": 0.0171,
+            "habilidad_ic95": [
+              -0.0005,
+              0.0346
+            ],
+            "habilidad_frente_a_deriva": -0.003,
+            "habilidad_frente_a_deriva_ic95": [
+              -0.011,
+              0.0038
+            ],
+            "habilidad_deriva_frente_a_persistencia": 0.0201,
+            "habilidad_por_simbolo": {
+              "AAPL": 0.0044,
+              "AMZN": 0.0192,
+              "GOOGL": 0.0175,
+              "MSFT": 0.0325
+            },
+            "por_simbolo_usd": {
+              "AAPL": {
+                "rmse_modelo": 3.057,
+                "rmse_persistencia": 3.073
+              },
+              "AMZN": {
+                "rmse_modelo": 25.37,
+                "rmse_persistencia": 25.903
+              },
+              "GOOGL": {
+                "rmse_modelo": 17.134,
+                "rmse_persistencia": 17.506
+              },
+              "MSFT": {
+                "rmse_modelo": 1.134,
+                "rmse_persistencia": 1.177
+              }
+            },
+            "n_origenes": 246
+          },
+          "7": {
+            "modelo": {
+              "rmse_relativo_pct": 3.0263,
+              "mape_pct": 2.2879,
+              "acierto_direccion": 0.6433
+            },
+            "persistencia": {
+              "rmse_relativo_pct": 3.1378,
+              "mape_pct": 2.3981
+            },
+            "deriva": {
+              "rmse_relativo_pct": 3.0299,
+              "mape_pct": 2.2846
+            },
+            "siempre_sube": {
+              "acierto_direccion": 0.6474
+            },
+            "cobertura_intervalo_95": {
+              "global": 0.9827,
+              "AAPL": 0.9797,
+              "AMZN": 0.9715,
+              "GOOGL": 0.9797,
+              "MSFT": 1.0
+            },
+            "cobertura_intervalo_95_por_mitad": [
+              0.9939,
+              0.9715
+            ],
+            "habilidad_frente_a_persistencia": 0.0355,
+            "habilidad_ic95": [
+              0.0001,
+              0.0699
+            ],
+            "habilidad_frente_a_deriva": 0.0012,
+            "habilidad_frente_a_deriva_ic95": [
+              -0.0059,
+              0.0092
+            ],
+            "habilidad_deriva_frente_a_persistencia": 0.0344,
+            "habilidad_por_simbolo": {
+              "AAPL": 0.0083,
+              "AMZN": 0.0452,
+              "GOOGL": 0.0287,
+              "MSFT": 0.0703
+            },
+            "por_simbolo_usd": {
+              "AAPL": {
+                "rmse_modelo": 4.96,
+                "rmse_persistencia": 5.015
+              },
+              "AMZN": {
+                "rmse_modelo": 39.278,
+                "rmse_persistencia": 41.295
+              },
+              "GOOGL": {
+                "rmse_modelo": 30.484,
+                "rmse_persistencia": 31.535
+              },
+              "MSFT": {
+                "rmse_modelo": 1.806,
+                "rmse_persistencia": 1.953
+              }
+            },
+            "n_origenes": 246
+          }
+        },
+        "modelo": "ridge",
+        "comparacion_cv": {
+          "persistencia (línea base)": {
+            "cv_rmse_retorno": 0.01587,
+            "cv_rmse_desv": 0.00236
+          },
+          "deriva (línea base)": {
+            "cv_rmse_retorno": 0.01586,
+            "cv_rmse_desv": 0.00237
+          },
+          "ridge": {
+            "cv_rmse_retorno": 0.01586,
+            "cv_rmse_desv": 0.00238
+          },
+          "random forest": {
+            "cv_rmse_retorno": 0.01594,
+            "cv_rmse_desv": 0.00243
+          },
+          "gradient boosting": {
+            "cv_rmse_retorno": 0.01597,
+            "cv_rmse_desv": 0.00248
+          }
+        },
+        "mejor_linea_base_cv": "deriva (línea base)",
+        "n_entrenamiento": 3904,
+        "n_prueba": 252,
+        "sigma_retorno_diario": {
+          "AAPL": 0.01517,
+          "MSFT": 0.01518,
+          "AMZN": 0.01917,
+          "GOOGL": 0.01444
+        },
+        "fecha_inicio_prueba": "2017-02-08",
+        "retorno_medio_dia_entrenamiento": 0.00086
+      },
+      "entrada_ejemplo": {
+        "simbolo": "AAPL",
+        "dias_adelante": 1
+      },
+      "esquema_entrada": {
+        "additionalProperties": false,
+        "properties": {
+          "simbolo": {
+            "default": "AAPL",
+            "description": "Símbolo de la acción: AAPL (Apple), MSFT (Microsoft), AMZN (Amazon) o GOOGL (Google)",
+            "enum": [
+              "AAPL",
+              "MSFT",
+              "AMZN",
+              "GOOGL"
+            ],
+            "title": "Simbolo",
+            "type": "string"
+          },
+          "dias_adelante": {
+            "default": 1,
+            "description": "Sesiones de bolsa después del último dato (1 = la siguiente)",
+            "examples": [
+              1
+            ],
+            "maximum": 7,
+            "minimum": 1,
+            "title": "Dias Adelante",
+            "type": "integer"
+          }
+        },
+        "title": "Entrada",
+        "type": "object"
+      }
+    }
+  },
+  "prediccion": {
+    "bitcoin": {
+      "modelo": "bitcoin",
+      "prediccion": 2881.62,
+      "unidad": "USD",
+      "probabilidades": null,
+      "texto": "El modelo estima que el Bitcoin cerraría alrededor de 2 882 dólares el 1 de agosto de 2017, con un rango del 95 % entre 2 653 y 3 131 dólares. Atención: los datos del modelo llegan hasta el 31 de julio de 2017 y no conoce el precio actual; en las pruebas no mejoró de forma demostrable a repetir el último precio conocido, así que es una referencia y no una recomendación de inversión."
+    },
+    "autos": {
+      "modelo": "autos",
+      "prediccion": 9.0,
+      "unidad": "lakhs INR",
+      "probabilidades": null,
+      "texto": "El precio de reventa estimado del vehículo es de 9.0 lakhs de rupias indias, unas 900 000 rupias, alrededor del 76 por ciento de su precio de agencia."
+    },
+    "vino": {
+      "modelo": "vino",
+      "prediccion": "baja",
+      "unidad": null,
+      "probabilidades": {
+        "alta": 0.0573,
+        "baja": 0.5988,
+        "media": 0.3439
+      },
+      "texto": "Según sus propiedades fisicoquímicas, este vino tinto se clasifica como de calidad baja, con una probabilidad del 60 por ciento. Probabilidades: baja 60 %, media 34 %, alta 6 %."
+    },
+    "churn": {
+      "modelo": "churn",
+      "prediccion": "No",
+      "unidad": null,
+      "probabilidades": {
+        "No": 0.969,
+        "Yes": 0.031
+      },
+      "texto": "Este cliente tiene una probabilidad del 3 por ciento de abandonar la compañía, por lo que se clasifica como de riesgo bajo. El umbral de decisión del modelo es del 35 por ciento."
+    },
+    "acv": {
+      "modelo": "acv",
+      "prediccion": "No",
+      "unidad": null,
+      "probabilidades": {
+        "No": 0.9439,
+        "Yes": 0.0561
+      },
+      "texto": "Según los datos ingresados, la probabilidad estimada de sufrir un accidente cerebrovascular es de 5.6 por ciento, lo que corresponde a un riesgo moderado. Es una estimación estadística con fines educativos y no reemplaza la valoración de un profesional de la salud."
+    },
+    "hepatitis": {
+      "modelo": "hepatitis",
+      "prediccion": "donante",
+      "unidad": null,
+      "probabilidades": {
+        "cirrosis": 0.0,
+        "donante": 0.9904,
+        "fibrosis": 0.0,
+        "hepatitis": 0.0096
+      },
+      "texto": "Según los valores de laboratorio ingresados, el modelo clasifica este perfil como donante (el modelo no encuentra un patrón de enfermedad hepática; un valor aislado muy alterado puede pasar inadvertido). Puntajes: donante 99 %, hepatitis 1 %, fibrosis 0 %, cirrosis 0 %. Los puntajes no son probabilidades calibradas. Es un ejercicio educativo con un conjunto de datos pequeño; no es un diagnóstico y no reemplaza la valoración de un profesional de la salud."
+    },
+    "cirrosis": {
+      "modelo": "cirrosis",
+      "prediccion": 2,
+      "unidad": null,
+      "probabilidades": {
+        "1": 0.1101,
+        "2": 0.4406,
+        "3": 0.3695,
+        "4": 0.0797
+      },
+      "texto": "Según los datos ingresados, el modelo estima la etapa histológica 2 de 4 (1 es la más temprana y 4 es cirrosis). Puntajes: etapa 1 11 %, etapa 2 44 %, etapa 3 37 %, etapa 4 8 %. Los puntajes no son probabilidades calibradas. Es un ejercicio educativo con muy pocos pacientes; no es un diagnóstico: la etapa real se determina por biopsia y esta estimación puede equivocarse por una etapa o más."
+    },
+    "grasa_corporal": {
+      "modelo": "grasa_corporal",
+      "prediccion": 6.3,
+      "unidad": "%",
+      "probabilidades": null,
+      "texto": "Con esas medidas, el porcentaje de grasa corporal estimado es 6.3 por ciento. Es una estimación orientativa, calculada con datos de hombres adultos."
+    },
+    "aguacate": {
+      "modelo": "aguacate",
+      "prediccion": 1.14,
+      "unidad": "USD por aguacate",
+      "probabilidades": null,
+      "texto": "El precio estimado del aguacate convencional en todo Estados Unidos para el 25 de marzo de 2018 es de 1.14 dólares por unidad."
+    },
+    "sp500": {
+      "modelo": "sp500",
+      "prediccion": 159.79,
+      "unidad": "USD",
+      "probabilidades": null,
+      "texto": "El modelo estima que la acción de Apple (AAPL) cerraría alrededor de 159.79 dólares el 8 de febrero de 2018, con un rango del 95 % entre 155.29 y 164.42 dólares. Atención: los datos del modelo llegan hasta el 7 de febrero de 2018 y no conoce el precio actual; en las pruebas su ventaja sobre repetir el último precio vino solo del crecimiento medio histórico y no de las variables que usa, así que es una referencia y no una recomendación de inversión."
+    }
+  }
+}
