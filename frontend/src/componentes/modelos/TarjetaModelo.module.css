@@ -45,6 +45,7 @@
 }
 
 .tipo {
+  display: block;
   margin: var(--espacio-2) 0 0 25px;
   font-size: var(--texto-xs);
   letter-spacing: var(--espaciado-14);

@@ -2,7 +2,7 @@
   padding: 0 var(--espacio-12) var(--espacio-10);
 }
 
-.texto {
+.titular {
   flex: none;
   margin: 0;
   padding: var(--espacio-9) 0 var(--espacio-8);
@@ -14,11 +14,23 @@
   text-wrap: pretty;
 }
 
-.texto[data-aviso='true'] {
+.titular[data-aviso='true'] {
   color: var(--color-ambar);
 }
 
-.texto[data-vacio='true'] {
+.vacio {
   font-size: var(--texto-l);
   color: var(--color-texto-apagado);
+}
+
+.detalle {
+  flex: 0 1 auto;
+  min-height: 2.6em;
+  max-height: 4.2em;
+  overflow-y: auto;
+  margin: 0 0 var(--espacio-8);
+  padding-right: var(--espacio-4);
+  font-size: var(--texto-m);
+  line-height: 1.4;
+  color: var(--color-texto-historial);
 }

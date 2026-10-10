@@ -1,0 +1,30 @@
+.metricas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-4) var(--espacio-14);
+  margin: var(--espacio-7) 0 1px 25px;
+  padding-top: var(--espacio-7);
+  border-top: 1px dashed var(--cian-a20);
+  font-size: var(--texto-s2);
+}
+
+.metrica {
+  color: var(--color-texto-tenue);
+}
+
+.valor {
+  color: var(--color-cian);
+  font-weight: 700;
+}
+
+.pendiente {
+  font-size: var(--texto-xs2);
+  letter-spacing: var(--espaciado-10);
+  color: var(--color-ambar);
+}
+
+.tenue {
+  font-size: var(--texto-xs2);
+  letter-spacing: var(--espaciado-10);
+  color: var(--color-texto-apagado);
+}

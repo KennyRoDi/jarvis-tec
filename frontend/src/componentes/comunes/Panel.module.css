@@ -57,6 +57,11 @@
 }
 
 .meta {
+  min-width: 0;
+  margin-left: var(--espacio-12);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--texto-xs);
   letter-spacing: var(--espaciado-12);
   color: var(--color-texto-apagado);
