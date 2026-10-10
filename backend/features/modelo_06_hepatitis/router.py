@@ -22,6 +22,7 @@ MODELO_INFO = {
 router = APIRouter(prefix="/api/modelos/hepatitis", tags=["Modelo 06 · Hepatitis"])
 
 ORDEN = ("donante", "hepatitis", "fibrosis", "cirrosis")
+UMBRAL_SEGURO = 0.5  # puntaje mínimo de "donante" para decir que no hay un patrón de enfermedad
 AVISO = ("Es un ejercicio educativo con un conjunto de datos pequeño; no es un diagnóstico y no reemplaza la valoración "
          "de un profesional de la salud.")
 
@@ -48,10 +49,17 @@ def predecir(entrada: Entrada) -> RespuestaPrediccion:
     datos = entrada.model_dump()
     clase, puntajes = predecir_con_pipeline(CARPETA, MODELO_INFO["slug"], datos)
     detalle = ", ".join(f"{c} {round(puntajes[c] * 100)} %" for c in ORDEN)
-    sin_patron = (" (el modelo no encuentra un patrón de enfermedad hepática; un valor aislado muy alterado puede pasar inadvertido)"
-                  if clase == "donante" else "")
-    texto = (f"Según los valores de laboratorio ingresados, el modelo clasifica este perfil como {clase}{sin_patron}. "
+    extrapola = bool(fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos))
+    matiz = ""
+    if clase == "donante":
+        # La frase tranquilizadora solo se dice si el modelo está seguro (puntaje >= 50 %) y los datos están dentro de lo visto: con un puntaje
+        # bajo o valores fuera de rango, "donante" no equivale a ausencia de enfermedad.
+        if puntajes[clase] >= UMBRAL_SEGURO and not extrapola:
+            matiz = " (el modelo no encuentra un patrón de enfermedad hepática; un solo valor muy alterado casi no cambia la clasificación)"
+        else:
+            matiz = " (clasificación poco concluyente: no equivale a ausencia de enfermedad hepática)"
+    texto = (f"Según los valores de laboratorio ingresados, el modelo clasifica este perfil como {clase}{matiz}. "
              f"Puntajes: {detalle}. Los puntajes no son probabilidades calibradas. {AVISO}")
-    if fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos):
+    if extrapola:
         texto += " Atención: algún valor está fuera del rango de las personas con que se entrenó el modelo y el resultado es poco confiable."
     return RespuestaPrediccion(modelo=MODELO_INFO["slug"], prediccion=clase, probabilidades=puntajes, texto=texto)

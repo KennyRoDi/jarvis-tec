@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from core.modelos import REGISTRO, cargar_artefacto, leer_metricas, predecir_con_pipeline
 from features.modelo_06_hepatitis.router import CARPETA, ORDEN, Entrada
 from features.modelo_06_hepatitis.train import (CATEGORICAS, ENFERMEDAD, LABORATORIO, NUMERICAS, OBJETIVO, VARIABLES, candidatos,
-                                                cargar_datos, dividir, entrenar, f1_macro_de, por_clase, sensibilidad_y_especificidad)
+                                                cargar_datos, dividir, entrenar, f1_macro_de, por_clase, robustez_a_la_particion, sensibilidad_y_especificidad)
 
 URL = "/api/modelos/hepatitis/predecir"
 ENTRADA = {"age": 47, "alb": 42.0, "alp": 66.0, "alt": 23.0, "ast": 25.0, "bil": 7.3, "che": 8.3, "chol": 5.3,
@@ -210,17 +210,68 @@ def test_el_texto_avisa_que_no_es_un_diagnostico_ni_probabilidades_calibradas(cl
     assert "no son probabilidades calibradas" in texto
 
 
+def perfil_mediano(clase: str) -> dict:
+    mediana = cargar_datos()[lambda d: d[OBJETIVO] == clase][NUMERICAS].median().round(1).to_dict()
+    return {**mediana, "age": int(mediana["age"])}
+
+
 @entrenado
-def test_la_leyenda_de_donante_solo_aparece_para_donantes_y_no_afirma_ausencia_de_enfermedad(cliente):
-    """Se lee en voz alta: un valor aislado muy alterado puede pasar inadvertido, y la leyenda no debe aparecer en las otras clases."""
-    df = cargar_datos()
-    textos = {}
-    for clase in ("donante", "cirrosis"):
-        mediana = df[df[OBJETIVO] == clase][NUMERICAS].median().round(1).to_dict()
-        textos[clase] = cliente.post(URL, json={**mediana, "age": int(mediana["age"])}).json()
-    assert textos["donante"]["prediccion"] == "donante" and "no encuentra un patrón de enfermedad hepática" in textos["donante"]["texto"]
-    assert "puede pasar inadvertido" in textos["donante"]["texto"] and "sin signos" not in textos["donante"]["texto"]
-    assert textos["cirrosis"]["prediccion"] == "cirrosis" and "no encuentra un patrón" not in textos["cirrosis"]["texto"]
+def test_la_leyenda_tranquilizadora_solo_aparece_para_donantes_seguros_y_no_afirma_ausencia_de_enfermedad(cliente):
+    """Se lee en voz alta: un solo valor muy alterado casi no cambia la clasificación, y la leyenda no debe aparecer en ninguna otra clase."""
+    donante = cliente.post(URL, json=perfil_mediano("donante")).json()
+    assert donante["prediccion"] == "donante" and donante["probabilidades"]["donante"] >= 0.5
+    assert "no encuentra un patrón de enfermedad hepática" in donante["texto"] and "casi no cambia la clasificación" in donante["texto"]
+    assert "sin signos" not in donante["texto"] and "poco concluyente" not in donante["texto"]
+    for clase in ("hepatitis", "fibrosis", "cirrosis"):
+        cuerpo = cliente.post(URL, json=perfil_mediano(clase)).json()
+        assert cuerpo["prediccion"] == clase, clase
+        assert "no encuentra un patrón" not in cuerpo["texto"] and "poco concluyente" not in cuerpo["texto"] and "casi no cambia" not in cuerpo["texto"], clase
+
+
+@entrenado
+def test_un_perfil_muy_alterado_clasificado_como_donante_con_poca_seguridad_no_recibe_la_leyenda(cliente):
+    """Todo muy alto (AST 400, ALT 350, GGT 800, bilirrubina 300, ALP 500, creatinina 1200): el modelo dice donante con menos de 50 %."""
+    perfil = {**perfil_mediano("donante"), "ast": 400.0, "alt": 350.0, "ggt": 800.0, "bil": 300.0, "alp": 500.0, "crea": 1200.0}
+    cuerpo = cliente.post(URL, json=perfil).json()
+    assert cuerpo["prediccion"] == "donante" and cuerpo["probabilidades"]["donante"] < 0.5, "el caso ya no ejercita la rama: elegir otro perfil"
+    assert "no encuentra un patrón" not in cuerpo["texto"]
+    assert "clasificación poco concluyente: no equivale a ausencia de enfermedad hepática" in cuerpo["texto"]
+
+
+@entrenado
+def test_un_donante_seguro_pero_con_un_valor_fuera_de_rango_tampoco_recibe_la_leyenda(cliente):
+    cuerpo = cliente.post(URL, json={**perfil_mediano("donante"), "age": 100}).json()
+    assert cuerpo["prediccion"] == "donante" and cuerpo["probabilidades"]["donante"] >= 0.5, "el caso ya no ejercita la rama: elegir otro perfil"
+    assert "poco confiable" in cuerpo["texto"] and "no encuentra un patrón" not in cuerpo["texto"] and "poco concluyente" in cuerpo["texto"]
+
+
+@entrenado
+@pytest.mark.parametrize("minimo, maximo, con_leyenda", [(0.30, 0.50, False), (0.50, 0.60, True), (0.70, 0.90, True)])
+def test_la_leyenda_depende_del_puntaje_de_donante_en_personas_reales_dentro_del_rango(cliente, minimo, maximo, con_leyenda):
+    """Personas reales clasificadas como donante con un puntaje en cada tramo y sin valores fuera de rango: la leyenda aparece desde el 50 %."""
+    df = cargar_datos().dropna(subset=VARIABLES)
+    puntajes = pd.DataFrame(cargar_artefacto(CARPETA, "hepatitis")["pipeline"].predict_proba(df[VARIABLES]), index=df.index,
+                            columns=cargar_artefacto(CARPETA, "hepatitis")["pipeline"].classes_)
+    candidatos_ = [i for i in df.index if puntajes.loc[i].idxmax() == "donante" and minimo <= puntajes.loc[i].max() < maximo][:6]
+    assert len(candidatos_) >= 2, "no hay personas reales en este tramo: ajustar los tramos"
+    comprobadas = 0
+    for i in candidatos_:
+        fila = df.loc[i, VARIABLES].to_dict()
+        fila["age"] = int(fila["age"])
+        cuerpo = cliente.post(URL, json=fila).json()
+        if "poco confiable" in cuerpo["texto"]:
+            continue  # fuera de rango: la leyenda no se dice por otra razón
+        comprobadas += 1
+        assert ("no encuentra un patrón de enfermedad hepática" in cuerpo["texto"]) is con_leyenda
+        assert ("clasificación poco concluyente" in cuerpo["texto"]) is (not con_leyenda)
+    assert comprobadas >= 2
+
+
+@entrenado
+def test_el_texto_nunca_trae_a_la_vez_las_dos_conclusiones(cliente):
+    for perfil in (perfil_mediano("donante"), {**perfil_mediano("donante"), "age": 100}, {**perfil_mediano("donante"), "ast": 400.0, "ggt": 800.0, "bil": 300.0}):
+        texto = cliente.post(URL, json=perfil).json()["texto"]
+        assert not ("no encuentra un patrón" in texto and "poco concluyente" in texto)
 
 
 @entrenado
@@ -300,3 +351,39 @@ def test_info_incluye_metricas_esquema_y_ejemplo_valido(cliente):
 @entrenado
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
+
+
+# --- Robustez a la partición y edad ---
+
+def test_la_edad_de_la_entrada_de_ejemplo_es_un_entero(reentrenado):
+    """La `Entrada` estricta rechazaría `32.0`: con `iloc[0]` pandas convertiría toda la fila a float."""
+    assert isinstance(reentrenado["entrada_ejemplo"]["age"], (int, np.integer)) and Entrada(**reentrenado["entrada_ejemplo"])
+
+
+def test_la_robustez_a_la_particion_repite_el_procedimiento_y_es_reproducible():
+    df = cargar_datos()
+    e = robustez_a_la_particion(df, "random forest", f1_publicado=0.58, particiones=3)
+    assert e["particiones"] == 3 and set(e["recall_por_clase"]) == set(ENFERMEDAD)
+    assert e["f1_macro"]["minimo"] <= e["f1_macro"]["mediana"] <= e["f1_macro"]["maximo"] and 0 <= e["particiones_con_f1_menor_que_el_publicado"] <= 3
+    assert robustez_a_la_particion(df, "random forest", 0.58, particiones=3) == e
+
+
+@entrenado
+def test_la_particion_publicada_no_es_la_mas_desfavorable_ni_la_cirrosis_siempre_se_reconoce():
+    m = leer_metricas(CARPETA)["metricas"]
+    e = m["experimento_particiones"]
+    assert e["particiones"] == 30 and m["f1_macro"] == 0.5798
+    assert e["particiones_con_f1_menor_que_el_publicado"] >= 3, "hay particiones aún peores: el 0.58 no es el peor caso"
+    assert e["f1_macro"]["minimo"] < 0.55 and e["f1_macro"]["maximo"] > 0.75 and 0.62 < e["f1_macro"]["mediana"] < 0.7
+    assert e["recall_por_clase"]["cirrosis"]["minimo"] < 0.5 and e["recall_por_clase"]["cirrosis"]["maximo"] == 1.0
+    assert e["recall_por_clase"]["hepatitis"]["maximo"] <= 0.6 and e["recall_por_clase"]["fibrosis"]["minimo"] == 0.0
+
+
+@entrenado
+def test_el_beneficio_de_la_edad_desaparece_al_restringir_a_personas_de_32_anos_o_mas():
+    """Los donantes tienen 32 años o más; los pocos pacientes más jóvenes son un atajo que la edad le da al modelo."""
+    e = leer_metricas(CARPETA)["metricas"]["experimento_edad_restringida"]
+    todos, mayores = e["entrenamiento completo"], e["solo 32 años o más"]
+    assert todos["personas"] == 486 and mayores["personas"] == 481
+    assert todos["con edad"]["cv_f1_macro"] - todos["solo laboratorio"]["cv_f1_macro"] > 0.03
+    assert abs(mayores["con edad"]["cv_f1_macro"] - mayores["solo laboratorio"]["cv_f1_macro"]) < 0.01

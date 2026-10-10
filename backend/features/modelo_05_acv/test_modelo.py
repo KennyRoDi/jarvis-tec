@@ -10,7 +10,7 @@ from core.entrenamiento import umbral_optimo_f1
 from core.modelos import REGISTRO, cargar_artefacto, leer_metricas, predecir_con_pipeline
 from features.modelo_05_acv.router import CARPETA, Entrada
 from features.modelo_05_acv.train import (CATEGORICAS, NUMERICAS, OBJETIVO, POSITIVO, VARIABLES, candidatos, cargar_datos,
-                                          dividir, entrenar, estadisticas_al_umbral, REJILLA_F1)
+                                          dividir, entrenar, estadisticas_al_umbral, REJILLA_F1, robustez_a_la_particion)
 
 URL = "/api/modelos/acv/predecir"
 ENTRADA = {"age": 67.0, "hypertension": "Yes", "heart_disease": "No", "avg_glucose_level": 105.0}
@@ -103,9 +103,22 @@ def test_los_limites_de_entrada_son_razonables_frente_a_los_datos():
         assert maximo <= propiedades[campo]["maximum"] <= 1.8 * maximo, campo
 
 
+# Límites del contrato (literales, no leídos de `Entrada`: si cambian, hay que cambiarlos aquí a propósito).
+LIMITES = {"age": (0, 120), "avg_glucose_level": (40, 400)}
+
+
+@pytest.mark.parametrize("campo", list(LIMITES))
+def test_el_limite_de_cada_campo_numerico_es_inclusivo_y_rechaza_lo_que_lo_excede(cliente, assert_error, campo):
+    minimo, maximo = LIMITES[campo]
+    for dentro in (minimo, maximo):
+        assert cliente.post(URL, json={**ENTRADA, campo: float(dentro)}).status_code == 200
+    for fuera in (minimo - 0.01, maximo + 0.01):
+        assert_error(cliente.post(URL, json={**ENTRADA, campo: fuera}), 422, "VALIDACION")
+
+
 @pytest.mark.parametrize("cambio", [
     {"age": -1}, {"age": 150}, {"bmi": 25.0}, {"avg_glucose_level": 1000}, {"hypertension": "Quizá"}, {"age": "67"}, {"age": True},
-    {"hypertension": 1}, {"gender": "Female"}, {"smoking_status": "never smoked"},   # variables que el modelo no usa (bmi incluido)
+    {"hypertension": 1}, {"heart_disease": "Quizá"}, {"heart_disease": "yes"}, {"heart_disease": 0}, {"heart_disease": None}, {"gender": "Female"}, {"smoking_status": "never smoked"},   # variables que el modelo no usa (bmi incluido)
 ])
 def test_entradas_invalidas_dan_422(cliente, assert_error, cambio):
     assert_error(cliente.post(URL, json={**ENTRADA, **cambio}), 422, "VALIDACION")
@@ -266,3 +279,27 @@ def test_info_incluye_metricas_esquema_y_ejemplo_valido(cliente):
 @entrenado
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
+
+
+# --- Robustez a la partición ---
+
+def test_la_robustez_a_la_particion_repite_el_procedimiento_y_es_reproducible():
+    df = cargar_datos()
+    e = robustez_a_la_particion(df, "regresión logística", recall_publicado=0.64, recall_sensibilidad_publicado=0.82, particiones=3)
+    assert e["particiones"] == 3 and set(e) >= {"umbral_f1", "recall_con_umbral_f1", "umbral_sensibilidad", "recall_con_umbral_de_sensibilidad"}
+    for clave in ("umbral_f1", "recall_con_umbral_f1", "umbral_sensibilidad", "recall_con_umbral_de_sensibilidad"):
+        assert e[clave]["minimo"] <= e[clave]["mediana"] <= e[clave]["maximo"], clave
+    assert 0 <= e["particiones_con_recall_f1_igual_o_mayor_que_el_publicado"] <= 3
+    assert robustez_a_la_particion(df, "regresión logística", 0.64, 0.82, particiones=3) == e
+
+
+@entrenado
+def test_el_recall_de_la_particion_publicada_es_favorable_y_no_el_tipico():
+    """El 0.64 de la partición 42 está por encima de la mediana de 30 particiones; el de sensibilidad (0.82) sí es típico."""
+    m = leer_metricas(CARPETA)["metricas"]
+    e = m["experimento_particiones"]
+    assert e["particiones"] == 30 and m["recall_yes"] == 0.64
+    assert e["recall_con_umbral_f1"]["mediana"] < 0.55 and e["recall_con_umbral_f1"]["minimo"] < 0.35 < 0.6 < e["recall_con_umbral_f1"]["maximo"]
+    assert e["particiones_con_recall_f1_igual_o_mayor_que_el_publicado"] <= 6, "con el umbral F1 el 0.64 es de los mejores casos"
+    assert abs(e["recall_con_umbral_de_sensibilidad"]["mediana"] - m["al_umbral_de_sensibilidad"]["recall_yes"]) < 0.05
+    assert e["particiones_con_recall_de_sensibilidad_de_al_menos_0_8"] >= 20 and e["umbral_f1"]["maximo"] - e["umbral_f1"]["minimo"] >= 0.05

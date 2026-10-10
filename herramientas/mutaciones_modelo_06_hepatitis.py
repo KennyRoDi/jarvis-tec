@@ -47,4 +47,16 @@ M = [
  (T, "kNN con pesos uniformes", 'weights="distance"', 'weights="uniform"'),
  (T, "Random Forest más profundo", "min_samples_leaf=2, max_depth=8,", "min_samples_leaf=2, max_depth=12,"),
  (T, "el experimento del ALP sin relleno al azar", 'azar.loc[vacios, "alp"] = np.random.default_rng(SEMILLA).choice(train["alp"].dropna().to_numpy(), int(vacios.sum()))', 'azar.loc[vacios, "alp"] = train["alp"].median()'),
+ # --- añadidas tras la re-verificación independiente ---
+ (R, "leyenda sin mirar el puntaje", "if puntajes[clase] >= UMBRAL_SEGURO and not extrapola:", "if not extrapola:"),
+ (R, "leyenda sin mirar el rango", "if puntajes[clase] >= UMBRAL_SEGURO and not extrapola:", "if puntajes[clase] >= UMBRAL_SEGURO:"),
+ (R, "leyenda siempre", "if puntajes[clase] >= UMBRAL_SEGURO and not extrapola:", "if True:"),
+ (R, "umbral de seguridad 0.3", "UMBRAL_SEGURO = 0.5", "UMBRAL_SEGURO = 0.3"),
+ (R, "umbral de seguridad 0.9", "UMBRAL_SEGURO = 0.5", "UMBRAL_SEGURO = 0.9"),
+ (R, "leyenda para todas las clases salvo cirrosis", 'if clase == "donante":', 'if clase != "cirrosis":'),
+ (R, "sin leyenda de poco concluyente", "clasificación poco concluyente: no equivale a ausencia de enfermedad hepática", "clasificación con reservas"),
+ (T, "ejemplo con la edad decimal", 'X_test.iloc[[0]].to_dict("records")[0]', "X_test.iloc[0].to_dict()"),
+ (T, "robustez con 10 particiones", "PARTICIONES = 30", "PARTICIONES = 10"),
+ (T, "robustez sin estratificar", "test_size=0.2, stratify=df[OBJETIVO], random_state=semilla)", "test_size=0.2, random_state=semilla)"),
+ (T, "edad restringida a 20 años", "train[train.age >= 32]", "train[train.age >= 20]"),
 ]
