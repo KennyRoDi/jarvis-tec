@@ -10,6 +10,20 @@ Plataforma para comunicar al usuario con la máquina, con la estética de la Fig
 sci-fi oscuro con acentos cian). Corre dentro de la ventana PyWebView. Cada uno de los 10 modelos debe poder
 usarse desde aquí: **vale 1 punto por modelo** (rubro Aplicación, 10 %).
 
+## Entrega por PR
+
+La interfaz se integra a `main` en PR pequeños, uno por rama:
+
+| PR | Rama                    | Contenido                                                      |
+|----|-------------------------|----------------------------------------------------------------|
+| 1  | `feature/ui-hud`        | Fases 1–3: SPEC, base (tokens, fuentes, vitest) y layout HUD   |
+| 2  | `feature/ui-modelos`    | Fase 4: los 10 modelos usables desde su formulario             |
+| 3  | `feature/ui-nucleo`     | Fases 5–6: núcleo animado y secuencia de arranque              |
+| 4  | `feature/ui-camara-voz` | Fase 7: cámara, micrófono, comandos y estados de error         |
+
+**Regla:** cada rama nueva sale de `main` actualizado después del merge de la anterior; si aún no hay merge,
+sale de la rama anterior.
+
 ## Zonas de la pantalla
 
 Lienzo fijo de **1280×800** (tamaño de la ventana en `backend/main.py`). Si la ventana cambia de tamaño
