@@ -6,31 +6,14 @@ del proyecto, actualízalo aquí en el mismo commit.
 
 ## ▶ Reanudar el trabajo (estado al 2026-10-10)
 
-El desarrollo de los modelos se pausó por límite de cuota. **Antes de seguir, leer este apartado y el de "Orden de desarrollo".**
+Los 10 modelos están terminados y fusionados en `main`. **Antes de seguir, leer este apartado y el de "Orden de desarrollo".**
 
-**Estado de los PR** (apilados; ninguno está fusionado, el usuario aún no los ha aprobado; **no fusionar ni subir a `main` sin que lo pida**):
-
-| PR | Rama                              | Base                              | Modelo            |
-|----|-----------------------------------|-----------------------------------|-------------------|
-| #1 | `feature/modelo-08-grasa-corporal`| `main`                            | 08 grasa corporal |
-| #2 | `feature/modelo-09-aguacate`      | `feature/modelo-08-grasa-corporal`| 09 aguacate       |
-| #3 | `feature/modelo-03-vino`          | `feature/modelo-09-aguacate`      | 03 vino           |
-| #4 | `feature/modelo-04-churn`         | `feature/modelo-03-vino`          | 04 churn          |
-| #5 | `feature/modelo-05-acv`           | `feature/modelo-04-churn`         | 05 acv            |
-| #6 | `feature/modelo-06-hepatitis`     | `feature/modelo-05-acv`           | 06 hepatitis      |
-| #7 | `feature/modelo-07-cirrosis`      | `feature/modelo-06-hepatitis`     | 07 cirrosis       |
-| #8 | `feature/modelo-01-bitcoin`       | `feature/modelo-07-cirrosis`      | 01 bitcoin        |
-| #9 | `feature/modelo-10-sp500`         | `feature/modelo-01-bitcoin`       | 10 sp500          |
-| #10 | `feature/seguimiento-08-09-03`   | `feature/modelo-10-sp500`         | seguimiento 08, 09, 03 |
-| #11 | `feature/modelo-02-autos-seguimiento` | `feature/seguimiento-08-09-03` | rehechura del 02 |
-| #13 | `feature/correcciones-05-06`     | `feature/modelo-02-autos-seguimiento` | correcciones de 05 y 06 tras su re-verificación |
-| #16 | `feature/cierre-pendientes-modelos` | `feature/correcciones-05-06`   | `serie.py` a `core/`, referencias y unidades verificadas |
-
-Fusionar en orden #1 → #11, #13 y #16 (#12 y #14 son de la interfaz y no van en esta pila); tras cada fusión GitHub redirige el siguiente a `main` (o cambiar la base a mano). Si se
-piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
+**Estado de los PR:** la pila de modelos (#1 a #11, #13 y #16) se **fusionó en `main` el 2026-10-10** con commits de fusión (no squash); `main` quedó en `8e19f33` y su suite pasa
+(790 pruebas sin `reproduce`; la punta de la pila pasó las 800 completas). Siguen abiertos #12 y #14, la interfaz de otro desarrollador (borradores contra `main`). **No fusionar ni subir a
+`main` sin que el usuario lo pida.** Los PR nuevos se abren contra `main` y, si dependen de otro aún abierto, se apilan sobre su rama.
 
 **Pendiente, en este orden:**
-1. **Los 10 modelos están entrenados y cada uno tiene su notebook de Colab** (sin fusionar). Falta la interfaz, voz, visión y LaTeX (punto 4).
+1. **Los 10 modelos están entrenados y cada uno tiene su notebook de Colab** (ya en `main`). Falta la interfaz, voz, visión y LaTeX (punto 4).
 2. **El 05 y el 06 se re-verificaron** con subagentes independientes y el PR #13 aplica sus hallazgos: cifras de estabilidad con 30 particiones
    (`experimento_particiones`; el recall de 0.64 del 05 es de los más favorables, mediana 0.48), `SPEC.md` del 06 actualizado, leyenda del donante del 06
    que ya no tranquiliza con puntajes bajos o valores fuera de rango, edad entera en `entrada_ejemplo` y límites de `Entrada` con valores literales.
@@ -50,7 +33,7 @@ piden cambios en un PR intermedio, hay que rebasar las ramas siguientes.
    probadas para que busque otras), corregir sus hallazgos, PR apilado con la verificación descrita.
 
 **Entorno:** `cd backend && ../venv/bin/pytest -q` (≈ 5 min; con `-m "not reproduce"` es mucho más rápido, pero **no excluir
-`reproduce` en CI**). No hay Colab conectado: los modelos son pequeños y entrenan en segundos localmente.
+`reproduce` en CI**). Los modelos son pequeños y entrenan en segundos localmente; los notebooks se probaron en un Colab real con `colab-mcp`.
 
 ## Arquitectura
 
