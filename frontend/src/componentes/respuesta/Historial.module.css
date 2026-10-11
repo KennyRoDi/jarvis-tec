@@ -9,9 +9,11 @@
   color: var(--color-texto-apagado);
 }
 
+/* Solo el alto que necesitan sus entradas (hasta el 40 % del panel); el resto es para la respuesta. */
 .lista {
-  flex: 1;
-  min-height: 0;
+  flex: 0 1 auto;
+  min-height: 24px;
+  max-height: 40%;
   overflow-y: auto;
   margin: 0;
   padding: 0;
@@ -42,9 +44,11 @@
   text-overflow: ellipsis;
 }
 
+/* El resultado nunca se corta: su columna toma el ancho que necesita y el comando cede. */
 .resultado {
   color: var(--color-cian);
   white-space: nowrap;
+  text-align: right;
 }
 
 .resultado[data-aviso='true'] {

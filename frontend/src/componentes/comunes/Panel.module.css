@@ -39,7 +39,9 @@
 }
 
 .titulo {
+  flex: none;
   margin: 0;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: var(--espacio-8);

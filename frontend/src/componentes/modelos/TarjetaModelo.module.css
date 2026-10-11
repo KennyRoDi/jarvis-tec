@@ -30,13 +30,18 @@
   font-family: var(--fuente-titulo);
   font-weight: 600;
   font-size: var(--texto-l);
+  line-height: 1.25;
   color: var(--color-texto-tarjeta);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .estado {
+  flex: none;
   font-size: var(--texto-2xs);
   letter-spacing: var(--espaciado-12);
   color: var(--color-cian);

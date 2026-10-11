@@ -1,4 +1,4 @@
-// Pantalla principal de JarvisTEC: las 7 zonas del HUD sobre el lienzo de 1280×800 y la secuencia de arranque.
+// Pantalla principal de JarvisTEC: las 7 zonas del HUD en una rejilla fluida a pantalla completa y la secuencia de arranque.
 
 import { useEffect } from 'react'
 import { SecuenciaArranque } from './componentes/arranque/SecuenciaArranque'

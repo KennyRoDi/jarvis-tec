@@ -23,7 +23,11 @@ export function CabeceraPanel({ titulo, meta }) {
         <span className={estilos.marcador} aria-hidden="true" />
         {titulo}
       </h2>
-      {meta != null && <span className={estilos.meta}>{meta}</span>}
+      {meta != null && (
+        <span className={estilos.meta} title={typeof meta === 'string' ? meta : undefined}>
+          {meta}
+        </span>
+      )}
     </header>
   )
 }

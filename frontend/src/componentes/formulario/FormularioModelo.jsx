@@ -18,7 +18,7 @@ export function FormularioModelo() {
   const modelo = useStore((s) => s.modelos.find((m) => m.slug === s.slugSeleccionado) ?? null)
   const info = useInfoModelo(modelo?.slug)
   const campos = useMemo(() => camposDesdeEsquema(info.datos?.esquema_entrada), [info.datos])
-  const meta = info.estado === 'listo' ? `ESQUEMA · ${campos.length} CAMPOS` : 'ESQUEMA · — CAMPOS'
+  const meta = info.estado === 'listo' ? `${campos.length} CAMPOS` : '— CAMPOS'
 
   return (
     <Panel corte="b" titulo="FORMULARIO DEL MODELO" meta={meta} interiorClassName={estilos.interior} data-despliegue="6">

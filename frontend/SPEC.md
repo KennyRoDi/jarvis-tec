@@ -26,9 +26,33 @@ sale de la rama anterior.
 
 ## Zonas de la pantalla
 
-Lienzo fijo de **1280×800** (tamaño de la ventana en `backend/main.py`). Si la ventana cambia de tamaño
-(mínimo 960×600), el lienzo se escala completo con `transform: scale(min(ancho/1280, alto/800))`, centrado;
-nunca se reacomoda.
+**Layout fluido de escritorio**: la app ocupa el 100 % de la ventana (`100vw × 100vh`), sin franjas, sin
+contorno exterior y sin scroll de página; la retícula de fondo cubre toda la ventana. No hay lienzo fijo ni
+`transform: scale`. La ventana abre a 1280×800 (`backend/main.py`) y el **mínimo soportado es 960×600**
+(`min_size` de PyWebView); se verifica en 960×600, 1280×800, 1366×768, 1600×900 y 1920×1080: nada se
+superpone ni se sale y el núcleo crece con el espacio.
+
+- Columnas: izquierda `minmax(300px, 24%)`, centro `1fr`, derecha `minmax(340px, 28%)`.
+- Filas: barra superior 30 px, contenido `1fr`, barra de comando 96 px.
+- Columna derecha: formulario ≈ 55 % y respuesta ≈ 45 % (`minmax(200px, 55fr) minmax(160px, 45fr)`); cada
+  panel desplaza su contenido por dentro.
+- El núcleo (canvas) toma el tamaño real de su zona con `ResizeObserver` y se dibuja cuadrado y centrado. El
+  despliegue de la intro sale del centro **medido** del núcleo; la carga va bajo él (0.465 × su lado) y, si la
+  ventana es angosta, se corre a la derecha lo justo para no tapar el registro de arranque.
+- Textos y espacios crecen con `clamp()` (§7): su valor de diseño hasta 1280 px de ancho y +20 % a 1920 px.
+
+### Ningún texto importante cortado
+
+El usuario siempre puede leer el texto completo:
+
+| Texto | Regla |
+|-------|-------|
+| Nombre del modelo (tarjeta, título del formulario, cabecera de la respuesta) | Hasta 2 líneas (`line-clamp: 2`) y `title` con el texto completo; nunca «…» en 1 línea |
+| Etiqueta del campo (`description`) | Hasta 2 líneas + `title`; el nombre técnico en gris va en 1 línea (con `title`) |
+| Texto de la respuesta | Completo, con scroll interno en el panel |
+| Historial | El comando en 1 línea con «…» y `title`; el resultado (p. ej. «89.72 USD», «baja · 53 %») nunca se corta |
+| Cabecera del panel de respuesta | Solo la hora; el número y el nombre del modelo van debajo del título con la regla de 2 líneas |
+| Lo que dice JARVIS bajo el núcleo | Completo, con scroll interno si pasa de 3 líneas |
 
 ```
 ┌──────────────────────────── Barra superior (30 px) ────────────────────────────┐
@@ -57,7 +81,7 @@ módulos puros con pruebas (vitest); los componentes solo leen el store y llaman
 ```
 src/
   main.jsx               Punto de entrada: importa fuentes y estilos, monta <App/>
-  App.jsx                Lienzo escalado 1280×800 con las 7 zonas y la capa de arranque
+  App.jsx                Rejilla fluida a pantalla completa con las 7 zonas y la capa de arranque
   api/                   cliente.js (único punto de acceso a la API), errores.js (ApiError), mocks.js y
                          mocks/modelos.json (respuestas reales de los 10 modelos)
   estilos/               tokens.css (variables CSS de §7) y global.css (reset, fuentes, scrollbars, retícula)
@@ -337,7 +361,7 @@ formulario no conoce ningún modelo. Orden = orden de `properties`.
   «Este modelo no necesita datos de entrada» y el botón sigue activo (series de tiempo).
 - **Modelo no entrenado** (`entrenado: false`): aviso ámbar «MODELO AÚN NO ENTRENADO», campos al 35 % y sin
   interacción, botón «MODELO NO DISPONIBLE».
-- Cabecera: «ESQUEMA · {n} CAMPOS», número y nombre del modelo, tipo.
+- Cabecera: «{n} CAMPOS» (sin «ESQUEMA ·» para que quepa entero a 960 px), número y nombre del modelo, tipo.
 
 ---
 
@@ -372,8 +396,8 @@ motor del núcleo usa sus propias constantes RGB (`70,232,255` y `200,251,255`) 
 
 | Token | Valor | Uso |
 |-------|-------|-----|
-| `--color-fondo-ventana` | `#020406` | Fuera del lienzo, pantalla de encendido |
-| `--color-fondo` | `#05080d` | Lienzo |
+| `--color-fondo-ventana` | `#020406` | Pantalla de encendido, fondo de la intro |
+| `--color-fondo` | `#05080d` | Fondo de la app (con la retícula) |
 | `--color-panel-arriba` / `--color-panel-abajo` | `#09131d` / `#060b12` | Degradado de paneles |
 | `--color-comando-arriba` | `#0a1520` | Degradado de la barra de comando |
 | `--color-cian` | `#2ee6ff` | Acento principal, bordes activos, valores |
@@ -407,16 +431,21 @@ motor del núcleo usa sus propias constantes RGB (`70,232,255` y `200,251,255`) 
 | `--fuente-titulo` | `'Chakra Petch', sans-serif` (500, 600, 700) | Títulos de panel, nombres, botones, cifras grandes |
 | `--fuente-base` | `'JetBrains Mono', monospace` (400, 500, 700) | Todo lo demás, campos, registro |
 
-Tamaños usados (px): 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 17, 19, 22, 30, 64 → tokens
-`--texto-2xs` (8.5) … `--texto-gigante` (64). Espaciado de letras (em): .04, .1, .12, .14, .16, .2, .24, .3, .42.
+Tamaños de diseño (px a 1280 de ancho): 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 17, 19, 22, 30, 64 →
+tokens `--texto-2xs` (8.5) … `--texto-gigante` (64). Espaciado de letras (em): .04, .1, .12, .14, .16, .2, .24, .3, .42.
+
+**Escala fluida.** `--u: clamp(1px, calc(0.6px + 0.03125vw), 1.2px)` vale 1 px hasta 1280 px de ancho y crece
+linealmente hasta 1.2 px a 1920 px. Los tokens `--texto-*` y `--espacio-*` son `calc(valor × var(--u))`, así que
+a 1920 px todo es un 20 % mayor y por debajo de 1280 px conserva el tamaño de diseño. Las alturas fijas de las
+barras (30 y 96 px) y de los controles no escalan.
 
 ### Medidas y espaciados
 
 | Token | Valor |
 |-------|-------|
-| Lienzo | 1280 × 800; relleno `0 12px 12px`; filas `30px / 1fr / 96px`, separación 10 px |
-| Columnas centrales | `336px / 1fr / 384px`, separación 12 px |
-| Columna derecha | filas `370px / 1fr`, separación 10 px |
+| Pantalla | 100vw × 100vh (mínimo 960 × 600); relleno `0 12px 12px`; filas `30px / 1fr / 96px`, separación 10 px |
+| Columnas centrales | `minmax(300px, 24%) / 1fr / minmax(340px, 28%)`, separación 12 px |
+| Columna derecha | filas `minmax(200px, 55fr) / minmax(160px, 45fr)`, separación 10 px |
 | Cabecera de panel | 30 px de alto, marcador cuadrado de 5 px, línea inferior `--cian-a12` |
 | Video de cámara | 170 px de alto |
 | Retícula de fondo | 40 px; scanlines cada 3 px |
@@ -580,7 +609,7 @@ desarrollador lo copia a mano. Sin él, la intro corre en silencio.
 - Cámara y micrófono: en Linux los concede `backend/core/escritorio.py` (verificado). **En Windows (WebView2)
   está sin verificar**: lo verificará el compañero (acordado el 2026-10-09); registrar el resultado aquí.
 - Nada de números quemados (§8), ningún formulario escrito a mano por modelo, nombres en español.
-- Antes de cerrar cada fase: `npm run lint`, `npm run build` y `npm test` sin errores, y revisión a 1280×800 con
+- Antes de cerrar cada fase: `npm run lint`, `npm run build` y `npm test` sin errores, y revisión a 960×600, 1280×800 y 1920×1080 con
   mocks contra `_diseno/JarvisTEC.dc.html` con los mismos parámetros de URL.
 
 ## Pendiente de acordar con Dev A
@@ -597,7 +626,7 @@ No bloquean: la interfaz sigue con mocks y se adapta cuando se acuerden.
 ## Criterios de aceptación
 
 Existentes:
-- [ ] Estética HUD inspirada en la Figura 1, legible a 1280×800 (tamaño de la ventana)
+- [ ] Estética HUD inspirada en la Figura 1, legible de 960×600 a 1920×1080 (layout fluido, sin textos cortados)
 - [ ] La cámara muestra video y la emoción se actualiza sola
 - [ ] Un comando de voz completo produce una respuesta mostrada y hablada
 - [x] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno). Verificado el 2026-10-10 contra el

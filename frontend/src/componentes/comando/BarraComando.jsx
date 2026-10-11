@@ -34,7 +34,9 @@ export function BarraComando() {
             CONFIANZA <span className={estilos.valor}>{confianza == null ? '—' : `${Math.round(confianza * 100)}%`}</span>
           </span>
         </div>
-        <div className={estilos.transcripcionTexto}>“{transcripcion?.texto ?? '…'}”</div>
+        <div className={estilos.transcripcionTexto} title={transcripcion?.texto}>
+          “{transcripcion?.texto ?? '…'}”
+        </div>
         <div className={estilos.pista}>
           <div className={estilos.barra} style={{ width: `${(confianza ?? 0) * 100}%` }} />
         </div>

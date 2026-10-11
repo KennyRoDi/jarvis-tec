@@ -4,7 +4,7 @@
 // montarAnimacion(opciones) → detener()
 //   capas        elementos del overlay { sombra, reticula, linea, brillo, barrido, registro, carga,
 //                cargaNumero, cargaBarra, omitir }
-//   lienzo       el lienzo de 1280×800 (contiene [data-despliegue] y [data-centro-nucleo])
+//   lienzo       la pantalla (contiene [data-despliegue] y [data-centro-nucleo])
 //   intro        { leerBeat(), volumen(v) } de audio/intro.js
 //   lineas()     líneas actuales del registro (utilidades/registroArranque.js)
 //   clases       clases CSS de las líneas del registro { linea, prefijo, estado, cursor }
@@ -23,19 +23,20 @@ import {
   MOMENTOS,
 } from '../../utilidades/lineaTiempo'
 
-const ANCHO_LIENZO = 1280
-const DISTANCIA_CARGA = 238 // px bajo el centro del núcleo, como en el diseño
+// La carga va bajo el núcleo, en su anillo exterior: 238 px con el núcleo de 512 px del diseño.
+const DISTANCIA_CARGA = 0.465
+const MARGEN_CARGA = 16 // px libres bajo la carga (ventana baja) y a su derecha (ventana angosta)
+const SEPARACION_REGISTRO = 24 // px entre el registro y la carga
 
-/** Centro del núcleo en px del lienzo (sin la escala de la ventana). */
+/** Centro y lado (el núcleo es cuadrado: el menor de ancho y alto) del núcleo medido, en px de la pantalla. */
 function medirCentro(lienzo) {
   const caja = lienzo.getBoundingClientRect()
-  const escala = caja.width / ANCHO_LIENZO || 1
   const nucleo = lienzo.querySelector('[data-centro-nucleo]')?.getBoundingClientRect()
-  if (!nucleo) return { x: ANCHO_LIENZO / 2, y: lienzo.offsetHeight / 2, escala, caja }
+  if (!nucleo) return { x: caja.width / 2, y: caja.height / 2, lado: Math.min(caja.width, caja.height), caja }
   return {
-    x: (nucleo.left + nucleo.width / 2 - caja.left) / escala,
-    y: (nucleo.top + nucleo.height / 2 - caja.top) / escala,
-    escala,
+    x: nucleo.left + nucleo.width / 2 - caja.left,
+    y: nucleo.top + nucleo.height / 2 - caja.top,
+    lado: Math.min(nucleo.width, nucleo.height),
     caja,
   }
 }
@@ -62,8 +63,26 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
     el.style.opacity = '0'
   })
   capas.brillo.style.background = `radial-gradient(circle at ${centro.x}px ${centro.y}px, rgba(46,230,255,.55), transparent 55%)`
-  capas.carga.style.left = `${centro.x}px`
-  capas.carga.style.top = `${centro.y + DISTANCIA_CARGA}px`
+  capas.linea.style.top = `${centro.y - 1}px`
+  // En ventanas angostas el registro (abajo a la izquierda) llega hasta el núcleo: la carga se corre a la
+  // derecha lo justo para no taparlo. El registro es monoespaciado: su ancho sale del número de caracteres.
+  const anchoCarga = capas.carga.offsetWidth
+  const sonda = document.createElement('span')
+  sonda.textContent = '0'.repeat(20)
+  capas.registro.append(sonda)
+  const anchoCaracter = sonda.offsetWidth / 20
+  sonda.remove()
+  let caracteresRegistro = -1
+  function colocarCarga(caracteres) {
+    if (caracteres === caracteresRegistro) return
+    caracteresRegistro = caracteres
+    const finRegistro = capas.registro.offsetLeft + caracteres * anchoCaracter + SEPARACION_REGISTRO
+    const x = Math.max(centro.x, finRegistro + anchoCarga / 2)
+    capas.carga.style.left = `${Math.min(x, centro.caja.width - anchoCarga / 2 - MARGEN_CARGA)}px`
+  }
+  colocarCarga(0)
+  const maximoCarga = centro.caja.height - capas.carga.offsetHeight - MARGEN_CARGA
+  capas.carga.style.top = `${Math.min(centro.y + centro.lado * DISTANCIA_CARGA, maximoCarga)}px`
 
   // Registro: un nodo por línea; solo se toca el DOM cuando cambia el texto.
   const nodos = []
@@ -94,6 +113,7 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
 
   function dibujarRegistro(t, tiempoReal) {
     const actuales = lineas()
+    colocarCarga(Math.max(0, ...actuales.map((l) => l.prefijo.length + l.estado.length + 1)))
     const cursor = cursorVisible(tiempoReal)
     let tecleando = false
     actuales.forEach((datos, i) => {
@@ -121,12 +141,12 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
   function desplegar(t) {
     if (t < MOMENTOS.INICIO_DESPLIEGUE) return
     if (!desplazamientos) {
-      const { x, y, escala, caja } = medirCentro(lienzo)
+      const { x, y, caja } = medirCentro(lienzo)
       desplazamientos = elementos.map((el) => {
         const r = el.getBoundingClientRect()
         return {
-          dx: x - (r.left + r.width / 2 - caja.left) / escala,
-          dy: y - (r.top + r.height / 2 - caja.top) / escala,
+          dx: x - (r.left + r.width / 2 - caja.left),
+          dy: y - (r.top + r.height / 2 - caja.top),
         }
       })
     }

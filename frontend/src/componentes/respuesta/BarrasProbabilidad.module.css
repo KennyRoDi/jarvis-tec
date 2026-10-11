@@ -3,24 +3,21 @@
   margin: 0;
   padding: 0 0 var(--espacio-10);
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-6);
-}
-
-.fila {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 34px;
-  gap: var(--espacio-10);
+  grid-template-columns: fit-content(45%) minmax(0, 1fr) auto;
+  gap: var(--espacio-6) var(--espacio-10);
   align-items: center;
   font-size: var(--texto-s2);
 }
 
+/* Cada fila aporta sus 3 celdas a la rejilla de la lista: la clase se ve completa (puede ocupar 2 líneas). */
+.fila {
+  display: contents;
+}
+
 .clase {
   color: var(--color-texto-tenue);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .pista {

@@ -15,7 +15,9 @@ export function CampoFormulario({ campo, valor, error, alCambiar }) {
           {campo.etiqueta}
           {campo.obligatorio && <span className={estilos.obligatorio}> *</span>}
         </span>
-        <span className={estilos.nombre}>{campo.nombre}</span>
+        <span className={estilos.nombre} title={campo.nombre}>
+          {campo.nombre}
+        </span>
       </label>
       <Control campo={campo} id={id} valor={valor} alCambiar={alCambiar} />
       {error && <span className={estilos.error}>{error}</span>}
