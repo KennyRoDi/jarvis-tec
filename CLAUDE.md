@@ -64,7 +64,8 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
    desde el mismo servidor FastAPI (mismo origen, sin CORS). El frontend usa rutas relativas `/api/...`.
 3. **API = FastAPI.** Respuestas JSON limpias. Los errores se lanzan con `core.errores.ApiError(status, codigo, mensaje)`
    y siempre salen con el formato `{"error": {"codigo", "mensaje", "detalle"}}` de la spec (§1.1).
-4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: Google Cloud Vision (Azure retiró `emotion`). No inventar modelos locales.
+4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: API de Gemini sobre el recorte del rostro (Azure retiró `emotion`; Google Cloud
+   Vision exige un prepago; decidido el 2026-10-12, ver `vision_facial/SPEC.md`). No inventar modelos locales.
    Voz a texto: Google Cloud Speech-to-Text. Credenciales solo en `backend/.env` (ver `backend/.env.example`).
 5. **Paralelismo (2 devs).** No tocar archivos fuera de la feature asignada.
    - Dev A: `backend/features/modelo_XX_*`.
@@ -237,11 +238,11 @@ De menor a mayor complejidad; se trabajan en este orden y cada uno se marca al t
   `N_Days`/`Status` en cirrosis son fuga de información): leerlas antes de elegir variables.
 - **Un modelo está terminado** solo si cumple las tres cosas de la rúbrica: entrenado y documentado
   (`analisis.md`), endpoint con prueba, y usable desde la interfaz. Ver `specs/alcance_spec.md`.
-- **Credenciales:** nunca en el repo ni en el chat. `backend/.env` y el JSON de Google viven en la máquina de
+- **Credenciales:** nunca en el repo ni en el chat. `backend/.env` vive en la máquina de
   cada desarrollador. Sin ellas, voz y emoción responden 501; todo lo demás funciona.
-- **Cuotas gratuitas:** Azure Face F0 y Google Vision/Speech son limitadas (Vision, del orden de 1000 imágenes
-  al mes; verificar la cuota vigente en cada consola). Para no agotarlas: un frame cada 3–5 s como máximo,
-  llamar a Vision solo si Azure detectó un rostro, y desarrollar la interfaz con `VITE_USAR_MOCKS=true`.
+- **Cuotas gratuitas:** Azure Face F0, Azure Speech F0 y el plan gratuito de Gemini son limitados (Gemini, por minuto y por día:
+  verificar la cuota vigente en cada consola). Para no agotarlas: un frame cada 15 s (más uno al hablar),
+  llamar a Gemini solo si Azure detectó un rostro, y desarrollar la interfaz con `VITE_USAR_MOCKS=true`.
 - **SDK de Azure:** `azure-cognitiveservices-vision-face` está deprecado, pero es el exigido por el equipo y
   la detección de rostros funciona con él. No intentar obtener `emotion` de Azure.
 - **Git:** commits con Conventional Commits. `CONTRIBUTING.md` pide ramas `feature/...` y PR; hasta ahora
@@ -271,7 +272,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Modelo 01 bitcoin            | ✅ entrenado (Ridge ≈ deriva, sin mejora demostrable sobre la persistencia; intervalo 95 % con cobertura 96–97 %); falta interfaz |
 | Modelo 10 sp500              | ✅ entrenado (Ridge ≈ deriva compartido por 4 símbolos; su ventaja sobre la persistencia es solo la deriva); falta interfaz |
 | Voz a texto (Google)         | ⏳ endpoint valida archivo, responde 501                               |
-| Emociones                    | ⏳ responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
+| Emociones                    | ⏳ responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **2026-10-12: Gemini reemplaza a Vision** (prepago); falta avisarlo al profesor. ✅ implementado en `feature/vision-facial` **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
 | Comandos de voz → modelo     | 🟡 reconoce el modelo; faltan parámetros y el tono según la emoción   |
 | Interfaz Jarvis (React)      | ⏳ scaffold de Vite + cliente API + mocks                              |
 | Documento LaTeX              | ⏳ esqueleto en `docs_latex/main.tex`                                  |
