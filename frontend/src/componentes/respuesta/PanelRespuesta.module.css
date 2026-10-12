@@ -51,3 +51,30 @@
   line-height: 1.4;
   color: var(--color-texto-historial);
 }
+
+.sugerencias {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  padding-bottom: var(--espacio-10);
+}
+
+.pruebaCon {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-16);
+  color: var(--color-texto-apagado);
+}
+
+.sugerencia {
+  text-align: left;
+  font-size: var(--texto-m);
+  color: var(--color-texto);
+  padding: var(--espacio-5) var(--espacio-9);
+  border: 1px solid var(--cian-a25);
+  background: var(--cian-a04);
+}
+
+.sugerencia:hover {
+  border-color: var(--color-cian);
+}

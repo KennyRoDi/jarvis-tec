@@ -4,9 +4,14 @@
 //   por encima (ESPEC_*). Si cambia la spec, se actualizan aquí.
 // - /predecir valida como el backend (required, rangos, enum y tipos estrictos) y responde 422 o 503.
 
-import { ApiError } from './errores'
+import { ApiError, errorSinConexion } from './errores'
 import datos from './mocks/modelos.json'
+import { leerParametrosDesarrollo } from '../utilidades/desarrollo'
 import { camposDesdeEsquema, validarEntrada } from '../utilidades/esquema'
+
+// ?err=api|noface|unknown (SPEC §10) simula ese error; camdenied lo simula useCamara.
+const ERROR_SIMULADO = typeof window === 'undefined' ? null : leerParametrosDesarrollo(window.location.search).error
+const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 const esperar = (ms = 400) => new Promise((resolver) => setTimeout(resolver, ms))
 const copia = (valor) => structuredClone(valor)
@@ -62,7 +67,7 @@ function validar(esquema, entrada) {
   }
 }
 
-export const mocks = {
+const respuestas = {
   salud: async () => ({ estado: 'ok', version: '0.1.0' }),
 
   listarModelos: async () => {
@@ -90,13 +95,23 @@ export const mocks = {
     return { texto: 'jarvis precio del bitcoin para mañana', confianza: 0.93, idioma: 'es-CR' }
   },
 
-  interpretarComando: async (texto, emocion = null) => ({
-    reconocido: true, modelo: 'bitcoin', parametros: { dias_adelante: 1 }, emocion,
-    respuesta_texto: 'Consultando el modelo de predicción del precio del Bitcoin.',
-  }),
+  interpretarComando: async (texto, emocion = null) => {
+    await esperar(300)
+    const limpio = sinTildes(texto)
+    const modelo = ERROR_SIMULADO === 'unknown' ? null : MODELOS.find((m) => m.comandos.some((c) => limpio.includes(sinTildes(c))))
+    if (!modelo) {
+      return {
+        reconocido: false, modelo: null, parametros: {}, emocion,
+        respuesta_texto: 'No entendí el comando. Puede pedirme, por ejemplo, el precio del bitcoin.',
+      }
+    }
+    const parametros = /\bmanana\b/.test(limpio) && modelo.slug === 'bitcoin' ? { dias_adelante: 1 } : {}
+    return { reconocido: true, modelo: modelo.slug, parametros, emocion, respuesta_texto: `Consultando el modelo: ${modelo.nombre}.` }
+  },
 
   detectarEmocion: async () => {
     await esperar()
+    if (ERROR_SIMULADO === 'noface') return { cantidad: 0, rostros: [] }
     return {
       cantidad: 1,
       rostros: [{
@@ -110,3 +125,16 @@ export const mocks = {
     }
   },
 }
+
+// ?err=api: el backend «no responde» en todas las llamadas.
+export const mocks = Object.fromEntries(
+  Object.entries(respuestas).map(([nombre, fn]) => [
+    nombre,
+    ERROR_SIMULADO === 'api'
+      ? async () => {
+          await esperar()
+          throw errorSinConexion()
+        }
+      : fn,
+  ]),
+)

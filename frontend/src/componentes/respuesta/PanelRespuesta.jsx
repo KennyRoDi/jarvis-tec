@@ -11,6 +11,25 @@ import estilos from './PanelRespuesta.module.css'
 
 const MAXIMO_TITULAR = 90
 
+/** «PRUEBA CON» de un comando no reconocido (SPEC §6): clic = copiar la sugerencia al campo de comando. */
+function Sugerencias({ sugerencias }) {
+  const setComando = useStore((s) => s.setComandoBorrador)
+  const usar = (texto) => {
+    setComando(texto)
+    document.getElementById('campo-comando')?.focus()
+  }
+  return (
+    <div className={estilos.sugerencias}>
+      <span className={estilos.pruebaCon}>PRUEBA CON</span>
+      {sugerencias.map((texto) => (
+        <button key={texto} type="button" className={estilos.sugerencia} onClick={() => usar(texto)}>
+          › {texto}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function PanelRespuesta() {
   const respuesta = useStore((s) => s.respuesta)
   const id = useStore((s) => s.modelos.find((m) => m.slug === respuesta?.slug)?.id)
@@ -35,6 +54,7 @@ export function PanelRespuesta() {
             {respuesta.probabilidades && (
               <BarrasProbabilidad probabilidades={respuesta.probabilidades} prediccion={respuesta.prediccion} />
             )}
+            {respuesta.sugerencias?.length > 0 && <Sugerencias sugerencias={respuesta.sugerencias} />}
           </>
         )}
       </div>
