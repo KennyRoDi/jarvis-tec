@@ -71,14 +71,26 @@ export const useStore = create((set, get) => ({
       return { formularios: { ...s.formularios, [slug]: { valores: { ...actual.valores, [nombre]: valor }, errores } } }
     }),
 
-  // Cámara y emoción (fase de flujos)
+  // Cámara y emoción (SPEC §8, flujo 1)
   camara: { permiso: 'pendiente', ancho: null, alto: null, fps: null },
   microfono: { permiso: 'pendiente' },
+  /** Último análisis: { cantidad, rostros, principal, dominante } (dominante null si no hubo rostro). */
   emocion: null,
+  /** estado: 'inactivo' | 'activo' | 'desarrollo' (501) | 'cuota' (502 de Gemini); proximo: ms de época o null. */
+  analisis: { estado: 'inactivo', proximo: null },
+  setCamara: (cambios) => set((s) => ({ camara: { ...s.camara, ...cambios } })),
+  setMicrofono: (cambios) => set((s) => ({ microfono: { ...s.microfono, ...cambios } })),
+  setEmocion: (emocion) => set({ emocion }),
+  setAnalisis: (cambios) => set((s) => ({ analisis: { ...s.analisis, ...cambios } })),
 
   // Comando, respuesta e historial
+  /** Texto del campo de comando (las sugerencias de «PRUEBA CON» lo llenan). */
+  comandoBorrador: '',
+  setComandoBorrador: (comandoBorrador) => set({ comandoBorrador }),
+  /** { texto, confianza } de la última transcripción (confianza null si el comando fue escrito). */
   transcripcion: null,
-  /** { slug, nombre, hora, texto, corto, prediccion, probabilidades, aviso } */
+  setTranscripcion: (transcripcion) => set({ transcripcion }),
+  /** { slug, nombre, hora, texto, corto, prediccion, probabilidades, aviso, sugerencias } */
   respuesta: null,
   historial: [],
   setRespuesta: (respuesta) => set({ respuesta }),
