@@ -19,7 +19,8 @@ seaborn==0.13.2
 # Servicios cloud
 azure-cognitiveservices-vision-face==0.6.1
 google-cloud-speech==2.41.0
-google-cloud-vision==3.16.0
+google-genai==2.29.0  # API de Gemini: emoción sobre el recorte del rostro
+pillow==12.3.0  # recorte de los rostros
 
 # Pruebas
 pytest==9.1.1
