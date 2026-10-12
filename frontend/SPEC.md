@@ -648,10 +648,11 @@ No bloquean: la interfaz sigue con mocks y se adapta cuando se acuerden.
 Existentes:
 - [ ] Estética HUD inspirada en la Figura 1, legible de 960×600 a 1920×1080 (layout fluido, sin textos cortados)
 - [ ] La cámara muestra video y la emoción se actualiza sola (verificado contra el backend real con la imagen de muestra; falta la cámara física)
-- [ ] Un comando de voz completo produce una respuesta mostrada y hablada (comando escrito verificado contra el backend real; falta el micrófono físico)
+- [x] Un comando de voz completo produce una respuesta mostrada y hablada (2026-10-12, Edge con el audio de muestra como micrófono:
+      grabación WAV → Azure Speech → comando → `/predecir` → JARVIS lo lee; comando escrito igual). Falta repetirlo con el micrófono físico
 - [x] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno). Verificado el 2026-10-10 contra el
       backend real de la rama `feature/modelo-02-autos-seguimiento`: los 10 `POST /predecir` respondieron 200
-- [ ] Funciona con mocks y con el backend real (modelos ✅; falta voz y cámara)
+- [ ] Funciona con mocks y con el backend real (modelos y voz ✅; emoción real pendiente del endpoint de Azure Face)
 - [ ] Cámara y micrófono verificados en Linux y en Windows dentro de PyWebView
 
 Nuevos:
@@ -669,6 +670,6 @@ Nuevos:
 - [ ] Cada estado de error del §6 se ve como en `Estados de Error.dc.html`
 - [ ] Ningún número quemado (§8)
 - [ ] Lo exclusivo del prototipo solo aparece en desarrollo (§10)
-- [ ] `npm run lint`, `npm run build` y `npm test` pasan sin errores
+- [x] `npm run lint`, `npm run build` y `npm test` pasan sin errores (120 pruebas)
 - [x] Grabadora WAV 16 kHz mono con pruebas del codificador y del remuestreo; recuadro escalado y espejado y rostro
       de mayor área con pruebas; flujos de comando (reconocido, formulario, no reconocido, audio vacío) con pruebas
