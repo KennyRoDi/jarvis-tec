@@ -12,21 +12,54 @@ asocia comandos con los 10 modelos (A4) y adapta su respuesta a la emoción dete
 
 | Endpoint                         | Archivo                   | Estado |
 |----------------------------------|---------------------------|--------|
-| `POST /api/voz/transcribir`      | `router.py` → `speech.py` | Valida el archivo; la transcripción responde 501 |
-| `POST /api/asistente/comando`    | `router.py` → `comandos.py` | Reconoce el modelo y devuelve `emocion`; faltan los parámetros y el tono |
+| `POST /api/voz/transcribir`      | `router.py` → `speech.py` | Azure AI Speech (REST de audio corto); 501 sin credenciales |
+| `POST /api/asistente/comando`    | `router.py` → `comandos.py` | Modelo, parámetros (`dias_adelante`, `simbolo`) y tono según la emoción |
+
+## Proveedor: Azure AI Speech (decidido el 2026-10-12)
+
+Google Cloud Speech-to-Text exige activar la facturación con un prepago que el equipo no puede pagar; Azure AI
+Speech tiene un plan gratuito (F0, 5 horas de audio al mes) y el contrato §4 ya admitía "o Azure Speech", así
+que el frontend no cambia. Se usa la **REST de audio corto** (hasta 60 s; la interfaz corta a los 15 s):
+
+`POST https://{AZURE_SPEECH_REGION}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language={idioma}&format=detailed`
+
+| Audio recibido | Qué se envía a Azure |
+|----------------|----------------------|
+| `audio/wav` PCM 16 kHz mono 16 bits (lo que graba la interfaz) | Tal cual (`audio/wav; codecs=audio/pcm; samplerate=16000`) |
+| Otro WAV, o `audio/webm` (respaldo de `MediaRecorder`) | Convertido a WAV PCM 16 kHz mono con el ffmpeg de `imageio-ffmpeg` |
+| `audio/ogg` | Tal cual (`audio/ogg; codecs=opus`) |
+
+- `format=detailed` devuelve `NBest[0].Confidence`, que es la `confianza` del contrato; el texto es `NBest[0].Display`.
+- Idioma por defecto `es-CR` (Azure lo soporta en voz a texto: verificado con el audio de `muestras/`).
+- `NoMatch` o `InitialSilenceTimeout` (no se entendió nada) → `texto: ""`, `confianza: 0` (no es error).
+- Sin `AZURE_SPEECH_KEY` o `AZURE_SPEECH_REGION` → 501. Clave rechazada, error de Azure, de red o más de
+  15 s sin respuesta → `ApiError(502, "SERVICIO_EXTERNO", …)`.
+- `muestras/comando_bitcoin.wav` es voz sintética generada con Azure (voz `es-CR-JuanNeural`), sin derechos de terceros.
+
+## Tono según la emoción (regla de decisión del agente)
+
+Determinista: la emoción elige una frase de apertura y el resto de la respuesta es igual. Sin emoción → neutral.
+
+| Emoción | Tono | Apertura |
+|---------|------|----------|
+| `felicidad` | Entusiasta | «¡Qué buena energía! Con gusto.» |
+| `tristeza` | Empático | «Te noto algo decaído; vamos a ver si te traigo una buena noticia.» |
+| `enojo` | Breve y calmado | «Entendido.» |
+| `sorpresa` | Curioso | «¡Veamos qué dicen los datos!» |
+| `miedo` | Tranquilizador | «Tranquilo, vamos paso a paso.» |
+| `desprecio` | Sobrio | «Muy bien, a lo concreto.» |
+| `disgusto` | Directo | «De acuerdo, vamos directo al dato.» |
+| `neutral` / sin emoción | Neutral | (ninguna) |
 
 ## Tareas
 
-1. **Transcripción (`speech.py`)** con Google Cloud Speech-to-Text (obligatorio por el enunciado):
-   - Credenciales en `GOOGLE_APPLICATION_CREDENTIALS` (`backend/.env`); nunca subir el JSON.
-   - `audio/webm` del `MediaRecorder` del navegador → `WEBM_OPUS`; `audio/wav` → `LINEAR16`.
-   - Idioma por defecto `es-CR`. Devolver la mejor alternativa y su `confianza`.
-   - Los errores del proveedor se convierten en `ApiError(502, "SERVICIO_EXTERNO", …)`.
-   - Revisar la cuota gratuita de Google Cloud antes de las pruebas en grupo.
+1. **Transcripción (`speech.py`)** con Azure AI Speech (ver "Proveedor" arriba). Credenciales en `backend/.env`.
 2. **Extracción de parámetros (`comandos.py`)**: llenar `parametros` con lo que el texto permite deducir,
    usando los nombres de campo del `esquema_entrada` de cada modelo. Mínimo:
-   - "mañana" → `dias_adelante: 1`, "pasado mañana" → 2, "en N días" → N (bitcoin, sp500).
-   - Nombre de empresa o símbolo → `simbolo` (sp500).
+   - "mañana" → `dias_adelante: 1`, "pasado mañana" → 2, "en N días" → N, con N en cifras o en palabras ("en tres días").
+     Solo si el `esquema_entrada` del modelo tiene `dias_adelante` (bitcoin, sp500).
+   - Nombre de empresa o símbolo → `simbolo` (sp500): un valor del `enum` del esquema ("msft") o un alias de
+     `ALIAS_SIMBOLOS` del router del modelo ("microsoft" → `MSFT`).
 3. **Decisión según la emoción**: si llega `emocion`, adaptar `respuesta_texto` con una tabla
    emoción → tono (p. ej. tristeza → empático, enojo → breve y calmado, felicidad → entusiasta). Debe ser
    determinista y estar probado. En el documento se describe como la regla de decisión del agente.
@@ -43,9 +76,10 @@ Describir con PEAS (Russell & Norvig):
 
 ## Criterios de aceptación
 
-- [ ] Un audio real en español se transcribe (prueba de integración con un audio de muestra en `muestras/`,
+- [x] Un audio real en español se transcribe (prueba de integración con un audio de muestra en `muestras/`,
       marcada con `skip` si no hay credenciales)
-- [ ] "JarvisTEC precio del bitcoin para mañana" → `modelo: "bitcoin"`, `parametros: {"dias_adelante": 1}`
-- [ ] La misma orden con `emocion: "tristeza"` y con `"felicidad"` produce respuestas distintas
+- [x] "JarvisTEC precio del bitcoin para mañana" → `modelo: "bitcoin"`, `parametros: {"dias_adelante": 1}`
+- [x] La misma orden con `emocion: "tristeza"` y con `"felicidad"` produce respuestas distintas
 - [x] Formato inválido → 415; audio vacío → 400; emoción desconocida → 422
-- [ ] Las 4 pruebas anteriores están en `test_asistente.py`
+- [x] Las 4 pruebas anteriores están en `test_asistente.py`, más Azure simulado (éxito, `NoMatch`, 401 → 502,
+      conversión de webm) y sin credenciales → 501

@@ -65,7 +65,8 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
 3. **API = FastAPI.** Respuestas JSON limpias. Los errores se lanzan con `core.errores.ApiError(status, codigo, mensaje)`
    y siempre salen con el formato `{"error": {"codigo", "mensaje", "detalle"}}` de la spec (§1.1).
 4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: Google Cloud Vision (Azure retiró `emotion`). No inventar modelos locales.
-   Voz a texto: Google Cloud Speech-to-Text. Credenciales solo en `backend/.env` (ver `backend/.env.example`).
+   Voz a texto: Azure AI Speech (Google Cloud exige un prepago; decidido el 2026-10-12, ver `asistente_voz/SPEC.md`).
+   Credenciales solo en `backend/.env` (ver `backend/.env.example`).
 5. **Paralelismo (2 devs).** No tocar archivos fuera de la feature asignada.
    - Dev A: `backend/features/modelo_XX_*`.
    - Dev B: `frontend/`, `backend/features/asistente_voz`, `backend/features/vision_facial`.
@@ -273,10 +274,10 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Modelo 07 cirrosis           | ✅ entrenado (RF, F1 macro prueba 0.465 / CV 0.460, solo pacientes completos); falta interfaz |
 | Modelo 01 bitcoin            | ✅ entrenado (Ridge ≈ deriva, sin mejora demostrable sobre la persistencia; intervalo 95 % con cobertura 96–97 %); falta interfaz |
 | Modelo 10 sp500              | ✅ entrenado (Ridge ≈ deriva compartido por 4 símbolos; su ventaja sobre la persistencia es solo la deriva); falta interfaz |
-| Voz a texto (Google)         | ⏳ endpoint valida archivo, responde 501                               |
+| Voz a texto (Azure Speech)   | ✅ REST de audio corto, `es-CR`, webm → WAV con ffmpeg (rama `feature/asistente-voz`) |
 | Emociones                    | ⏳ responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
-| Comandos de voz → modelo     | 🟡 reconoce el modelo; faltan parámetros y el tono según la emoción   |
-| Interfaz Jarvis (React)      | 🟡 PR apilados `ui-hud` → `ui-modelos` → `ui-nucleo` → `ui-camara-voz`: HUD fluido, los 10 modelos, núcleo, arranque, cámara con emoción cada 15 s, grabadora WAV y comandos de voz y escritos. Comando de voz completo verificado en el navegador contra el backend real (2026-10-12); falta probar con cámara y micrófono físicos y en PyWebView (`frontend/SPEC.md`) |
+| Comandos de voz → modelo     | ✅ modelo, `dias_adelante`, `simbolo` y tono según la emoción        |
+| Interfaz Jarvis (React)      | 🟡 rama `feature/ui-modelos` (PR 2): HUD fluido a pantalla completa (960×600 a 1920×1080) y **los 10 modelos usables** desde su formulario (verificado contra el backend real). Faltan núcleo animado, arranque, cámara y voz (`frontend/SPEC.md`) |
 | Documento LaTeX              | ⏳ esqueleto en `docs_latex/main.tex`                                  |
 
 ## Documentación científica

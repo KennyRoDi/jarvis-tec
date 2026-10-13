@@ -151,13 +151,14 @@ modelo se documenta en [`modelos_spec.md`](modelos_spec.md) y en `/docs`.
 
 ### `POST /api/voz/transcribir`
 
-Convierte audio a texto con Google Cloud Speech-to-Text (o Azure Speech).
+Convierte audio a texto con **Azure AI Speech** (REST de audio corto, `format=detailed`). El proveedor no forma
+parte del contrato: el frontend recibe lo mismo con cualquiera.
 
 **Cuerpo:** `multipart/form-data`
 
 | Campo    | Tipo   | Requerido | Notas                                   |
 |----------|--------|-----------|-----------------------------------------|
-| `audio`  | file   | sí        | `audio/webm` (MediaRecorder) o `audio/wav` |
+| `audio`  | file   | sí        | `audio/wav` (PCM 16 kHz mono, preferido), `audio/webm` u `audio/ogg` |
 | `idioma` | string | no        | BCP-47, por defecto `es-CR`             |
 
 **200**
@@ -165,7 +166,9 @@ Convierte audio a texto con Google Cloud Speech-to-Text (o Azure Speech).
 { "texto": "jarvis precio del bitcoin para mañana", "confianza": 0.93, "idioma": "es-CR" }
 ```
 
-**Errores:** 400 (audio vacío), 415 (formato), 502 (falla del proveedor).
+- Si no se entendió nada (silencio o ruido), `texto` es `""` y `confianza` es `0` (no es error).
+
+**Errores:** 400 (audio vacío), 415 (formato), 501 (sin credenciales de Azure Speech), 502 (falla del proveedor).
 
 ### `POST /api/asistente/comando`
 
@@ -245,7 +248,9 @@ Detecta rostros en un frame de la cámara (Azure Face) y estima la emoción de c
 |-----------------------------------|---------------------------------------------|
 | `AZURE_FACE_ENDPOINT`             | Endpoint del recurso Azure AI Face          |
 | `AZURE_FACE_KEY`                  | Clave del recurso Azure AI Face             |
-| `GOOGLE_APPLICATION_CREDENTIALS`  | Ruta al JSON de la cuenta de servicio de GCP (Speech-to-Text y Vision) |
+| `AZURE_SPEECH_KEY`                | Clave del recurso Azure AI Speech (voz a texto, §4) |
+| `AZURE_SPEECH_REGION`             | Región del recurso Azure AI Speech (p. ej. `centralus`) |
+| `GOOGLE_APPLICATION_CREDENTIALS`  | Ruta al JSON de la cuenta de servicio de GCP (Vision) |
 | `CORS_ORIGENES`                   | Orígenes permitidos, separados por coma     |
 
 Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
@@ -259,3 +264,4 @@ Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 | 2026-10-03 | —     | Versión inicial del contrato   |
 | 2026-10-03 | —     | Modo escritorio (PyWebView, mismo origen) y regla de mocks |
 | 2026-10-03 | —     | `esquema_entrada` en `/info`; `emocion` en `/api/asistente/comando` (decisión según la emoción) |
+| 2026-10-12 | Dev B | §4: voz a texto con Azure AI Speech (Google exige prepago); `texto: ""` si no se entiende; 501 sin credenciales. §6: `AZURE_SPEECH_*` |
