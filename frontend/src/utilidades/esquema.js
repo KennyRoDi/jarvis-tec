@@ -15,18 +15,18 @@ function normalizar(propiedad, raiz) {
   }
   const ramas = esquema?.anyOf ?? esquema?.oneOf
   if (Array.isArray(ramas)) {
-    const noNulas = ramas.filter((r) => r.type !== 'null')
+    const noNulas = ramas.filter((rama) => rama.type !== 'null')
     const nulo = noNulas.length < ramas.length
     const base = normalizar(noNulas[0] ?? {}, raiz).esquema
-    const { anyOf: _a, oneOf: _o, ...resto } = esquema
+    const { anyOf: _anyOf, oneOf: _oneOf, ...resto } = esquema
     return { esquema: { ...base, ...resto }, nulo }
   }
   return { esquema: esquema ?? {}, nulo: false }
 }
 
 function controlDeOpciones(opciones) {
-  const etiquetas = opciones.map((o) => String(o))
-  const capacidad = etiquetas.length * Math.max(...etiquetas.map((e) => e.length))
+  const etiquetas = opciones.map((opcion) => String(opcion))
+  const capacidad = etiquetas.length * Math.max(...etiquetas.map((etiqueta) => etiqueta.length))
   if (etiquetas.length <= 4 && capacidad <= CAPACIDAD_COLUMNA) return { control: 'botones', anchoDoble: false }
   if (etiquetas.length <= 4 && capacidad <= CAPACIDAD_DOBLE) return { control: 'botones', anchoDoble: true }
   return { control: 'selector', anchoDoble: false }
@@ -88,7 +88,7 @@ export function valoresIniciales(campos, entradaEjemplo = {}, parametros = {}) {
   return Object.fromEntries(
     campos.map((campo) => {
       const candidatos = [parametros?.[campo.nombre], entradaEjemplo?.[campo.nombre], campo.defecto, campo.ejemplo]
-      let valor = candidatos.find((v) => v !== undefined && v !== null)
+      let valor = candidatos.find((valorCandidato) => valorCandidato !== undefined && valorCandidato !== null)
       if (valor === undefined && campo.opciones) valor = campo.opciones[0]
       if (campo.tipo === 'opciones' || campo.tipo === 'booleano') return [campo.nombre, valor ?? null]
       if (valor === undefined) return [campo.nombre, '']
@@ -176,8 +176,8 @@ export function erroresDesdeDetalle(detalle) {
   const errores = {}
   for (const elemento of detalle) {
     // FastAPI: loc = ['body', 'campo', ...]; un loc de un solo elemento se refiere al cuerpo entero.
-    const loc = Array.isArray(elemento?.loc) && elemento.loc.length > 1 ? elemento.loc[1] : null
-    const campo = elemento?.campo ?? loc
+    const nombreCampo = Array.isArray(elemento?.loc) && elemento.loc.length > 1 ? elemento.loc[1] : null
+    const campo = elemento?.campo ?? nombreCampo
     const mensaje = elemento?.mensaje ?? elemento?.msg
     if (typeof campo === 'string' && mensaje && !errores[campo]) errores[campo] = mensaje
   }

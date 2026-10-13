@@ -49,7 +49,7 @@ const BITCOIN = {
 describe('camposDesdeEsquema', () => {
   it('respeta el orden, usa description como etiqueta e ignora el title de pydantic', () => {
     const campos = camposDesdeEsquema(AUTOS)
-    expect(campos.map((c) => c.nombre)).toEqual(['year', 'present_price', 'fuel_type', 'seller_type'])
+    expect(campos.map((campo) => campo.nombre)).toEqual(['year', 'present_price', 'fuel_type', 'seller_type'])
     expect(campos[0].etiqueta).toBe('Año de fabricación')
     expect(campos[3].etiqueta).toBe('seller_type')
   })
@@ -81,7 +81,7 @@ describe('camposDesdeEsquema', () => {
       },
       $defs: { Nivel: { type: 'string', enum: ['bajo', 'alto'] } },
     })
-    expect(campos.map((c) => c.tipo)).toEqual(['fecha', 'booleano', 'entero', 'opciones'])
+    expect(campos.map((campo) => campo.tipo)).toEqual(['fecha', 'booleano', 'entero', 'opciones'])
     expect(campos[2]).toMatchObject({ obligatorio: false, minimo: 0, etiqueta: 'Puede faltar' })
     expect(campos[3]).toMatchObject({ obligatorio: true, opciones: ['bajo', 'alto'] })
   })
@@ -92,7 +92,7 @@ describe('camposDesdeEsquema', () => {
   })
 
   it('soporta 15+ campos', () => {
-    const properties = Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`c${i}`, { type: 'number' }]))
+    const properties = Object.fromEntries(Array.from({ length: 16 }, (_, indice) => [`c${indice}`, { type: 'number' }]))
     expect(camposDesdeEsquema({ properties })).toHaveLength(16)
   })
 })

@@ -28,7 +28,7 @@ async function comprobarModelos() {
     const respuesta = await conLimite(listarModelos(), LIMITE_COMPROBACION_MS, VENCIDA)
     if (respuesta === VENCIDA) throw new Error('Sin respuesta')
     useStore.getState().setModelos(respuesta.modelos)
-    return { ok: true, total: respuesta.modelos.length, entrenados: respuesta.modelos.filter((m) => m.entrenado).length }
+    return { ok: true, total: respuesta.modelos.length, entrenados: respuesta.modelos.filter((modelo) => modelo.entrenado).length }
   } catch {
     return { ok: false }
   }
@@ -36,7 +36,7 @@ async function comprobarModelos() {
 
 async function comprobarSensor(tipo, claveStore) {
   const permiso = await comprobarPermiso(tipo, LIMITE_COMPROBACION_MS)
-  useStore.setState((s) => ({ [claveStore]: { ...s[claveStore], permiso } }))
+  useStore.setState((estado) => ({ [claveStore]: { ...estado[claveStore], permiso } }))
   return permiso
 }
 

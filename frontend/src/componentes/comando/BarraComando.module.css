@@ -98,3 +98,12 @@
   background: var(--color-cian);
   box-shadow: var(--brillo-barra);
 }
+
+.tecla:hover:not(:disabled) {
+  color: var(--color-cian);
+  border-color: var(--cian-a60);
+}
+
+.tecla:disabled {
+  cursor: default;
+}

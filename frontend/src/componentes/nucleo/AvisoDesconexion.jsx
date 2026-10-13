@@ -2,23 +2,23 @@
 
 import { CONEXION, useStore } from '../../estado/store'
 import { useReloj } from '../../hooks/useReloj'
-import estilos from './AvisoDesconexion.module.css'
+import ESTILOS from './AvisoDesconexion.module.css'
 
 export function AvisoDesconexion() {
-  const desconectada = useStore((s) => s.conexion === CONEXION.DESCONECTADA)
+  const desconectada = useStore((estado) => estado.conexion === CONEXION.DESCONECTADA)
   if (!desconectada) return null
   return <Contenido />
 }
 
 function Contenido() {
   const ahora = useReloj(250)
-  const proximo = useStore((s) => s.proximoReintento)
+  const proximo = useStore((estado) => estado.proximoReintento)
   const segundos = proximo ? Math.max(0, Math.ceil((proximo - ahora.getTime()) / 1000)) : null
 
   return (
-    <div className={estilos.aviso} role="alert">
-      <strong className={estilos.titulo}>SIN CONEXIÓN CON EL BACKEND</strong>
-      <span className={estilos.detalle}>
+    <div className={ESTILOS.aviso} role="alert">
+      <strong className={ESTILOS.titulo}>SIN CONEXIÓN CON EL BACKEND</strong>
+      <span className={ESTILOS.detalle}>
         La API REST no responde · {segundos ? `reintentando en ${segundos} s` : 'reintentando…'}
       </span>
     </div>

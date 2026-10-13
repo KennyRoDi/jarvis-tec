@@ -4,11 +4,16 @@
 //   por encima (ESPEC_*). Si cambia la spec, se actualizan aquí.
 // - /predecir valida como el backend (required, rangos, enum y tipos estrictos) y responde 422 o 503.
 
-import { ApiError } from './errores'
+import { ApiError, errorSinConexion } from './errores'
 import datos from './mocks/modelos.json'
+import { leerParametrosDesarrollo } from '../utilidades/desarrollo'
 import { camposDesdeEsquema, validarEntrada } from '../utilidades/esquema'
 
-const esperar = (ms = 400) => new Promise((resolver) => setTimeout(resolver, ms))
+// ?err=api|noface|unknown (SPEC §10) simula ese error; camdenied lo simula useCamara.
+const ERROR_SIMULADO = typeof window === 'undefined' ? null : leerParametrosDesarrollo(window.location.search).error
+const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+const esperar = (milisegundos = 400) => new Promise((resolver) => setTimeout(resolver, milisegundos))
 const copia = (valor) => structuredClone(valor)
 
 // Ejemplos de la spec (§2 y §3): prevalecen sobre los datos reales.
@@ -29,7 +34,7 @@ const ESPEC_PREDICCION = {
 const MODELOS = datos.modelos.map((modelo) => ({ ...modelo, ...ESPEC_MODELOS[modelo.slug] }))
 
 function info(slug) {
-  const modelo = MODELOS.find((m) => m.slug === slug)
+  const modelo = MODELOS.find((candidato) => candidato.slug === slug)
   if (!modelo) throw new ApiError(404, { codigo: 'NO_ENCONTRADO', mensaje: `No existe el modelo '${slug}'.` })
   const real = datos.info[slug]
   const espec = ESPEC_INFO[slug] ?? {}
@@ -44,7 +49,7 @@ function info(slug) {
 // Errores 422 con la forma de FastAPI ({ loc, msg }), que es lo que hoy entrega el backend.
 function validar(esquema, entrada) {
   const campos = camposDesdeEsquema(esquema)
-  const conocidos = new Set(campos.map((c) => c.nombre))
+  const conocidos = new Set(campos.map((campo) => campo.nombre))
   const detalle = Object.keys(entrada)
     .filter((nombre) => !conocidos.has(nombre))
     .map((nombre) => ({ loc: ['body', nombre], msg: 'Extra inputs are not permitted' }))
@@ -62,7 +67,7 @@ function validar(esquema, entrada) {
   }
 }
 
-export const mocks = {
+const respuestas = {
   salud: async () => ({ estado: 'ok', version: '0.1.0' }),
 
   listarModelos: async () => {
@@ -90,13 +95,23 @@ export const mocks = {
     return { texto: 'jarvis precio del bitcoin para mañana', confianza: 0.93, idioma: 'es-CR' }
   },
 
-  interpretarComando: async (texto, emocion = null) => ({
-    reconocido: true, modelo: 'bitcoin', parametros: { dias_adelante: 1 }, emocion,
-    respuesta_texto: 'Consultando el modelo de predicción del precio del Bitcoin.',
-  }),
+  interpretarComando: async (texto, emocion = null) => {
+    await esperar(300)
+    const limpio = sinTildes(texto)
+    const modelo = ERROR_SIMULADO === 'unknown' ? null : MODELOS.find((candidato) => candidato.comandos.some((comando) => limpio.includes(sinTildes(comando))))
+    if (!modelo) {
+      return {
+        reconocido: false, modelo: null, parametros: {}, emocion,
+        respuesta_texto: 'No entendí el comando. Puede pedirme, por ejemplo, el precio del bitcoin.',
+      }
+    }
+    const parametros = /\bmanana\b/.test(limpio) && modelo.slug === 'bitcoin' ? { dias_adelante: 1 } : {}
+    return { reconocido: true, modelo: modelo.slug, parametros, emocion, respuesta_texto: `Consultando el modelo: ${modelo.nombre}.` }
+  },
 
   detectarEmocion: async () => {
     await esperar()
+    if (ERROR_SIMULADO === 'noface') return { cantidad: 0, rostros: [] }
     return {
       cantidad: 1,
       rostros: [{
@@ -110,3 +125,16 @@ export const mocks = {
     }
   },
 }
+
+// ?err=api: el backend «no responde» en todas las llamadas.
+export const mocks = Object.fromEntries(
+  Object.entries(respuestas).map(([nombre, responder]) => [
+    nombre,
+    ERROR_SIMULADO === 'api'
+      ? async () => {
+          await esperar()
+          throw errorSinConexion()
+        }
+      : responder,
+  ]),
+)

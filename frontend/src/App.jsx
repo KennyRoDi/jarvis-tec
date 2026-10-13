@@ -17,7 +17,7 @@ import { useParametrosDesarrollo } from './hooks/useParametrosDesarrollo'
 import { useSalud } from './hooks/useSalud'
 import { leerParametrosDesarrollo } from './utilidades/desarrollo'
 import { saltarIntroAlCargar } from './utilidades/sesion'
-import estilos from './App.module.css'
+import ESTILOS from './App.module.css'
 
 // Se decide una sola vez al cargar (SPEC §3): VITE_SALTAR_INTRO, intro ya vista en la sesión o ?boot=off.
 const SALTAR_INTRO = saltarIntroAlCargar({
@@ -37,13 +37,13 @@ export default function App() {
   return (
     <Lienzo>
       <BarraSuperior />
-      <main className={estilos.media}>
-        <div className={estilos.izquierda}>
+      <main className={ESTILOS.media}>
+        <div className={ESTILOS.izquierda}>
           <PanelCamara />
           <PanelModelos />
         </div>
         <ZonaNucleo />
-        <div className={estilos.derecha}>
+        <div className={ESTILOS.derecha}>
           <FormularioModelo />
           <PanelRespuesta />
         </div>

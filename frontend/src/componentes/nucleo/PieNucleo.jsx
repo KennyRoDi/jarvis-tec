@@ -2,7 +2,7 @@
 
 import { ESTADOS, ROTULOS } from '../../estado/maquinaNucleo'
 import { CONEXION, useStore } from '../../estado/store'
-import estilos from './PieNucleo.module.css'
+import ESTILOS from './PieNucleo.module.css'
 
 function indicacion(nucleo, desconectada) {
   if (nucleo === ESTADOS.APAGADO || nucleo === ESTADOS.ARRANCANDO) return 'Iniciando sistemas…'
@@ -13,21 +13,21 @@ function indicacion(nucleo, desconectada) {
 }
 
 export function PieNucleo() {
-  const nucleo = useStore((s) => s.nucleo)
-  const habla = useStore((s) => s.habla)
-  const desconectada = useStore((s) => s.conexion === CONEXION.DESCONECTADA)
+  const nucleo = useStore((estado) => estado.nucleo)
+  const habla = useStore((estado) => estado.habla)
+  const desconectada = useStore((estado) => estado.conexion === CONEXION.DESCONECTADA)
   const { etiqueta, descripcion } = ROTULOS[nucleo]
   const hablando = nucleo === ESTADOS.HABLANDO && habla
 
   return (
-    <div className={estilos.pie} data-despliegue="4">
-      <div className={estilos.nombre}>JARVISTEC</div>
-      <div className={estilos.estado}>
-        <span className={estilos.punto} aria-hidden="true" />
-        <span className={estilos.etiqueta}>{etiqueta}</span>
-        <span className={estilos.descripcion}>· {descripcion}</span>
+    <div className={ESTILOS.pie} data-despliegue="4">
+      <div className={ESTILOS.nombre}>JARVISTEC</div>
+      <div className={ESTILOS.estado}>
+        <span className={ESTILOS.punto} aria-hidden="true" />
+        <span className={ESTILOS.etiqueta}>{etiqueta}</span>
+        <span className={ESTILOS.descripcion}>· {descripcion}</span>
       </div>
-      <p className={estilos.voz} data-hablando={Boolean(hablando)} aria-live="polite">
+      <p className={ESTILOS.voz} data-hablando={Boolean(hablando)} aria-live="polite">
         {hablando ? habla : indicacion(nucleo, desconectada)}
       </p>
     </div>

@@ -5,10 +5,10 @@ import { mocks as mocksReales } from './mocks'
 // Los mocks simulan latencia con setTimeout: con temporizadores falsos cada llamada se resuelve al instante.
 vi.useFakeTimers()
 const mocks = Object.fromEntries(
-  Object.entries(mocksReales).map(([nombre, fn]) => [
+  Object.entries(mocksReales).map(([nombre, mockReal]) => [
     nombre,
     async (...args) => {
-      const promesa = fn(...args)
+      const promesa = mockReal(...args)
       promesa.catch(() => {})
       await vi.runAllTimersAsync()
       return promesa
@@ -20,9 +20,9 @@ describe('mocks de modelos', () => {
   it('listan los 10 modelos con los ejemplos de la spec por encima', async () => {
     const { modelos } = await mocks.listarModelos()
     expect(modelos).toHaveLength(10)
-    const bitcoin = modelos.find((m) => m.slug === 'bitcoin')
+    const bitcoin = modelos.find((candidato) => candidato.slug === 'bitcoin')
     expect(bitcoin).toMatchObject({ entrenado: false, comandos: ['precio del bitcoin', 'bitcoin mañana'] })
-    expect(modelos.filter((m) => m.entrenado)).toHaveLength(9)
+    expect(modelos.filter((modelo) => modelo.entrenado)).toHaveLength(9)
   })
 
   it('/info sin entrenar devuelve metricas null (spec §3)', async () => {
@@ -32,7 +32,7 @@ describe('mocks de modelos', () => {
 
   it('cada modelo entrenado predice con el formulario generado desde su esquema y su ejemplo', async () => {
     const { modelos } = await mocks.listarModelos()
-    for (const { slug, entrenado } of modelos.filter((m) => m.entrenado)) {
+    for (const { slug, entrenado } of modelos.filter((modelo) => modelo.entrenado)) {
       const info = await mocks.infoModelo(slug)
       const campos = camposDesdeEsquema(info.esquema_entrada)
       const entrada = convertirEntrada(campos, valoresIniciales(campos, info.entrada_ejemplo))
@@ -56,9 +56,9 @@ describe('mocks de modelos', () => {
   })
 
   it('422 con detalle por campo si la entrada no cumple el esquema (también tipos estrictos)', async () => {
-    const error = await mocks.predecir('autos', { year: '2014', present_price: 500, fuel_type: 'Gas' }).catch((e) => e)
+    const error = await mocks.predecir('autos', { year: '2014', present_price: 500, fuel_type: 'Gas' }).catch((rechazo) => rechazo)
     expect(error).toMatchObject({ status: 422, codigo: 'VALIDACION' })
-    const campos = error.detalle.map((d) => d.loc[1])
+    const campos = error.detalle.map((detalle) => detalle.loc[1])
     expect(campos).toEqual(expect.arrayContaining(['year', 'present_price', 'fuel_type', 'kms_driven']))
   })
 })

@@ -3,11 +3,11 @@
 import { useEffect } from 'react'
 import { DURACION_AVISO_MS } from '../../configuracion'
 import { useStore } from '../../estado/store'
-import estilos from './Aviso.module.css'
+import ESTILOS from './Aviso.module.css'
 
 export function Aviso() {
-  const aviso = useStore((s) => s.aviso)
-  const cerrarAviso = useStore((s) => s.cerrarAviso)
+  const aviso = useStore((estado) => estado.aviso)
+  const cerrarAviso = useStore((estado) => estado.cerrarAviso)
 
   useEffect(() => {
     if (!aviso) return undefined
@@ -17,12 +17,12 @@ export function Aviso() {
 
   if (!aviso) return null
   return (
-    <div key={aviso.id} className={estilos.aviso} data-tono={aviso.tono} role="alert">
-      <span className={estilos.icono} aria-hidden="true">
-        <span className={estilos.signo}>!</span>
+    <div key={aviso.id} className={ESTILOS.aviso} data-tono={aviso.tono} role="alert">
+      <span className={ESTILOS.icono} aria-hidden="true">
+        <span className={ESTILOS.signo}>!</span>
       </span>
-      <span className={estilos.texto}>{aviso.texto}</span>
-      <button type="button" className={estilos.cerrar} onClick={() => cerrarAviso(aviso.id)} aria-label="Cerrar aviso">
+      <span className={ESTILOS.texto}>{aviso.texto}</span>
+      <button type="button" className={ESTILOS.cerrar} onClick={() => cerrarAviso(aviso.id)} aria-label="Cerrar aviso">
         ×
       </button>
     </div>

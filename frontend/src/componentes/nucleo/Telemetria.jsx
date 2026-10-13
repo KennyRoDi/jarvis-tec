@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { leerNivel } from '../../audio/fuenteNivel'
 import { useStore } from '../../estado/store'
 import { ANILLOS, PARTICULAS } from './parametrosNucleo'
-import estilos from './Telemetria.module.css'
+import ESTILOS from './Telemetria.module.css'
 
 const MUESTREO_NIVEL_MS = 250
 
@@ -19,17 +19,17 @@ function useNivel() {
 }
 
 export function Telemetria() {
-  const latencia = useStore((s) => s.latenciaMs)
+  const latencia = useStore((estado) => estado.latenciaMs)
   const nivel = useNivel()
 
   return (
     <>
-      <div className={`${estilos.bloque} ${estilos.izquierda}`} data-despliegue="1">
+      <div className={`${ESTILOS.bloque} ${ESTILOS.izquierda}`} data-despliegue="1">
         NIVEL {nivel == null ? '—' : nivel.toFixed(2)}
         <br />
         LAT {latencia == null ? '—' : `${latencia} ms`}
       </div>
-      <div className={`${estilos.bloque} ${estilos.derecha}`} data-despliegue="2">
+      <div className={`${ESTILOS.bloque} ${ESTILOS.derecha}`} data-despliegue="2">
         PARTÍCULAS {PARTICULAS}
         <br />
         ANILLOS {String(ANILLOS).padStart(2, '0')}

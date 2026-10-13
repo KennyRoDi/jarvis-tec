@@ -27,32 +27,31 @@ export const EVENTOS = Object.freeze({
 })
 
 const { APAGADO, ARRANCANDO, REPOSO, ESCUCHANDO, PENSANDO, HABLANDO } = ESTADOS
-const E = EVENTOS
 
 const TABLA = {
-  [APAGADO]: { [E.ENCENDER]: ARRANCANDO, [E.OMITIR]: REPOSO },
-  [ARRANCANDO]: { [E.SALUDAR]: HABLANDO, [E.OMITIR]: REPOSO },
-  [REPOSO]: { [E.PULSAR_MIC]: ESCUCHANDO, [E.ENVIAR_TEXTO]: PENSANDO, [E.EJECUTAR_MODELO]: PENSANDO, [E.REINICIAR]: APAGADO },
-  [ESCUCHANDO]: { [E.SOLTAR_MIC]: PENSANDO, [E.CANCELAR_MIC]: REPOSO },
-  [PENSANDO]: { [E.RESPONDER]: HABLANDO, [E.FALLAR]: HABLANDO },
-  [HABLANDO]: { [E.VOZ_TERMINADA]: REPOSO, [E.INTERRUMPIR]: REPOSO },
+  [APAGADO]: { [EVENTOS.ENCENDER]: ARRANCANDO, [EVENTOS.OMITIR]: REPOSO },
+  [ARRANCANDO]: { [EVENTOS.SALUDAR]: HABLANDO, [EVENTOS.OMITIR]: REPOSO },
+  [REPOSO]: { [EVENTOS.PULSAR_MIC]: ESCUCHANDO, [EVENTOS.ENVIAR_TEXTO]: PENSANDO, [EVENTOS.EJECUTAR_MODELO]: PENSANDO, [EVENTOS.REINICIAR]: APAGADO },
+  [ESCUCHANDO]: { [EVENTOS.SOLTAR_MIC]: PENSANDO, [EVENTOS.CANCELAR_MIC]: REPOSO },
+  [PENSANDO]: { [EVENTOS.RESPONDER]: HABLANDO, [EVENTOS.FALLAR]: HABLANDO },
+  [HABLANDO]: { [EVENTOS.VOZ_TERMINADA]: REPOSO, [EVENTOS.INTERRUMPIR]: REPOSO },
 }
 
 // Eventos que, en `hablando`, primero cortan la voz (INTERRUMPIR) y luego se aplican desde `reposo`.
-// Así el micrófono nunca graba mientras JARVIS habla, y «Repetir arranque» corta el saludo o la respuesta.
-const INTERRUMPEN = new Set([E.PULSAR_MIC, E.ENVIAR_TEXTO, E.EJECUTAR_MODELO, E.REINICIAR])
+// Así el micrófono nunca graba mientras JARVIS habla, y REINICIAR (sin uso en la interfaz) cortaría el saludo o la respuesta.
+const INTERRUMPEN = new Set([EVENTOS.PULSAR_MIC, EVENTOS.ENVIAR_TEXTO, EVENTOS.EJECUTAR_MODELO, EVENTOS.REINICIAR])
 
 /** Siguiente estado del núcleo. */
 export function transicion(estado, evento) {
   if (estado === HABLANDO && INTERRUMPEN.has(evento)) {
-    return transicion(transicion(estado, E.INTERRUMPIR), evento)
+    return transicion(transicion(estado, EVENTOS.INTERRUMPIR), evento)
   }
   return TABLA[estado]?.[evento] ?? estado
 }
 
 /** Indica si el evento corta la voz de JARVIS en el estado dado (quien despacha debe llamar a `callar()`). */
 export const interrumpeVoz = (estado, evento) =>
-  estado === HABLANDO && (evento === E.INTERRUMPIR || INTERRUMPEN.has(evento))
+  estado === HABLANDO && (evento === EVENTOS.INTERRUMPIR || INTERRUMPEN.has(evento))
 
 /** El usuario puede interactuar (micrófono, comandos, formulario) solo después del arranque y sin estar pensando. */
 export const aceptaEntrada = (estado) => estado === REPOSO || estado === HABLANDO

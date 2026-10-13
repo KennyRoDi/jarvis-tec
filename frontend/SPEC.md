@@ -63,7 +63,7 @@ El usuario siempre puede leer el texto completo:
 
 | Zona                | Contenido                                                                              |
 |---------------------|----------------------------------------------------------------------------------------|
-| Barra superior      | Marca, indicadores API / CÁM / MIC, versión (de `GET /api/salud`), reloj, «↺ Repetir arranque» |
+| Barra superior      | Marca, indicadores API / CÁM / MIC, versión (de `GET /api/salud`) y reloj |
 | Núcleo animado      | El "rostro" de JARVIS (el enunciado dice que no tiene rostro propio). Estados: reposo, escuchando, pensando, hablando |
 | Cámara              | Video en vivo, recuadro sobre el rostro y emoción dominante con sus puntajes            |
 | Barra de comando    | Botón para hablar y campo de texto como alternativa; última transcripción y su confianza |
@@ -108,7 +108,7 @@ src/
 | `estilos/` | Tokens y estilos globales | Ningún color, fuente o medida del §7 escrito fuera de `tokens.css` |
 | `estado/` | Estado global de la sesión | `maquinaNucleo.js` es pura y probada; `store.js` la usa para todo cambio de estado del núcleo |
 | `flujos/` | Secuencias de varios pasos (API + voz + estado) | No renderizan; los componentes solo los invocan |
-| `audio/` | Todo lo que toca Web Audio, `speechSynthesis` y `MediaRecorder` | Un solo `AudioContext` para toda la app |
+| `audio/` | Todo lo que toca Web Audio, `speechSynthesis` y la grabación (`AudioWorklet`, `MediaRecorder` de respaldo) | Un solo `AudioContext` para toda la app |
 | `hooks/` | Recursos del navegador y datos de la API con ciclo de vida | Liberan todo al desmontar (streams, timers, rAF) |
 | `utilidades/` | Funciones puras | Sin React ni DOM; con pruebas |
 | `componentes/` | Presentación | Pequeños y de una sola responsabilidad; sin lógica de negocio |
@@ -170,7 +170,7 @@ estado actual **se ignora** (devuelve el mismo estado). El store es el único qu
 | | | `FALLAR` → `hablando` | Cualquier `ApiError`: JARVIS lee el mensaje del §6 |
 | `hablando` | Deformación por la envolvente de la voz | `VOZ_TERMINADA` → `reposo` | `speechSynthesis` `onend` (o fin de la estimación si no hay TTS, §4) |
 | | | `INTERRUMPIR` → `reposo` | `pointerdown` en el micrófono, Enter en el comando o «Ejecutar modelo»: cancela la voz y **después** se aplica `PULSAR_MIC` / `ENVIAR_TEXTO` / `EJECUTAR_MODELO` |
-| `reposo` / `hablando` | | `REINICIAR` → `apagado` | «↺ Repetir arranque» en la barra superior (en `hablando` corta la voz primero). Deshabilitado mientras escucha o piensa |
+| `reposo` / `hablando` | | `REINICIAR` → `apagado` | Sin uso en la interfaz desde 2026-10-12 (se quitó «↺ Repetir arranque» de la barra superior); el evento se conserva en la máquina (en `hablando` corta la voz primero) |
 
 **Reglas:**
 - **El micrófono no graba mientras JARVIS habla.** En `hablando`, pulsar el micrófono primero cancela la voz
@@ -257,8 +257,8 @@ estilo residual y el heap estable.
   final; las comprobaciones siguen y su resultado se refleja en los indicadores de la barra superior. Si se omite
   durante el saludo, el saludo termina y solo se quita la capa.
 - **Una vez por sesión:** al terminar u omitir se guarda `sessionStorage['jarvistec.intro'] = 'vista'`
-  (lectura/escritura en `try/catch`). Si ya estaba, se arranca en `reposo` sin intro. «↺ Repetir arranque»
-  la vuelve a mostrar a voluntad.
+  (lectura/escritura en `try/catch`). Si ya estaba, se arranca en `reposo` sin intro. Para volver a verla: abrir la
+  app en una sesión nueva (otra pestaña o reiniciar la ventana de escritorio).
 - **`VITE_SALTAR_INTRO=true`:** arranca directamente en `reposo` (para desarrollo).
 - Sin intro, el `AudioContext` y los permisos se piden en el primer gesto (pulsar el micrófono) o al montar la
   cámara, respectivamente.
@@ -323,9 +323,21 @@ El origen `elemento` de la intro lo lee directamente la línea de tiempo (`audio
 - **No se crean endpoints nuevos** para voz sintetizada.
 
 ### Grabadora
-- `audio/grabadora.js` usa `MediaRecorder` con `audio/webm;codecs=opus` (o el primer tipo soportado de
-  `audio/webm`, `audio/ogg`; si no hay ninguno, `CANCELAR_MIC` con aviso). Mínimo 400 ms; corte automático a
-  los 15 s. El blob va a `transcribir(blob, 'es-CR')`.
+- `audio/grabadora.js` graba **WAV PCM 16 kHz mono**, el formato que Azure Speech acepta sin convertir: un
+  `AudioWorkletNode` (código del procesador en un Blob, sin archivo aparte) recibe las muestras del micrófono en el
+  `AudioContext` único; al soltar se remuestrean a 16 kHz (promedio por intervalo, que además filtra) y
+  `utilidades/wav.js` escribe el encabezado WAV en JS. Si no hay `AudioWorklet`, `ScriptProcessorNode`; si
+  tampoco hay Web Audio, `MediaRecorder` con `audio/webm` u `audio/ogg` (el backend lo convierte). Los nodos de
+  grabación van a un `GainNode` en 0: nada suena por los altavoces.
+- Mínimo 400 ms (menos → `CANCELAR_MIC` y aviso «Mantén presionado mientras hablas»); corte automático a los 15 s.
+- El stream del micrófono se pide una vez (o se reutiliza el del arranque) y queda abierto durante la sesión para
+  que la grabación empiece sin demora. Mientras graba, el origen `microfono` de la fuente de nivel mueve el núcleo.
+- `transcribir(blob)` envía el tipo real del blob (`audio/wav`, `audio/webm` u `audio/ogg`).
+
+### Micrófono (`BotonMicrofono`)
+- Mantener presionado el botón, o la barra **Espacio** sostenida cuando el foco no está en un campo de texto.
+- Deshabilitado en `pensando`. Si JARVIS está hablando, `PULSAR_MIC` lo interrumpe y empieza a grabar (§2).
+- Denegado → «MICRÓFONO DENEGADO · USA EL TECLADO»; el campo de texto sigue funcionando.
 
 ---
 
@@ -372,14 +384,16 @@ Todas las fallas llegan como `ApiError` desde `cliente.js`. Rojo = conexión ca�
 | Situación | Cómo se detecta | Qué se muestra |
 |-----------|-----------------|----------------|
 | **Modelo pendiente** | `entrenado: false` en la lista, o `ApiError.status === 503` (`MODELO_NO_ENTRENADO`) | Tarjeta en ámbar con estado «PENDIENTE», métricas «SIN MÉTRICAS · REQUIERE ENTRENAMIENTO», formulario bloqueado (§5). Si llega por voz, JARVIS dice «El modelo {nombre} aún no está entrenado» |
-| **Función en desarrollo** | `status === 501` (`NO_IMPLEMENTADO`) | Aviso ámbar con `ApiError.mensaje`. En voz: JARVIS lo dice. En emoción: el análisis se **pausa** (no se reintenta cada 3–5 s) con «ANÁLISIS · EN DESARROLLO» |
+| **Función en desarrollo** | `status === 501` (`NO_IMPLEMENTADO`) | Aviso ámbar con `ApiError.mensaje`. En voz: JARVIS lo dice. En emoción: el análisis se **pausa** hasta recargar (no se reintenta cada 15 s) con «ANÁLISIS · EN DESARROLLO» |
+| **Cuota de Gemini agotada** | `status === 502` con `detalle.motivo === "cuota"` en `detectarEmocion` | El análisis se pausa hasta recargar con «LÍMITE DIARIO ALCANZADO»; aviso ámbar una sola vez |
+| **No se entendió el audio** | `transcribir` → `texto === ""` | JARVIS dice «No te escuché bien. ¿Puedes repetirlo?»; transcripción «…» con confianza 0 % |
 | **Backend desconectado** | `fetch` lanza (red) **o** respuesta 5xx sin cuerpo `{ error }` (el proxy de Vite responde así cuando FastAPI está caído). `cliente.js` lo convierte en `ApiError(0, { codigo: 'SIN_CONEXION' })` (código solo del frontend) | Indicador API rojo «DESCONECTADA», aviso ámbar sobre el núcleo «SIN CONEXIÓN CON EL BACKEND · reintentando en {n} s» con cuenta regresiva real; `useSalud` reintenta `GET /api/salud` cada 5 s y al volver recarga los modelos. Texto bajo el núcleo: «Los modelos no estarán disponibles hasta recuperar la conexión.» |
 | **Sin rostro** | `detectarEmocion` → `cantidad === 0` | Sin recuadro; marco punteado ámbar «SIN ROSTRO DETECTADO»; puntajes en «—»; pie «ROSTROS 0 · BUSCANDO…». La última emoción válida **no** se envía al comando (se manda `null`) |
 | **Cámara denegada** | `getUserMedia` → `NotAllowedError` (o `NotFoundError` = «CÁMARA NO ENCONTRADA») | El video se reemplaza por el aviso «PERMISO DE CÁMARA DENEGADO» + «REINTENTAR» (vuelve a pedir el permiso); indicador CÁM ámbar; «ANÁLISIS · EN PAUSA» |
 | **Micrófono denegado** | Ídem en `getUserMedia({audio})` | Indicador MIC ámbar «DENEGADO»; el botón de micrófono muestra «MICRÓFONO DENEGADO · USA EL TECLADO»; el campo de texto sigue funcionando |
 | **Comando no reconocido** | `interpretarComando` → `reconocido: false` | JARVIS dice `respuesta_texto` en `hablando`; la respuesta va en ámbar con «PRUEBA CON» y 2 sugerencias tomadas de los `comandos` de modelos entrenados (clic = copiarla al campo). Historial: «No reconocido» en ámbar |
 | **Entrada inválida** | `status === 422` (`VALIDACION`) | Campos marcados (§5) y aviso con `mensaje` |
-| **Servicio externo** | `status === 502` (`SERVICIO_EXTERNO`) | Aviso ámbar «Falló el servicio de {voz \| visión}». La cámara sigue reintentando en el siguiente ciclo |
+| **Servicio externo** | `status === 502` (`SERVICIO_EXTERNO`) | Aviso ámbar «Falló el servicio de {voz \| visión}» (el de visión, una vez hasta que un análisis salga bien). La cámara sigue reintentando en el siguiente ciclo |
 | **Otros** (400, 404, 415, 500) | Resto de `ApiError` | Aviso ámbar con `ApiError.mensaje` |
 
 `Aviso` es un componente único (toast en la zona del núcleo) que se cierra solo a los 6 s, salvo el de
@@ -483,26 +497,32 @@ El diseño casi no usa radios: las esquinas se **cortan** con `clip-path` (borde
 | Token | Valor |
 |-------|-------|
 | Interpolación entre estados del núcleo | k = 3.5 / s |
-| Análisis de emoción | cada **5 s** (`INTERVALO_EMOCION_MS`, dentro de 3–5 s; ver nota) |
+| Análisis de emoción | cada **15 s** (`INTERVALO_EMOCION_MS`), más uno al pulsar el micrófono (ver nota) |
 | Reintento de salud | 5 s |
 | Aviso | 6 s |
 | Arranque | 20.2 s (§3) |
 
-> **Nota sobre el intervalo de emoción:** el diseño cuenta 3 s, pero Azure Face F0 permite 20 llamadas/min
-> (3 s = justo el límite) y Vision tiene del orden de 1000 imágenes al mes. Se usa 5 s, el análisis se pausa
-> si la ventana está oculta, si hay una petición en curso y tras un 501. La barra de segmentos se dibuja con
-> tantos segmentos como segundos tenga el intervalo.
+> **Nota sobre el intervalo de emoción:** el diseño cuenta 3 s, pero la emoción la da el plan gratuito de Gemini,
+> limitado por minuto y por día, y Azure Face F0 permite 20 llamadas/min. Se usa **15 s** más un análisis extra al
+> pulsar el micrófono (esa emoción es la que va al comando). El análisis se salta si la ventana está oculta o hay
+> una petición en curso, y se pausa hasta recargar tras un 501 o tras un 502 con `motivo: "cuota"`. La barra
+> tiene 5 segmentos (3 s cada uno) que se encienden con la cuenta regresiva.
 
 ---
 
 ## 8. Flujos
 
-1. **Emoción (A1):** `useCamara` obtiene el stream (640×480 ideal) → `useEmocion` cada `INTERVALO_EMOCION_MS`
-   dibuja el frame en un canvas oculto → JPEG (`canvas.toBlob`, calidad 0.8) → `detectarEmocion` → guarda la
+1. **Emoción (A1):** `useCamara` obtiene el stream (640×480 ideal; reutiliza el que abrió la comprobación del
+   arranque) y lo libera al desmontar; denegada o no encontrada → aviso con «REINTENTAR» (§6). `useEmocion` cada
+   `INTERVALO_EMOCION_MS` dibuja el frame en un canvas oculto → JPEG (`canvas.toBlob`, calidad 0.8) →
+   `detectarEmocion` → guarda la
    última `emocion_dominante` (o `null` si `cantidad === 0`). El video se muestra **espejado**; el recuadro se
-   escala de píxeles de la imagen al tamaño mostrado y se espeja: `x' = anchoImg − (x + ancho)`. Etiqueta del
-   recuadro: emoción dominante y su porcentaje. Si hay varios rostros, se usa el de mayor área.
-2. **Voz (A2):** mantener presionado → `MediaRecorder` → `transcribir` → `interpretarComando(texto, emocionActual)`
+   escala de píxeles de la imagen al tamaño mostrado (el video llena su caja con `object-fit: cover`, así que
+   se aplica la misma escala y el mismo recorte) y se espeja: `x' = anchoImg − (x + ancho)`. Etiqueta del
+   recuadro: emoción dominante y su porcentaje. Si hay varios rostros, se usa el de mayor área. FPS y resolución
+   salen de `track.getSettings()`.
+2. **Voz (A2):** mantener presionado → grabadora WAV (§4) → `transcribir` → `interpretarComando(texto, emocion)`,
+   donde `emocion` es la del análisis extra lanzado al pulsar (o la última válida si ese falla)
    → si `reconocido` y `parametros` completa los `required` del `esquema_entrada` (o no hay `required`),
    `predecir` de inmediato; si no, seleccionar el modelo y abrir el formulario prellenado → mostrar el
    resultado y **leerlo en voz alta** (`respuesta_texto` y luego el `texto` de la predicción).
@@ -609,6 +629,10 @@ desarrollador lo copia a mano. Sin él, la intro corre en silencio.
 - Cámara y micrófono: en Linux los concede `backend/core/escritorio.py` (verificado). **En Windows (WebView2)
   está sin verificar**: lo verificará el compañero (acordado el 2026-10-09); registrar el resultado aquí.
 - Nada de números quemados (§8), ningún formulario escrito a mano por modelo, nombres en español.
+- **Nombres descriptivos**: los CSS Modules se importan como `ESTILOS` (`import ESTILOS from './Panel.module.css'`; si un
+  componente usa dos, `ESTILOS_REGISTRO`), y ninguna variable, parámetro ni función se llama con una o dos letras ni con
+  abreviaturas (`estado` y no `s` en los selectores de zustand, `evento` y no `e`, `indice` y no `i`, `centroX` y no `cx`,
+  `contexto` y no `ctx`). Se exceptúan `id` y los nombres de bibliotecas (`it`, `vi`, `ref`).
 - Antes de cerrar cada fase: `npm run lint`, `npm run build` y `npm test` sin errores, y revisión a 960×600, 1280×800 y 1920×1080 con
   mocks contra `_diseno/JarvisTEC.dc.html` con los mismos parámetros de URL.
 
@@ -627,11 +651,12 @@ No bloquean: la interfaz sigue con mocks y se adapta cuando se acuerden.
 
 Existentes:
 - [ ] Estética HUD inspirada en la Figura 1, legible de 960×600 a 1920×1080 (layout fluido, sin textos cortados)
-- [ ] La cámara muestra video y la emoción se actualiza sola
-- [ ] Un comando de voz completo produce una respuesta mostrada y hablada
+- [ ] La cámara muestra video y la emoción se actualiza sola (verificado contra el backend real con la imagen de muestra; falta la cámara física)
+- [x] Un comando de voz completo produce una respuesta mostrada y hablada (2026-10-12, Edge con el audio de muestra como micrófono:
+      grabación WAV → Azure Speech → comando → `/predecir` → JARVIS lo lee; comando escrito igual). Falta repetirlo con el micrófono físico
 - [x] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno). Verificado el 2026-10-10 contra el
       backend real de la rama `feature/modelo-02-autos-seguimiento`: los 10 `POST /predecir` respondieron 200
-- [ ] Funciona con mocks y con el backend real (modelos ✅; falta voz y cámara)
+- [ ] Funciona con mocks y con el backend real (modelos y voz ✅; emoción real pendiente del endpoint de Azure Face)
 - [ ] Cámara y micrófono verificados en Linux y en Windows dentro de PyWebView
 
 Nuevos:
@@ -649,4 +674,6 @@ Nuevos:
 - [ ] Cada estado de error del §6 se ve como en `Estados de Error.dc.html`
 - [ ] Ningún número quemado (§8)
 - [ ] Lo exclusivo del prototipo solo aparece en desarrollo (§10)
-- [ ] `npm run lint`, `npm run build` y `npm test` pasan sin errores
+- [x] `npm run lint`, `npm run build` y `npm test` pasan sin errores (120 pruebas)
+- [x] Grabadora WAV 16 kHz mono con pruebas del codificador y del remuestreo; recuadro escalado y espejado y rostro
+      de mayor área con pruebas; flujos de comando (reconocido, formulario, no reconocido, audio vacío) con pruebas

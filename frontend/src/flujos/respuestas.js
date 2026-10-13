@@ -20,8 +20,8 @@ export async function decir(turno, texto, evento = EVENTOS.RESPONDER) {
   if (vigente(turno)) useStore.getState().despachar(EVENTOS.VOZ_TERMINADA)
 }
 
-/** Mensaje y resultado corto de historial para un error de la API. */
-export function describirError(error, { nombreModelo } = {}) {
+/** Mensaje y resultado corto de historial para un error de la API. `servicio`: «voz» o «visión» (para un 502). */
+export function describirError(error, { nombreModelo, servicio } = {}) {
   if (error?.codigo === SIN_CONEXION) return { mensaje: 'Sin conexión con el backend.', corto: 'Sin conexión' }
   switch (error?.status) {
     case 503:
@@ -31,6 +31,8 @@ export function describirError(error, { nombreModelo } = {}) {
       }
     case 501:
       return { mensaje: error.mensaje || 'Esa función todavía está en desarrollo.', corto: 'En desarrollo' }
+    case 502:
+      return { mensaje: servicio ? `Falló el servicio de ${servicio}.` : error.mensaje || 'Falló un servicio externo.', corto: 'Servicio externo' }
     case 422:
       return { mensaje: 'Revisa los campos marcados en el formulario.', corto: 'Entrada inválida' }
     default:
@@ -42,10 +44,10 @@ export function describirError(error, { nombreModelo } = {}) {
  * Muestra y dice un error (respuesta en ámbar, historial, aviso) y lo refleja en el estado:
  * desconexión → reintento de salud; 422 → campos marcados en el formulario de `slug`.
  */
-export async function informarError(turno, error, { slug, nombreModelo, comando }) {
+export async function informarError(turno, error, { slug, nombreModelo, comando, servicio }) {
   if (!vigente(turno)) return
   const estado = useStore.getState()
-  const { mensaje, corto } = describirError(error, { nombreModelo })
+  const { mensaje, corto } = describirError(error, { nombreModelo, servicio })
 
   if (error?.codigo === SIN_CONEXION) estado.marcarDesconectada()
   if (error?.status === 422 && slug) estado.setFormulario(slug, { errores: erroresDesdeDetalle(error.detalle) })

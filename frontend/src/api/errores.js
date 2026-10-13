@@ -7,6 +7,11 @@ export class ApiError extends Error {
     this.codigo = codigo
     this.detalle = detalle
   }
+
+  /** El `mensaje` del contrato (§1.1); es el mismo texto que `message`. */
+  get mensaje() {
+    return this.message
+  }
 }
 
 // Código propio del frontend (no está en la spec): el backend no responde. Ver frontend/SPEC.md §6.

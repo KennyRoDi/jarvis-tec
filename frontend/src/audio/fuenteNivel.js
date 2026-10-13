@@ -8,7 +8,7 @@ import { obtenerContexto } from './contexto'
 
 export const ORIGENES = Object.freeze({ MICROFONO: 'microfono', ELEMENTO: 'elemento', SIMULADA: 'simulada' })
 
-const limitar = (x) => Math.max(0, Math.min(1, x))
+const limitar = (valor) => Math.max(0, Math.min(1, valor))
 
 let origen = null
 
@@ -55,7 +55,7 @@ export function crearOrigenSimulado() {
       iniciarPalabra(ahora)
     },
     leer(ahora) {
-      const dt = Math.min(0.05, (ahora - ultimo) / 1000)
+      const deltaSegundos = Math.min(0.05, (ahora - ultimo) / 1000)
       ultimo = ahora
       if (palabra) {
         const fase = (ahora - palabra.inicio) / palabra.duracion
@@ -71,7 +71,7 @@ export function crearOrigenSimulado() {
       } else {
         objetivo = 0.06
       }
-      nivel += (objetivo - nivel) * Math.min(1, dt * 18)
+      nivel += (objetivo - nivel) * Math.min(1, deltaSegundos * 18)
       return nivel + (Math.random() - 0.5) * 0.04
     },
   }
@@ -84,12 +84,12 @@ function crearAnalizador(contexto) {
 }
 
 /** RMS de la forma de onda (0–1) de un AnalyserNode, amplificado para voz hablada. */
-function rms(analizador, muestras) {
+function nivelEficaz(analizador, muestras) {
   analizador.getByteTimeDomainData(muestras)
   let suma = 0
   for (const muestra of muestras) {
-    const v = (muestra - 128) / 128
-    suma += v * v
+    const amplitud = (muestra - 128) / 128
+    suma += amplitud * amplitud
   }
   return limitar(Math.sqrt(suma / muestras.length) * 4)
 }
@@ -116,10 +116,10 @@ export function crearOrigenElemento(elemento, { modo = 'beat' } = {}) {
     tipo: ORIGENES.ELEMENTO,
     sonando: () => hayAudio,
     leer() {
-      if (modo === 'rms') return rms(analizador, muestras)
+      if (modo === 'rms') return nivelEficaz(analizador, muestras)
       analizador.getByteFrequencyData(frecuencias)
       let suma = 0
-      for (let i = 1; i < 7; i++) suma += frecuencias[i]
+      for (let banda = 1; banda < 7; banda++) suma += frecuencias[banda]
       const nivel = suma / 6 / 255
       if (nivel > 0.02) hayAudio = true
       media = media * 0.95 + nivel * 0.05
@@ -143,7 +143,7 @@ export function crearOrigenMicrofono(stream) {
   const muestras = new Uint8Array(analizador.fftSize)
   return {
     tipo: ORIGENES.MICROFONO,
-    leer: () => rms(analizador, muestras),
+    leer: () => nivelEficaz(analizador, muestras),
     liberar() {
       fuente.disconnect()
       analizador.disconnect()

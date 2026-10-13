@@ -34,7 +34,7 @@ describe('metricasPrincipales', () => {
       { clave: 'mae', etiqueta: 'MAE', valor: 0.697 },
       { clave: 'rmse', etiqueta: 'RMSE', valor: 1.0862 },
     ])
-    expect(metricasPrincipales({ roc_auc: 0.84, accuracy: 0.77, f1_macro: 0.72, brier: 0.13 }).map((m) => m.etiqueta)).toEqual([
+    expect(metricasPrincipales({ roc_auc: 0.84, accuracy: 0.77, f1_macro: 0.72, brier: 0.13 }).map((metrica) => metrica.etiqueta)).toEqual([
       'ACC',
       'F1',
       'AUC',
@@ -50,7 +50,7 @@ describe('metricasPrincipales', () => {
       },
       modelo: 'ridge',
     }
-    expect(metricasPrincipales(bitcoin).map((m) => m.valor)).toEqual([0.9903, 37.799, 68.0113])
+    expect(metricasPrincipales(bitcoin).map((metrica) => metrica.valor)).toEqual([0.9903, 37.799, 68.0113])
   })
 
   it('devuelve una lista vacía sin métricas', () => {

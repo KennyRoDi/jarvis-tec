@@ -276,7 +276,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Voz a texto (Google)         | ⏳ endpoint valida archivo, responde 501                               |
 | Emociones                    | ⏳ responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
 | Comandos de voz → modelo     | 🟡 reconoce el modelo; faltan parámetros y el tono según la emoción   |
-| Interfaz Jarvis (React)      | 🟡 rama `feature/ui-modelos` (PR 2): HUD fluido a pantalla completa (960×600 a 1920×1080) y **los 10 modelos usables** desde su formulario (verificado contra el backend real). Faltan núcleo animado, arranque, cámara y voz (`frontend/SPEC.md`) |
+| Interfaz Jarvis (React)      | 🟡 PR apilados `ui-hud` → `ui-modelos` → `ui-nucleo` → `ui-camara-voz`: HUD fluido, los 10 modelos, núcleo, arranque, cámara con emoción cada 15 s, grabadora WAV y comandos de voz y escritos. Comando de voz completo verificado en el navegador contra el backend real (2026-10-12); falta probar con cámara y micrófono físicos y en PyWebView (`frontend/SPEC.md`) |
 | Documento LaTeX              | ⏳ esqueleto en `docs_latex/main.tex`                                  |
 
 ## Documentación científica

@@ -1,7 +1,10 @@
 // Constantes de comportamiento de la interfaz (SPEC §7, tiempos).
 
-/** Cada cuánto se analiza un frame de la cámara (3–5 s según el SPEC; 5 s por las cuotas de Azure y Vision). */
-export const INTERVALO_EMOCION_MS = 5000
+/** Cada cuánto se analiza un frame de la cámara (SPEC §7: 15 s por el plan gratuito de Gemini; más uno al pulsar el micrófono). */
+export const INTERVALO_EMOCION_MS = 15000
+
+/** Espera antes del primer análisis, cuando el video ya muestra imagen. */
+export const PRIMER_ANALISIS_MS = 2000
 
 /** Cada cuánto se reintenta GET /api/salud mientras el backend está desconectado. */
 export const REINTENTO_SALUD_MS = 5000

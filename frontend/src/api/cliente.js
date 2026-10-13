@@ -34,6 +34,8 @@ const archivo = (campo, blob, nombre, extras = {}) => {
   return { method: 'POST', body: datos }
 }
 
+const nombreAudio = (tipo = '') => (tipo.includes('wav') ? 'audio.wav' : tipo.includes('ogg') ? 'audio.ogg' : 'audio.webm')
+
 const real = {
   // §2 Sistema
   salud: () => solicitar('/api/salud'),
@@ -44,8 +46,9 @@ const real = {
   predecir: (slug, entrada) => solicitar(`/api/modelos/${slug}/predecir`, json(entrada)),
 
   // §4 Asistente de voz
+  // El nombre lleva la extensión del tipo real del blob (WAV de la grabadora o webm/ogg del respaldo).
   transcribir: (audioBlob, idioma = 'es-CR') =>
-    solicitar('/api/voz/transcribir', archivo('audio', audioBlob, 'audio.webm', { idioma })),
+    solicitar('/api/voz/transcribir', archivo('audio', audioBlob, nombreAudio(audioBlob.type), { idioma })),
   interpretarComando: (texto, emocion = null) => solicitar('/api/asistente/comando', json({ texto, emocion })),
 
   // §5 Visión facial
@@ -62,18 +65,18 @@ const fuente =
 
 // Latencia de la última llamada (telemetría «LAT» del núcleo).
 let alMedirLatencia = () => {}
-export const observarLatencia = (fn) => {
-  alMedirLatencia = fn
+export const observarLatencia = (alMedir) => {
+  alMedirLatencia = alMedir
 }
-const medida = (fn) => async (...args) => {
+const medida = (peticion) => async (...args) => {
   const inicio = performance.now()
   try {
-    return await fn(...args)
+    return await peticion(...args)
   } finally {
     alMedirLatencia(Math.round(performance.now() - inicio))
   }
 }
-const api = Object.fromEntries(Object.entries(fuente).map(([nombre, fn]) => [nombre, medida(fn)]))
+const api = Object.fromEntries(Object.entries(fuente).map(([nombre, peticion]) => [nombre, medida(peticion)]))
 
 export const {
   salud, listarModelos, infoModelo, predecir, transcribir, interpretarComando, detectarEmocion,
