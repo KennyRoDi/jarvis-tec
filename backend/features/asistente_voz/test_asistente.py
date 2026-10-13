@@ -19,11 +19,11 @@ HAY_CLAVES = bool(os.getenv("AZURE_SPEECH_KEY") and os.getenv("AZURE_SPEECH_REGI
 def wav_16k(segundos: float = 0.5, frecuencia: int = 16000, canales: int = 1) -> bytes:
     """WAV PCM de 16 bits en silencio."""
     salida = io.BytesIO()
-    with wave.open(salida, "wb") as w:
-        w.setnchannels(canales)
-        w.setsampwidth(2)
-        w.setframerate(frecuencia)
-        w.writeframes(b"\x00\x00" * canales * int(frecuencia * segundos))
+    with wave.open(salida, "wb") as archivo_wav:
+        archivo_wav.setnchannels(canales)
+        archivo_wav.setsampwidth(2)
+        archivo_wav.setframerate(frecuencia)
+        archivo_wav.writeframes(b"\x00\x00" * canales * int(frecuencia * segundos))
     return salida.getvalue()
 
 
@@ -120,7 +120,7 @@ def test_tono_tabla_completa():
     emociones = ("felicidad", "tristeza", "enojo", "sorpresa", "miedo", "desprecio", "disgusto", "neutral")
     assert set(APERTURAS) == set(emociones)
     assert APERTURAS["neutral"] == ""
-    assert len({APERTURAS[e] for e in emociones}) == len(emociones)
+    assert len({APERTURAS[emocion] for emocion in emociones}) == len(emociones)
 
 
 def test_comando_rechaza_emocion_desconocida(cliente, assert_error):

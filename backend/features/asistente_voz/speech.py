@@ -32,8 +32,9 @@ def _credenciales() -> tuple[str, str]:
 def es_wav_16k_mono(contenido: bytes) -> bool:
     """True si es un WAV PCM de 16 bits, 16 kHz y un canal (lo que Azure acepta sin convertir)."""
     try:
-        with wave.open(io.BytesIO(contenido)) as w:
-            return w.getframerate() == 16000 and w.getnchannels() == 1 and w.getsampwidth() == 2
+        with wave.open(io.BytesIO(contenido)) as archivo_wav:
+            return (archivo_wav.getframerate() == 16000 and archivo_wav.getnchannels() == 1
+                    and archivo_wav.getsampwidth() == 2)
     except (wave.Error, EOFError):
         return False
 
