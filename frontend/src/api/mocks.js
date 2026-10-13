@@ -13,7 +13,7 @@ import { camposDesdeEsquema, validarEntrada } from '../utilidades/esquema'
 const ERROR_SIMULADO = typeof window === 'undefined' ? null : leerParametrosDesarrollo(window.location.search).error
 const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-const esperar = (ms = 400) => new Promise((resolver) => setTimeout(resolver, ms))
+const esperar = (milisegundos = 400) => new Promise((resolver) => setTimeout(resolver, milisegundos))
 const copia = (valor) => structuredClone(valor)
 
 // Ejemplos de la spec (§2 y §3): prevalecen sobre los datos reales.
@@ -34,7 +34,7 @@ const ESPEC_PREDICCION = {
 const MODELOS = datos.modelos.map((modelo) => ({ ...modelo, ...ESPEC_MODELOS[modelo.slug] }))
 
 function info(slug) {
-  const modelo = MODELOS.find((m) => m.slug === slug)
+  const modelo = MODELOS.find((candidato) => candidato.slug === slug)
   if (!modelo) throw new ApiError(404, { codigo: 'NO_ENCONTRADO', mensaje: `No existe el modelo '${slug}'.` })
   const real = datos.info[slug]
   const espec = ESPEC_INFO[slug] ?? {}
@@ -49,7 +49,7 @@ function info(slug) {
 // Errores 422 con la forma de FastAPI ({ loc, msg }), que es lo que hoy entrega el backend.
 function validar(esquema, entrada) {
   const campos = camposDesdeEsquema(esquema)
-  const conocidos = new Set(campos.map((c) => c.nombre))
+  const conocidos = new Set(campos.map((campo) => campo.nombre))
   const detalle = Object.keys(entrada)
     .filter((nombre) => !conocidos.has(nombre))
     .map((nombre) => ({ loc: ['body', nombre], msg: 'Extra inputs are not permitted' }))
@@ -98,7 +98,7 @@ const respuestas = {
   interpretarComando: async (texto, emocion = null) => {
     await esperar(300)
     const limpio = sinTildes(texto)
-    const modelo = ERROR_SIMULADO === 'unknown' ? null : MODELOS.find((m) => m.comandos.some((c) => limpio.includes(sinTildes(c))))
+    const modelo = ERROR_SIMULADO === 'unknown' ? null : MODELOS.find((candidato) => candidato.comandos.some((comando) => limpio.includes(sinTildes(comando))))
     if (!modelo) {
       return {
         reconocido: false, modelo: null, parametros: {}, emocion,
@@ -128,13 +128,13 @@ const respuestas = {
 
 // ?err=api: el backend «no responde» en todas las llamadas.
 export const mocks = Object.fromEntries(
-  Object.entries(respuestas).map(([nombre, fn]) => [
+  Object.entries(respuestas).map(([nombre, responder]) => [
     nombre,
     ERROR_SIMULADO === 'api'
       ? async () => {
           await esperar()
           throw errorSinConexion()
         }
-      : fn,
+      : responder,
   ]),
 )

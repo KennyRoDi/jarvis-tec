@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import { aceptaEntrada, ESTADOS } from '../../estado/maquinaNucleo'
 import { useStore } from '../../estado/store'
 import { empezarEscucha, terminarEscucha } from '../../flujos/comando'
-import estilos from './BotonMicrofono.module.css'
+import ESTILOS from './BotonMicrofono.module.css'
 
 const enCampoDeTexto = (elemento) =>
   elemento instanceof HTMLElement && (elemento.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(elemento.tagName))
@@ -43,9 +43,9 @@ function useEspacioParaHablar() {
 }
 
 export function BotonMicrofono() {
-  const escuchando = useStore((s) => s.nucleo === ESTADOS.ESCUCHANDO)
-  const disponible = useStore((s) => aceptaEntrada(s.nucleo) || s.nucleo === ESTADOS.ESCUCHANDO)
-  const denegado = useStore((s) => s.microfono.permiso === 'denegado')
+  const escuchando = useStore((estado) => estado.nucleo === ESTADOS.ESCUCHANDO)
+  const disponible = useStore((estado) => aceptaEntrada(estado.nucleo) || estado.nucleo === ESTADOS.ESCUCHANDO)
+  const denegado = useStore((estado) => estado.microfono.permiso === 'denegado')
   useEspacioParaHablar()
 
   const rotulo = denegado ? 'MICRÓFONO DENEGADO' : escuchando ? 'ESCUCHANDO…' : 'MANTÉN PARA HABLAR'
@@ -59,10 +59,10 @@ export function BotonMicrofono() {
 
   return (
     <>
-      <div className={estilos.anillo}>
+      <div className={ESTILOS.anillo}>
         <button
           type="button"
-          className={estilos.boton}
+          className={ESTILOS.boton}
           data-activo={escuchando}
           disabled={denegado || !disponible}
           aria-label="Mantén presionado para hablar"
@@ -72,14 +72,14 @@ export function BotonMicrofono() {
           onPointerCancel={terminarEscucha}
           onContextMenu={(evento) => evento.preventDefault()}
         >
-          <span className={estilos.capsula} />
-          <span className={estilos.soporte} />
-          <span className={estilos.pie} />
+          <span className={ESTILOS.capsula} />
+          <span className={ESTILOS.soporte} />
+          <span className={ESTILOS.pie} />
         </button>
       </div>
-      <div className={estilos.texto}>
-        <span className={estilos.rotulo}>{rotulo}</span>
-        <span className={estilos.ayuda}>{ayuda}</span>
+      <div className={ESTILOS.texto}>
+        <span className={ESTILOS.rotulo}>{rotulo}</span>
+        <span className={ESTILOS.ayuda}>{ayuda}</span>
       </div>
     </>
   )

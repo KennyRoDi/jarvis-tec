@@ -123,7 +123,7 @@ function prellenar(slug, info, parametros) {
   const campos = camposDesdeEsquema(info.esquema_entrada)
   const base = estado.formularios[slug]?.valores ?? valoresIniciales(campos, info.entrada_ejemplo)
   const desdeComando = valoresIniciales(campos, {}, parametros)
-  const dichos = Object.fromEntries(Object.keys(parametros ?? {}).filter((n) => n in desdeComando).map((n) => [n, desdeComando[n]]))
+  const dichos = Object.fromEntries(Object.keys(parametros ?? {}).filter((nombre) => nombre in desdeComando).map((nombre) => [nombre, desdeComando[nombre]]))
   estado.setFormulario(slug, { valores: { ...base, ...dichos }, errores: {} })
 }
 
@@ -153,7 +153,7 @@ export async function procesarComando(turno, texto, emocion) {
 
   const estado = useStore.getState()
   const { modelo: slug, parametros = {}, respuesta_texto: prefacio } = interpretacion
-  const modelo = estado.modelos.find((m) => m.slug === slug)
+  const modelo = estado.modelos.find((candidato) => candidato.slug === slug)
   if (!modelo) {
     await noReconocido(turno, texto, interpretacion.respuesta_texto)
     return

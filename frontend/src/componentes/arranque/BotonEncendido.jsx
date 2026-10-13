@@ -2,26 +2,26 @@
 // periodo de 2.4 s. El clic es el gesto que desbloquea el AudioContext y arranca la secuencia.
 
 import { useStore } from '../../estado/store'
-import estilos from './BotonEncendido.module.css'
+import ESTILOS from './BotonEncendido.module.css'
 
 export function BotonEncendido({ alEncender }) {
-  const version = useStore((s) => s.version)
+  const version = useStore((estado) => estado.version)
 
   return (
-    <div className={estilos.pantalla}>
-      <button type="button" className={estilos.boton} onClick={alEncender} aria-label="Iniciar JarvisTEC" autoFocus>
-        <span className={estilos.marcasMenores} aria-hidden="true" />
-        <span className={estilos.marcasMayores} aria-hidden="true" />
-        <span className={estilos.anilloInterior} aria-hidden="true" />
-        <span className={estilos.nucleo} aria-hidden="true">
-          <span className={estilos.icono}>
-            <span className={estilos.arco} />
-            <span className={estilos.barra} />
+    <div className={ESTILOS.pantalla}>
+      <button type="button" className={ESTILOS.boton} onClick={alEncender} aria-label="Iniciar JarvisTEC" autoFocus>
+        <span className={ESTILOS.marcasMenores} aria-hidden="true" />
+        <span className={ESTILOS.marcasMayores} aria-hidden="true" />
+        <span className={ESTILOS.anilloInterior} aria-hidden="true" />
+        <span className={ESTILOS.nucleo} aria-hidden="true">
+          <span className={ESTILOS.icono}>
+            <span className={ESTILOS.arco} />
+            <span className={ESTILOS.barra} />
           </span>
         </span>
       </button>
-      <div className={estilos.titulo}>INICIAR JARVISTEC</div>
-      <div className={estilos.ayuda}>HAZ CLIC PARA ENCENDER{version ? ` · v${version}` : ''}</div>
+      <div className={ESTILOS.titulo}>INICIAR JARVISTEC</div>
+      <div className={ESTILOS.ayuda}>HAZ CLIC PARA ENCENDER{version ? ` · v${version}` : ''}</div>
     </div>
   )
 }

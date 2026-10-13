@@ -13,7 +13,7 @@ import { recuadroEnPantalla } from '../../utilidades/camara'
 import { porcentaje } from '../../utilidades/formato'
 import { Panel } from '../comunes/Panel'
 import { PuntajesEmocion } from './PuntajesEmocion'
-import estilos from './PanelCamara.module.css'
+import ESTILOS from './PanelCamara.module.css'
 
 const SEGMENTOS = 5
 const ANCHO_ETIQUETA = 110 // px aproximados de «SORPRESA 100 %»
@@ -43,12 +43,12 @@ function Recuadro({ rostro, imagen, mostrado }) {
   // La etiqueta va a la derecha del recuadro (como el diseño) salvo que no quepa dentro del video.
   const lado = caja.x + caja.ancho + ANCHO_ETIQUETA > mostrado.ancho ? 'izquierda' : 'derecha'
   return (
-    <div className={estilos.recuadro} style={{ left: caja.x, top: caja.y, width: caja.ancho, height: caja.alto }}>
-      <span className={estilos.esquina} data-pos="si" />
-      <span className={estilos.esquina} data-pos="sd" />
-      <span className={estilos.esquina} data-pos="ii" />
-      <span className={estilos.esquina} data-pos="id" />
-      <span className={estilos.etiqueta} data-lado={lado}>
+    <div className={ESTILOS.recuadro} style={{ left: caja.x, top: caja.y, width: caja.ancho, height: caja.alto }}>
+      <span className={ESTILOS.esquina} data-pos="si" />
+      <span className={ESTILOS.esquina} data-pos="sd" />
+      <span className={ESTILOS.esquina} data-pos="ii" />
+      <span className={ESTILOS.esquina} data-pos="id" />
+      <span className={ESTILOS.etiqueta} data-lado={lado}>
         {rostro.emocion_dominante.toUpperCase()}
         {valor != null && ` ${porcentaje(valor)} %`}
       </span>
@@ -57,7 +57,7 @@ function Recuadro({ rostro, imagen, mostrado }) {
 }
 
 function CuentaAnalisis({ permiso }) {
-  const analisis = useStore((s) => s.analisis)
+  const analisis = useStore((estado) => estado.analisis)
   const ahora = useReloj(500)
   const restante = analisis.proximo ? Math.max(0, Math.ceil((analisis.proximo - ahora.getTime()) / 1000)) : null
 
@@ -69,16 +69,16 @@ function CuentaAnalisis({ permiso }) {
   else if (permiso !== PERMISOS.CONCEDIDO && permiso !== 'pendiente') [rotulo, valor, tono] = ['ANÁLISIS', 'EN PAUSA', 'ambar']
 
   return (
-    <div className={estilos.cuenta}>
+    <div className={ESTILOS.cuenta}>
       <span>
-        {rotulo} <span className={estilos.cuentaValor} data-tono={tono}>{valor}</span>
+        {rotulo} <span className={ESTILOS.cuentaValor} data-tono={tono}>{valor}</span>
       </span>
-      <div className={estilos.segmentos} aria-hidden="true">
-        {Array.from({ length: SEGMENTOS }, (_, i) => (
+      <div className={ESTILOS.segmentos} aria-hidden="true">
+        {Array.from({ length: SEGMENTOS }, (_, segmento) => (
           <span
-            key={i}
-            className={estilos.segmento}
-            data-activo={restante != null && restante <= (SEGMENTOS - i) * SEGUNDOS_POR_SEGMENTO}
+            key={segmento}
+            className={ESTILOS.segmento}
+            data-activo={restante != null && restante <= (SEGMENTOS - segmento) * SEGUNDOS_POR_SEGMENTO}
           />
         ))}
       </div>
@@ -93,8 +93,8 @@ export function PanelCamara() {
   useEmocion(video)
   const mostrado = useTamano(caja)
 
-  const camara = useStore((s) => s.camara)
-  const emocion = useStore((s) => s.emocion)
+  const camara = useStore((estado) => estado.camara)
+  const emocion = useStore((estado) => estado.emocion)
   const enVivo = camara.permiso === PERMISOS.CONCEDIDO && camara.ancho != null
   const aviso = AVISO_PERMISO[camara.permiso]
   const sinRostro = enVivo && emocion?.cantidad === 0
@@ -103,18 +103,18 @@ export function PanelCamara() {
   const pie = !enVivo || !emocion ? null : sinRostro ? 'ROSTROS 0 · BUSCANDO…' : `ROSTROS ${String(emocion.cantidad).padStart(2, '0')}`
 
   return (
-    <Panel corte="a" titulo="CÁMARA" meta={meta} interiorClassName={estilos.interior} data-despliegue="5">
-      <div ref={caja} className={estilos.video}>
-        <video ref={video} className={estilos.imagen} data-visible={enVivo} muted playsInline aria-label="Video de la cámara" />
-        {!enVivo && !aviso && <div className={estilos.inactiva}>CÁMARA INACTIVA</div>}
+    <Panel corte="a" titulo="CÁMARA" meta={meta} interiorClassName={ESTILOS.interior} data-despliegue="5">
+      <div ref={caja} className={ESTILOS.video}>
+        <video ref={video} className={ESTILOS.imagen} data-visible={enVivo} muted playsInline aria-label="Video de la cámara" />
+        {!enVivo && !aviso && <div className={ESTILOS.inactiva}>CÁMARA INACTIVA</div>}
         {aviso && (
-          <div className={estilos.denegada} role="alert">
-            <span className={estilos.rombo} aria-hidden="true">
+          <div className={ESTILOS.denegada} role="alert">
+            <span className={ESTILOS.rombo} aria-hidden="true">
               <span>!</span>
             </span>
-            <span className={estilos.denegadaTitulo}>{aviso.titulo}</span>
-            <span className={estilos.denegadaTexto}>{aviso.texto}</span>
-            <button type="button" className={estilos.reintentar} onClick={reintentar}>
+            <span className={ESTILOS.denegadaTitulo}>{aviso.titulo}</span>
+            <span className={ESTILOS.denegadaTexto}>{aviso.texto}</span>
+            <button type="button" className={ESTILOS.reintentar} onClick={reintentar}>
               REINTENTAR
             </button>
           </div>
@@ -123,23 +123,23 @@ export function PanelCamara() {
           <Recuadro rostro={principal} imagen={{ ancho: camara.ancho, alto: camara.alto }} mostrado={mostrado} />
         )}
         {sinRostro && (
-          <div className={estilos.sinRostro}>
-            <span className={estilos.marcoVacio} />
-            <span className={estilos.sinRostroTexto}>SIN ROSTRO DETECTADO</span>
+          <div className={ESTILOS.sinRostro}>
+            <span className={ESTILOS.marcoVacio} />
+            <span className={ESTILOS.sinRostroTexto}>SIN ROSTRO DETECTADO</span>
           </div>
         )}
         {enVivo && (
-          <span className={estilos.enVivo}>
-            <span className={estilos.puntoVivo} aria-hidden="true" />
+          <span className={ESTILOS.enVivo}>
+            <span className={ESTILOS.puntoVivo} aria-hidden="true" />
             EN VIVO
           </span>
         )}
         {enVivo && (
-          <span className={estilos.resolucion}>
+          <span className={ESTILOS.resolucion}>
             {camara.ancho}×{camara.alto}
           </span>
         )}
-        {pie && <span className={estilos.pie}>{pie}</span>}
+        {pie && <span className={ESTILOS.pie}>{pie}</span>}
       </div>
       <PuntajesEmocion puntajes={principal?.puntajes ?? null} />
       <CuentaAnalisis permiso={camara.permiso} />

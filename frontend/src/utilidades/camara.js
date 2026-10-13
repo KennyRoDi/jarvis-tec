@@ -3,8 +3,8 @@
 /** El rostro de mayor área (el más cercano a la cámara), o null si no hay. */
 export function rostroPrincipal(rostros) {
   if (!rostros?.length) return null
-  return rostros.reduce((mayor, r) =>
-    r.rectangulo.ancho * r.rectangulo.alto > mayor.rectangulo.ancho * mayor.rectangulo.alto ? r : mayor,
+  return rostros.reduce((mayor, rostro) =>
+    rostro.rectangulo.ancho * rostro.rectangulo.alto > mayor.rectangulo.ancho * mayor.rectangulo.alto ? rostro : mayor,
   )
 }
 
@@ -21,9 +21,9 @@ export function recuadroEnPantalla(rect, imagen, mostrado, { espejado = true } =
   const escala = Math.max(mostrado.ancho / imagen.ancho, mostrado.alto / imagen.alto)
   const desplazamientoX = (mostrado.ancho - imagen.ancho * escala) / 2
   const desplazamientoY = (mostrado.alto - imagen.alto * escala) / 2
-  const x = espejado ? imagen.ancho - (rect.x + rect.ancho) : rect.x
+  const izquierda = espejado ? imagen.ancho - (rect.x + rect.ancho) : rect.x
   return {
-    x: x * escala + desplazamientoX,
+    x: izquierda * escala + desplazamientoX,
     y: rect.y * escala + desplazamientoY,
     ancho: rect.ancho * escala,
     alto: rect.alto * escala,

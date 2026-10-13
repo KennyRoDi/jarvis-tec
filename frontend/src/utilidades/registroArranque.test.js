@@ -19,14 +19,14 @@ describe('lineasRegistro', () => {
   it('sin resultados: 7 líneas en espera', () => {
     const lineas = lineasRegistro({})
     expect(lineas).toHaveLength(7)
-    expect(lineas.every((l) => l.pendiente && l.estado === '....' && !l.aviso)).toBe(true)
+    expect(lineas.every((linea) => linea.pendiente && linea.estado === '....' && !linea.aviso)).toBe(true)
   })
 
   it('todo en orden: sin avisos y con datos reales', () => {
     const lineas = lineasRegistro(TODO_BIEN)
-    expect(lineas.map((l) => l.estado)).toEqual(['OK', 'EN LÍNEA', '10/10 ENTRENADOS', 'OK', 'OK', 'LISTO', 'LISTO'])
+    expect(lineas.map((linea) => linea.estado)).toEqual(['OK', 'EN LÍNEA', '10/10 ENTRENADOS', 'OK', 'OK', 'LISTO', 'LISTO'])
     expect(lineas[0].prefijo).toContain('v0.1.0')
-    expect(lineas.some((l) => l.aviso)).toBe(false)
+    expect(lineas.some((linea) => linea.aviso)).toBe(false)
   })
 
   it('modelos pendientes: agrega la advertencia en ámbar', () => {
@@ -42,7 +42,7 @@ describe('lineasRegistro', () => {
     expect(lineas[0].prefijo).toContain('v—')
     expect(lineas[1]).toMatchObject({ estado: 'SIN CONEXIÓN', aviso: true })
     expect(lineas[2]).toMatchObject({ estado: 'NO DISPONIBLE', aviso: true })
-    expect(lineas.slice(-2).map((l) => l.estado)).toEqual(['NO DISPONIBLE', 'NO DISPONIBLE'])
+    expect(lineas.slice(-2).map((linea) => linea.estado)).toEqual(['NO DISPONIBLE', 'NO DISPONIBLE'])
   })
 
   it('permisos denegados o sin respuesta en ámbar', () => {

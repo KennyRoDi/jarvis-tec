@@ -1,35 +1,35 @@
 import { describe, expect, it } from 'vitest'
 import { elegirVoz, normalizar, numeroEntorno } from './voz'
 
-const v = (name, lang) => ({ name, lang })
+const crearVoz = (name, lang) => ({ name, lang })
 
 // Voces locales típicas de Windows 11 con el paquete de español (WebView2 / Edge sin conexión).
 const WINDOWS_LOCALES = [
-  v('Microsoft David - English (United States)', 'en-US'),
-  v('Microsoft Zira - English (United States)', 'en-US'),
-  v('Microsoft Sabina - Spanish (Mexico)', 'es-MX'),
-  v('Microsoft Raul - Spanish (Mexico)', 'es-MX'),
-  v('Microsoft Helena - Spanish (Spain)', 'es-ES'),
-  v('Microsoft Laura - Spanish (Spain)', 'es-ES'),
-  v('Microsoft Pablo - Spanish (Spain)', 'es-ES'),
+  crearVoz('Microsoft David - English (United States)', 'en-US'),
+  crearVoz('Microsoft Zira - English (United States)', 'en-US'),
+  crearVoz('Microsoft Sabina - Spanish (Mexico)', 'es-MX'),
+  crearVoz('Microsoft Raul - Spanish (Mexico)', 'es-MX'),
+  crearVoz('Microsoft Helena - Spanish (Spain)', 'es-ES'),
+  crearVoz('Microsoft Laura - Spanish (Spain)', 'es-ES'),
+  crearVoz('Microsoft Pablo - Spanish (Spain)', 'es-ES'),
 ]
 
 // Edge con voces en línea (Natural).
 const EDGE_NATURALES = [
-  v('Microsoft Dalia Online (Natural) - Spanish (Mexico)', 'es-MX'),
-  v('Microsoft Jorge Online (Natural) - Spanish (Mexico)', 'es-MX'),
-  v('Microsoft Alvaro Online (Natural) - Spanish (Spain)', 'es-ES'),
-  v('Microsoft Elvira Online (Natural) - Spanish (Spain)', 'es-ES'),
-  v('Microsoft Raul - Spanish (Mexico)', 'es-MX'),
+  crearVoz('Microsoft Dalia Online (Natural) - Spanish (Mexico)', 'es-MX'),
+  crearVoz('Microsoft Jorge Online (Natural) - Spanish (Mexico)', 'es-MX'),
+  crearVoz('Microsoft Alvaro Online (Natural) - Spanish (Spain)', 'es-ES'),
+  crearVoz('Microsoft Elvira Online (Natural) - Spanish (Spain)', 'es-ES'),
+  crearVoz('Microsoft Raul - Spanish (Mexico)', 'es-MX'),
 ]
 
 // Linux: Chrome/Chromium con speech-dispatcher y espeak-ng, más las voces de Google.
 const LINUX = [
-  v('English (America)+Max', 'en-US'),
-  v('Spanish (Spain)', 'es'),
-  v('Spanish (Latin America)', 'es-419'),
-  v('Google español', 'es-ES'),
-  v('Google español de Estados Unidos', 'es-US'),
+  crearVoz('English (America)+Max', 'en-US'),
+  crearVoz('Spanish (Spain)', 'es'),
+  crearVoz('Spanish (Latin America)', 'es-419'),
+  crearVoz('Google español', 'es-ES'),
+  crearVoz('Google español de Estados Unidos', 'es-US'),
 ]
 
 describe('normalizar', () => {
@@ -45,7 +45,7 @@ describe('elegirVoz', () => {
   })
 
   it('Windows sin voces de México: Pablo de España', () => {
-    const soloEspana = WINDOWS_LOCALES.filter((x) => x.lang !== 'es-MX')
+    const soloEspana = WINDOWS_LOCALES.filter((candidata) => candidata.lang !== 'es-MX')
     expect(elegirVoz(soloEspana).voz.name).toBe('Microsoft Pablo - Spanish (Spain)')
   })
 
@@ -58,12 +58,12 @@ describe('elegirVoz', () => {
   })
 
   it('solo voces femeninas en español: cualquier es-*, priorizando es-MX/US/CR', () => {
-    const femeninas = [v('Microsoft Helena - Spanish (Spain)', 'es-ES'), v('Microsoft Sabina - Spanish (Mexico)', 'es-MX')]
+    const femeninas = [crearVoz('Microsoft Helena - Spanish (Spain)', 'es-ES'), crearVoz('Microsoft Sabina - Spanish (Mexico)', 'es-MX')]
     expect(elegirVoz(femeninas)).toMatchObject({ voz: { name: 'Microsoft Sabina - Spanish (Mexico)' }, motivo: 'cualquier español' })
   })
 
   it('sin voces en español: ninguna', () => {
-    expect(elegirVoz([v('Microsoft David', 'en-US')])).toEqual({ voz: null, motivo: 'sin voz en español' })
+    expect(elegirVoz([crearVoz('Microsoft David', 'en-US')])).toEqual({ voz: null, motivo: 'sin voz en español' })
     expect(elegirVoz([])).toEqual({ voz: null, motivo: 'sin voz en español' })
   })
 
@@ -76,7 +76,7 @@ describe('elegirVoz', () => {
   })
 
   it('acepta idiomas con guion bajo (Android/Linux) y nombres con acentos', () => {
-    expect(elegirVoz([v('Raúl', 'es_MX'), v('Laura', 'es_ES')]).voz.name).toBe('Raúl')
+    expect(elegirVoz([crearVoz('Raúl', 'es_MX'), crearVoz('Laura', 'es_ES')]).voz.name).toBe('Raúl')
   })
 })
 

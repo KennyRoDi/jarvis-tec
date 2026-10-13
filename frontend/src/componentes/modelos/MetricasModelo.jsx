@@ -2,7 +2,7 @@
 
 import { useInfoModelo } from '../../hooks/useInfoModelo'
 import { formatearMetrica, metricasPrincipales } from '../../utilidades/formato'
-import estilos from './MetricasModelo.module.css'
+import ESTILOS from './MetricasModelo.module.css'
 
 export function MetricasModelo({ modelo }) {
   const info = useInfoModelo(modelo.slug)
@@ -10,20 +10,20 @@ export function MetricasModelo({ modelo }) {
 
   let contenido
   if (!modelo.entrenado || (info.estado === 'listo' && !info.datos.metricas)) {
-    contenido = <span className={estilos.pendiente}>SIN MÉTRICAS · REQUIERE ENTRENAMIENTO</span>
+    contenido = <span className={ESTILOS.pendiente}>SIN MÉTRICAS · REQUIERE ENTRENAMIENTO</span>
   } else if (info.estado === 'cargando') {
-    contenido = <span className={estilos.tenue}>CARGANDO MÉTRICAS…</span>
+    contenido = <span className={ESTILOS.tenue}>CARGANDO MÉTRICAS…</span>
   } else if (info.estado === 'error') {
-    contenido = <span className={estilos.pendiente}>NO SE PUDIERON CARGAR LAS MÉTRICAS</span>
+    contenido = <span className={ESTILOS.pendiente}>NO SE PUDIERON CARGAR LAS MÉTRICAS</span>
   } else if (!metricas.length) {
-    contenido = <span className={estilos.tenue}>MÉTRICAS EN /info</span>
+    contenido = <span className={ESTILOS.tenue}>MÉTRICAS EN /info</span>
   } else {
     contenido = metricas.map(({ clave, etiqueta, valor }) => (
-      <span key={clave} className={estilos.metrica}>
-        {etiqueta} <span className={estilos.valor}>{formatearMetrica(valor)}</span>
+      <span key={clave} className={ESTILOS.metrica}>
+        {etiqueta} <span className={ESTILOS.valor}>{formatearMetrica(valor)}</span>
       </span>
     ))
   }
 
-  return <span className={estilos.metricas}>{contenido}</span>
+  return <span className={ESTILOS.metricas}>{contenido}</span>
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { codificarWav, duracionMs, remuestrear, unirBloques } from './wav'
 
-const texto = (vista, desde, largo) => String.fromCharCode(...Array.from({ length: largo }, (_, i) => vista.getUint8(desde + i)))
+const texto = (vista, desde, largo) => String.fromCharCode(...Array.from({ length: largo }, (_, indice) => vista.getUint8(desde + indice)))
 
 describe('codificarWav', () => {
   it('escribe un encabezado PCM 16 bits mono de 44 bytes', () => {
@@ -23,7 +23,7 @@ describe('codificarWav', () => {
 
   it('convierte las muestras a enteros de 16 bits y recorta fuera de −1…1', () => {
     const vista = new DataView(codificarWav(Float32Array.from([0, 1, -1, 0.5, 2, -3])))
-    const valores = Array.from({ length: 6 }, (_, i) => vista.getInt16(44 + i * 2, true))
+    const valores = Array.from({ length: 6 }, (_, indice) => vista.getInt16(44 + indice * 2, true))
     expect(valores).toEqual([0, 32767, -32768, 16383, 32767, -32768])
   })
 })
@@ -40,7 +40,7 @@ describe('remuestrear', () => {
     const entrada = new Float32Array(44100).fill(0.25) // 1 s a 44.1 kHz
     const salida = remuestrear(entrada, 44100, 16000)
     expect(duracionMs(salida.length, 16000)).toBeCloseTo(1000, -1)
-    expect(salida.every((v) => Math.abs(v - 0.25) < 1e-6)).toBe(true)
+    expect(salida.every((muestra) => Math.abs(muestra - 0.25) < 1e-6)).toBe(true)
   })
 
   it('al subir interpola en línea recta', () => {

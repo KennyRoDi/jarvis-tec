@@ -42,7 +42,7 @@ function medirCentro(lienzo) {
 }
 
 const paneles = (lienzo) =>
-  [...lienzo.querySelectorAll('[data-despliegue]')].sort((a, b) => Number(a.dataset.despliegue) - Number(b.dataset.despliegue))
+  [...lienzo.querySelectorAll('[data-despliegue]')].sort((primero, segundo) => Number(primero.dataset.despliegue) - Number(segundo.dataset.despliegue))
 
 function limpiarPanel(elemento) {
   elemento.style.opacity = ''
@@ -59,8 +59,8 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
   let desplazamientos = null
   let cuadro
 
-  elementos.forEach((el) => {
-    el.style.opacity = '0'
+  elementos.forEach((elemento) => {
+    elemento.style.opacity = '0'
   })
   capas.brillo.style.background = `radial-gradient(circle at ${centro.x}px ${centro.y}px, rgba(46,230,255,.55), transparent 55%)`
   capas.linea.style.top = `${centro.y - 1}px`
@@ -77,8 +77,8 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
     if (caracteres === caracteresRegistro) return
     caracteresRegistro = caracteres
     const finRegistro = capas.registro.offsetLeft + caracteres * anchoCaracter + SEPARACION_REGISTRO
-    const x = Math.max(centro.x, finRegistro + anchoCarga / 2)
-    capas.carga.style.left = `${Math.min(x, centro.caja.width - anchoCarga / 2 - MARGEN_CARGA)}px`
+    const izquierda = Math.max(centro.x, finRegistro + anchoCarga / 2)
+    capas.carga.style.left = `${Math.min(izquierda, centro.caja.width - anchoCarga / 2 - MARGEN_CARGA)}px`
   }
   colocarCarga(0)
   const maximoCarga = centro.caja.height - capas.carga.offsetHeight - MARGEN_CARGA
@@ -93,8 +93,8 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
       textos.set(nodo, texto)
     }
   }
-  function nodoLinea(i) {
-    if (!nodos[i]) {
+  function nodoLinea(indice) {
+    if (!nodos[indice]) {
       const fila = document.createElement('div')
       fila.className = clases.linea
       const prefijo = document.createElement('span')
@@ -106,20 +106,20 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
       cursor.textContent = '_'
       fila.append(prefijo, estado, cursor)
       capas.registro.append(fila)
-      nodos[i] = { fila, prefijo, estado, cursor }
+      nodos[indice] = { fila, prefijo, estado, cursor }
     }
-    return nodos[i]
+    return nodos[indice]
   }
 
-  function dibujarRegistro(t, tiempoReal) {
+  function dibujarRegistro(segundos, tiempoReal) {
     const actuales = lineas()
-    colocarCarga(Math.max(0, ...actuales.map((l) => l.prefijo.length + l.estado.length + 1)))
+    colocarCarga(Math.max(0, ...actuales.map((lineaActual) => lineaActual.prefijo.length + lineaActual.estado.length + 1)))
     const cursor = cursorVisible(tiempoReal)
     let tecleando = false
-    actuales.forEach((datos, i) => {
-      const nodo = nodoLinea(i)
+    actuales.forEach((datos, indice) => {
+      const nodo = nodoLinea(indice)
       const completo = datos.prefijo + datos.estado
-      const visibles = caracteresVisibles(t, i, completo.length)
+      const visibles = caracteresVisibles(segundos, indice, completo.length)
       nodo.fila.hidden = visibles < 0
       if (visibles < 0) return
       const escribiendo = visibles < completo.length || datos.pendiente
@@ -131,71 +131,71 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
     })
     // Línea de espera «> _» cuando terminó de teclear todo
     const espera = nodoLinea(actuales.length)
-    espera.fila.hidden = tecleando || t < MOMENTOS.INICIO_REGISTRO
+    espera.fila.hidden = tecleando || segundos < MOMENTOS.INICIO_REGISTRO
     fijarTexto(espera.prefijo, '> ')
     fijarTexto(espera.estado, '')
     espera.cursor.hidden = !cursor
-    for (let i = actuales.length + 1; i < nodos.length; i++) nodos[i].fila.hidden = true
+    for (let indice = actuales.length + 1; indice < nodos.length; indice++) nodos[indice].fila.hidden = true
   }
 
-  function desplegar(t) {
-    if (t < MOMENTOS.INICIO_DESPLIEGUE) return
+  function desplegar(segundos) {
+    if (segundos < MOMENTOS.INICIO_DESPLIEGUE) return
     if (!desplazamientos) {
-      const { x, y, caja } = medirCentro(lienzo)
-      desplazamientos = elementos.map((el) => {
-        const r = el.getBoundingClientRect()
+      const { centroX, centroY, caja } = medirCentro(lienzo)
+      desplazamientos = elementos.map((elemento) => {
+        const rectangulo = elemento.getBoundingClientRect()
         return {
-          dx: x - (r.left + r.width / 2 - caja.left),
-          dy: y - (r.top + r.height / 2 - caja.top),
+          desplazamientoX: centroX - (rectangulo.left + rectangulo.width / 2 - caja.left),
+          desplazamientoY: centroY - (rectangulo.top + rectangulo.height / 2 - caja.top),
         }
       })
     }
-    elementos.forEach((el, i) => {
-      const v = despliegue(t, i, desplazamientos[i], movimientoReducido ? () => 0.5 : Math.random)
-      if (v === null) return limpiarPanel(el)
-      if (v.oculto) {
-        el.style.opacity = '0'
+    elementos.forEach((elemento, indice) => {
+      const estadoPanel = despliegue(segundos, indice, desplazamientos[indice], movimientoReducido ? () => 0.5 : Math.random)
+      if (estadoPanel === null) return limpiarPanel(elemento)
+      if (estadoPanel.oculto) {
+        elemento.style.opacity = '0'
         return undefined
       }
-      el.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.escala})`
-      el.style.opacity = String(v.opacidad)
-      el.style.filter = v.glitch && !movimientoReducido ? 'brightness(1.7) drop-shadow(0 0 6px rgba(46,230,255,.8))' : ''
+      elemento.style.transform = `translate(${estadoPanel.x}px, ${estadoPanel.y}px) scale(${estadoPanel.escala})`
+      elemento.style.opacity = String(estadoPanel.opacidad)
+      elemento.style.filter = estadoPanel.glitch && !movimientoReducido ? 'brightness(1.7) drop-shadow(0 0 6px rgba(46,230,255,.8))' : ''
       return undefined
     })
   }
 
   function cuadroAnimacion(ahora) {
     cuadro = requestAnimationFrame(cuadroAnimacion)
-    const t = (ahora - inicio) / 1000
-    const c = valoresCapas(t)
-    const l = valoresLinea(t)
+    const segundos = (ahora - inicio) / 1000
+    const capasActuales = valoresCapas(segundos)
+    const lineaActual = valoresLinea(segundos)
 
-    capas.linea.style.transform = `scaleX(${l.escala})`
-    capas.linea.style.opacity = String(l.opacidad)
-    capas.reticula.style.clipPath = `circle(${c.radioReticula}px at ${centro.x}px ${centro.y}px)`
-    capas.reticula.style.opacity = String(c.opacidadReticula)
-    capas.sombra.style.opacity = String(c.opacidadSombra)
-    capas.barrido.style.opacity = String(c.opacidadBarrido)
-    capas.registro.style.opacity = String(c.opacidadRegistro)
-    capas.carga.style.opacity = String(c.opacidadCarga)
-    capas.cargaNumero.textContent = `${Math.round(c.progreso * 100)}%`
-    capas.cargaBarra.style.width = `${c.progreso * 100}%`
-    capas.omitir.style.opacity = String(c.opacidadOmitir)
-    capas.omitir.style.pointerEvents = c.opacidadOmitir > 0 ? 'auto' : 'none'
+    capas.linea.style.transform = `scaleX(${lineaActual.escala})`
+    capas.linea.style.opacity = String(lineaActual.opacidad)
+    capas.reticula.style.clipPath = `circle(${capasActuales.radioReticula}px at ${centro.x}px ${centro.y}px)`
+    capas.reticula.style.opacity = String(capasActuales.opacidadReticula)
+    capas.sombra.style.opacity = String(capasActuales.opacidadSombra)
+    capas.barrido.style.opacity = String(capasActuales.opacidadBarrido)
+    capas.registro.style.opacity = String(capasActuales.opacidadRegistro)
+    capas.carga.style.opacity = String(capasActuales.opacidadCarga)
+    capas.cargaNumero.textContent = `${Math.round(capasActuales.progreso * 100)}%`
+    capas.cargaBarra.style.width = `${capasActuales.progreso * 100}%`
+    capas.omitir.style.opacity = String(capasActuales.opacidadOmitir)
+    capas.omitir.style.pointerEvents = capasActuales.opacidadOmitir > 0 ? 'auto' : 'none'
 
-    const beat = (intro.leerBeat() ?? beatSimulado(t)) * envolventeBeat(t)
-    intro.volumen(c.volumen)
+    const beat = (intro.leerBeat() ?? beatSimulado(segundos)) * envolventeBeat(segundos)
+    intro.volumen(capasActuales.volumen)
     capas.brillo.style.opacity = String(beat * 0.22)
-    escribirArranque({ activo: true, progreso: c.progreso, beat, barras: c.barras })
+    escribirArranque({ activo: true, progreso: capasActuales.progreso, beat, barras: capasActuales.barras })
 
-    dibujarRegistro(t, t)
-    desplegar(t)
+    dibujarRegistro(segundos, segundos)
+    desplegar(segundos)
 
-    if (t >= MOMENTOS.SALUDO && !avisados.saludo) {
+    if (segundos >= MOMENTOS.SALUDO && !avisados.saludo) {
       avisados.saludo = true
       alSaludar()
     }
-    if (t >= MOMENTOS.FIN && !avisados.fin) {
+    if (segundos >= MOMENTOS.FIN && !avisados.fin) {
       avisados.fin = true
       alTerminar()
     }
@@ -206,7 +206,7 @@ export function montarAnimacion({ capas, lienzo, intro, lineas, clases, alSaluda
   return function detener() {
     cancelAnimationFrame(cuadro)
     elementos.forEach(limpiarPanel)
-    nodos.forEach((n) => n.fila.remove())
+    nodos.forEach((nodo) => nodo.fila.remove())
     escribirArranque(null)
   }
 }

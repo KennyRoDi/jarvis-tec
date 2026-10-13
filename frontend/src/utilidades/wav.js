@@ -24,24 +24,24 @@ export function remuestrear(muestras, origen, destino = FRECUENCIA_WAV) {
   const razon = origen / destino
   const largo = Math.floor(muestras.length / razon)
   const salida = new Float32Array(largo)
-  for (let i = 0; i < largo; i++) {
+  for (let indice = 0; indice < largo; indice++) {
     if (razon > 1) {
-      const desde = Math.floor(i * razon)
-      const hasta = Math.min(muestras.length, Math.floor((i + 1) * razon))
+      const desde = Math.floor(indice * razon)
+      const hasta = Math.min(muestras.length, Math.floor((indice + 1) * razon))
       let suma = 0
-      for (let j = desde; j < hasta; j++) suma += muestras[j]
-      salida[i] = suma / Math.max(1, hasta - desde)
+      for (let posicion = desde; posicion < hasta; posicion++) suma += muestras[posicion]
+      salida[indice] = suma / Math.max(1, hasta - desde)
     } else {
-      const posicion = i * razon
+      const posicion = indice * razon
       const base = Math.floor(posicion)
       const siguiente = Math.min(base + 1, muestras.length - 1)
-      salida[i] = muestras[base] + (muestras[siguiente] - muestras[base]) * (posicion - base)
+      salida[indice] = muestras[base] + (muestras[siguiente] - muestras[base]) * (posicion - base)
     }
   }
   return salida
 }
 
-const escribirTexto = (vista, desde, texto) => [...texto].forEach((letra, i) => vista.setUint8(desde + i, letra.charCodeAt(0)))
+const escribirTexto = (vista, desde, texto) => [...texto].forEach((letra, indice) => vista.setUint8(desde + indice, letra.charCodeAt(0)))
 
 /** WAV PCM 16 bits mono (little endian) a partir de muestras en −1…1. Devuelve un ArrayBuffer. */
 export function codificarWav(muestras, frecuencia = FRECUENCIA_WAV) {
@@ -61,12 +61,12 @@ export function codificarWav(muestras, frecuencia = FRECUENCIA_WAV) {
   vista.setUint16(34, 16, true) // bits por muestra
   escribirTexto(vista, 36, 'data')
   vista.setUint32(40, bytesDatos, true)
-  muestras.forEach((muestra, i) => {
-    const v = Math.max(-1, Math.min(1, muestra))
-    vista.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true)
+  muestras.forEach((muestra, indice) => {
+    const acotada = Math.max(-1, Math.min(1, muestra))
+    vista.setInt16(44 + indice * 2, acotada < 0 ? acotada * 0x8000 : acotada * 0x7fff, true)
   })
   return buffer
 }
 
-/** Duración en ms de `n` muestras a `frecuencia`. */
-export const duracionMs = (n, frecuencia) => (n / frecuencia) * 1000
+/** Duración en ms de `cantidadMuestras` muestras a `frecuencia`. */
+export const duracionMs = (cantidadMuestras, frecuencia) => (cantidadMuestras / frecuencia) * 1000

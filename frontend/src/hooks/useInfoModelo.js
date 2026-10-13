@@ -39,8 +39,8 @@ export function cargarInfo(slug) {
 }
 
 export function useInfoModelo(slug) {
-  const info = useStore((s) => (slug ? s.infoModelos[slug] : null))
-  const enLinea = useStore((s) => s.conexion === CONEXION.EN_LINEA)
+  const info = useStore((estado) => (slug ? estado.infoModelos[slug] : null))
+  const enLinea = useStore((estado) => estado.conexion === CONEXION.EN_LINEA)
 
   useEffect(() => {
     if (!slug || !enLinea || enCurso.has(slug)) return

@@ -51,24 +51,24 @@ export const useStore = create((set, get) => ({
   /** /info por slug: { estado: 'cargando' | 'listo' | 'error', datos, error } */
   infoModelos: {},
   setModelos: (modelos) =>
-    set((s) => ({
+    set((estado) => ({
       modelos,
       slugSeleccionado:
-        s.slugSeleccionado ?? (modelos.find((m) => m.entrenado) ?? modelos[0])?.slug ?? null,
+        estado.slugSeleccionado ?? (modelos.find((candidato) => candidato.entrenado) ?? modelos[0])?.slug ?? null,
     })),
   setCargandoModelos: (cargandoModelos) => set({ cargandoModelos }),
   seleccionarModelo: (slugSeleccionado) => set({ slugSeleccionado }),
-  setInfoModelo: (slug, info) => set((s) => ({ infoModelos: { ...s.infoModelos, [slug]: info } })),
+  setInfoModelo: (slug, info) => set((estado) => ({ infoModelos: { ...estado.infoModelos, [slug]: info } })),
 
   // Formularios por slug: { valores, errores }. Se conservan al cambiar de modelo.
   formularios: {},
   setFormulario: (slug, cambios) =>
-    set((s) => ({ formularios: { ...s.formularios, [slug]: { valores: {}, errores: {}, ...s.formularios[slug], ...cambios } } })),
+    set((estado) => ({ formularios: { ...estado.formularios, [slug]: { valores: {}, errores: {}, ...estado.formularios[slug], ...cambios } } })),
   setValorCampo: (slug, nombre, valor) =>
-    set((s) => {
-      const actual = s.formularios[slug] ?? { valores: {}, errores: {} }
+    set((estado) => {
+      const actual = estado.formularios[slug] ?? { valores: {}, errores: {} }
       const { [nombre]: _corregido, ...errores } = actual.errores
-      return { formularios: { ...s.formularios, [slug]: { valores: { ...actual.valores, [nombre]: valor }, errores } } }
+      return { formularios: { ...estado.formularios, [slug]: { valores: { ...actual.valores, [nombre]: valor }, errores } } }
     }),
 
   // Cámara y emoción (SPEC §8, flujo 1)
@@ -78,10 +78,10 @@ export const useStore = create((set, get) => ({
   emocion: null,
   /** estado: 'inactivo' | 'activo' | 'desarrollo' (501) | 'cuota' (502 de Gemini); proximo: ms de época o null. */
   analisis: { estado: 'inactivo', proximo: null },
-  setCamara: (cambios) => set((s) => ({ camara: { ...s.camara, ...cambios } })),
-  setMicrofono: (cambios) => set((s) => ({ microfono: { ...s.microfono, ...cambios } })),
+  setCamara: (cambios) => set((estado) => ({ camara: { ...estado.camara, ...cambios } })),
+  setMicrofono: (cambios) => set((estado) => ({ microfono: { ...estado.microfono, ...cambios } })),
   setEmocion: (emocion) => set({ emocion }),
-  setAnalisis: (cambios) => set((s) => ({ analisis: { ...s.analisis, ...cambios } })),
+  setAnalisis: (cambios) => set((estado) => ({ analisis: { ...estado.analisis, ...cambios } })),
 
   // Comando, respuesta e historial
   /** Texto del campo de comando (las sugerencias de «PRUEBA CON» lo llenan). */
@@ -94,10 +94,10 @@ export const useStore = create((set, get) => ({
   respuesta: null,
   historial: [],
   setRespuesta: (respuesta) => set({ respuesta }),
-  agregarHistorial: (entrada) => set((s) => ({ historial: [{ id: siguienteId++, ...entrada }, ...s.historial] })),
+  agregarHistorial: (entrada) => set((estado) => ({ historial: [{ id: siguienteId++, ...entrada }, ...estado.historial] })),
 
   // Aviso (toast) en la zona del núcleo
   aviso: null,
   mostrarAviso: (texto, tono = 'ambar') => set({ aviso: { id: siguienteId++, texto, tono } }),
-  cerrarAviso: (id) => set((s) => (s.aviso?.id === id ? { aviso: null } : {})),
+  cerrarAviso: (id) => set((estado) => (estado.aviso?.id === id ? { aviso: null } : {})),
 }))

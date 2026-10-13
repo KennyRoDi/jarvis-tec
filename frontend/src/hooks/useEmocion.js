@@ -19,7 +19,7 @@ function capturarFrame(video, lienzo) {
 }
 
 export function useEmocion(videoRef) {
-  const activa = useStore((s) => s.camara.permiso === 'concedido' && s.camara.ancho != null)
+  const activa = useStore((estado) => estado.camara.permiso === 'concedido' && estado.camara.ancho != null)
 
   useEffect(() => {
     if (!activa) return undefined
@@ -28,13 +28,13 @@ export function useEmocion(videoRef) {
     const quitarCaptura = registrarCaptura(() => capturarFrame(videoRef.current, lienzo))
     let temporizador
 
-    const programar = (ms) => {
+    const programar = (milisegundos) => {
       if (analisisPausado()) {
         setAnalisis({ proximo: null })
         return
       }
-      setAnalisis({ estado: ESTADOS_ANALISIS.ACTIVO, proximo: Date.now() + ms })
-      temporizador = setTimeout(ciclo, ms)
+      setAnalisis({ estado: ESTADOS_ANALISIS.ACTIVO, proximo: Date.now() + milisegundos })
+      temporizador = setTimeout(ciclo, milisegundos)
     }
     async function ciclo() {
       if (!document.hidden) await analizarEmocion()

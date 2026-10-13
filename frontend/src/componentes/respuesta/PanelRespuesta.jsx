@@ -7,22 +7,22 @@ import { numeroModelo } from '../../utilidades/formato'
 import { Panel } from '../comunes/Panel'
 import { BarrasProbabilidad } from './BarrasProbabilidad'
 import { Historial } from './Historial'
-import estilos from './PanelRespuesta.module.css'
+import ESTILOS from './PanelRespuesta.module.css'
 
 const MAXIMO_TITULAR = 90
 
 /** «PRUEBA CON» de un comando no reconocido (SPEC §6): clic = copiar la sugerencia al campo de comando. */
 function Sugerencias({ sugerencias }) {
-  const setComando = useStore((s) => s.setComandoBorrador)
+  const setComando = useStore((estado) => estado.setComandoBorrador)
   const usar = (texto) => {
     setComando(texto)
     document.getElementById('campo-comando')?.focus()
   }
   return (
-    <div className={estilos.sugerencias}>
-      <span className={estilos.pruebaCon}>PRUEBA CON</span>
+    <div className={ESTILOS.sugerencias}>
+      <span className={ESTILOS.pruebaCon}>PRUEBA CON</span>
       {sugerencias.map((texto) => (
-        <button key={texto} type="button" className={estilos.sugerencia} onClick={() => usar(texto)}>
+        <button key={texto} type="button" className={ESTILOS.sugerencia} onClick={() => usar(texto)}>
           › {texto}
         </button>
       ))}
@@ -31,26 +31,26 @@ function Sugerencias({ sugerencias }) {
 }
 
 export function PanelRespuesta() {
-  const respuesta = useStore((s) => s.respuesta)
-  const id = useStore((s) => s.modelos.find((m) => m.slug === respuesta?.slug)?.id)
+  const respuesta = useStore((estado) => estado.respuesta)
+  const id = useStore((estado) => estado.modelos.find((candidato) => candidato.slug === respuesta?.slug)?.id)
   const largo = respuesta && respuesta.texto.length > MAXIMO_TITULAR
   const origen = respuesta && (id != null ? `${numeroModelo(id)} · ${respuesta.nombre}` : respuesta.nombre)
 
   return (
-    <Panel corte="a" titulo="RESPUESTA" meta={respuesta?.hora} interiorClassName={estilos.interior} data-despliegue="8">
+    <Panel corte="a" titulo="RESPUESTA" meta={respuesta?.hora} interiorClassName={ESTILOS.interior} data-despliegue="8">
       {respuesta && (
-        <p className={`${estilos.origen} dos-lineas`} title={origen}>
+        <p className={`${ESTILOS.origen} dos-lineas`} title={origen}>
           {origen}
         </p>
       )}
-      <div className={estilos.cuerpo}>
-        {!respuesta && <p className={`${estilos.titular} ${estilos.vacio}`}>Sin respuestas todavía.</p>}
+      <div className={ESTILOS.cuerpo}>
+        {!respuesta && <p className={`${ESTILOS.titular} ${ESTILOS.vacio}`}>Sin respuestas todavía.</p>}
         {respuesta && (
           <>
-            <p className={estilos.titular} data-aviso={respuesta.aviso}>
+            <p className={ESTILOS.titular} data-aviso={respuesta.aviso}>
               {largo ? respuesta.corto : respuesta.texto}
             </p>
-            {largo && <p className={estilos.detalle}>{respuesta.texto}</p>}
+            {largo && <p className={ESTILOS.detalle}>{respuesta.texto}</p>}
             {respuesta.probabilidades && (
               <BarrasProbabilidad probabilidades={respuesta.probabilidades} prediccion={respuesta.prediccion} />
             )}

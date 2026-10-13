@@ -629,6 +629,10 @@ desarrollador lo copia a mano. Sin él, la intro corre en silencio.
 - Cámara y micrófono: en Linux los concede `backend/core/escritorio.py` (verificado). **En Windows (WebView2)
   está sin verificar**: lo verificará el compañero (acordado el 2026-10-09); registrar el resultado aquí.
 - Nada de números quemados (§8), ningún formulario escrito a mano por modelo, nombres en español.
+- **Nombres descriptivos**: los CSS Modules se importan como `ESTILOS` (`import ESTILOS from './Panel.module.css'`; si un
+  componente usa dos, `ESTILOS_REGISTRO`), y ninguna variable, parámetro ni función se llama con una o dos letras ni con
+  abreviaturas (`estado` y no `s` en los selectores de zustand, `evento` y no `e`, `indice` y no `i`, `centroX` y no `cx`,
+  `contexto` y no `ctx`). Se exceptúan `id` y los nombres de bibliotecas (`it`, `vi`, `ref`).
 - Antes de cerrar cada fase: `npm run lint`, `npm run build` y `npm test` sin errores, y revisión a 960×600, 1280×800 y 1920×1080 con
   mocks contra `_diseno/JarvisTEC.dc.html` con los mismos parámetros de URL.
 

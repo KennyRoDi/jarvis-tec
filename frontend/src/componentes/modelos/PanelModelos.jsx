@@ -5,13 +5,13 @@ import { useStore } from '../../estado/store'
 import { Panel } from '../comunes/Panel'
 import { MetricasModelo } from './MetricasModelo'
 import { TarjetaModelo } from './TarjetaModelo'
-import estilos from './PanelModelos.module.css'
+import ESTILOS from './PanelModelos.module.css'
 
 export function PanelModelos() {
-  const modelos = useStore((s) => s.modelos)
-  const cargando = useStore((s) => s.cargandoModelos)
-  const seleccionado = useStore((s) => s.slugSeleccionado)
-  const seleccionar = useStore((s) => s.seleccionarModelo)
+  const modelos = useStore((estado) => estado.modelos)
+  const cargando = useStore((estado) => estado.cargandoModelos)
+  const seleccionado = useStore((estado) => estado.slugSeleccionado)
+  const seleccionar = useStore((estado) => estado.seleccionarModelo)
   const lista = useRef(null)
 
   // Lleva la tarjeta seleccionada a la vista (p. ej. al elegirla por voz). Se ajusta solo la lista:
@@ -26,18 +26,18 @@ export function PanelModelos() {
     else if (abajo > contenedor.scrollTop + contenedor.clientHeight) contenedor.scrollTop = abajo - contenedor.clientHeight
   }, [seleccionado, modelos])
 
-  const entrenados = modelos.filter((m) => m.entrenado).length
+  const entrenados = modelos.filter((modelo) => modelo.entrenado).length
   const pendientes = modelos.length - entrenados
   const meta = modelos.length ? (
     <>
       {entrenados} ENTRENADOS
-      {pendientes > 0 && <span className={estilos.pendientes}> · {pendientes} PENDIENTES</span>}
+      {pendientes > 0 && <span className={ESTILOS.pendientes}> · {pendientes} PENDIENTES</span>}
     </>
   ) : null
 
   return (
-    <Panel corte="b" titulo="MODELOS" meta={meta} className={estilos.panel} interiorClassName={estilos.interior} data-despliegue="7">
-      <div ref={lista} className={estilos.lista}>
+    <Panel corte="b" titulo="MODELOS" meta={meta} className={ESTILOS.panel} interiorClassName={ESTILOS.interior} data-despliegue="7">
+      <div ref={lista} className={ESTILOS.lista}>
         {modelos.map((modelo) => (
           <TarjetaModelo
             key={modelo.slug}
@@ -48,7 +48,7 @@ export function PanelModelos() {
             <MetricasModelo modelo={modelo} />
           </TarjetaModelo>
         ))}
-        {!modelos.length && <p className={estilos.vacio}>{cargando ? 'CARGANDO MODELOS…' : 'SIN MODELOS'}</p>}
+        {!modelos.length && <p className={ESTILOS.vacio}>{cargando ? 'CARGANDO MODELOS…' : 'SIN MODELOS'}</p>}
       </div>
     </Panel>
   )

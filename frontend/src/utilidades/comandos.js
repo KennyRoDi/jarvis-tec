@@ -8,11 +8,11 @@ export const PALABRA_ACTIVACION = 'JarvisTEC'
  * sean siempre las mismas). Cada una es «JarvisTEC <primer comando del modelo>».
  */
 export function sugerenciasDeComandos(modelos, { cantidad = 2, desde = 0 } = {}) {
-  const candidatos = (modelos ?? []).filter((m) => m.entrenado && m.comandos?.length)
+  const candidatos = (modelos ?? []).filter((modelo) => modelo.entrenado && modelo.comandos?.length)
   if (!candidatos.length) return []
   const total = Math.min(cantidad, candidatos.length)
-  return Array.from({ length: total }, (_, i) => {
-    const modelo = candidatos[(desde + i) % candidatos.length]
+  return Array.from({ length: total }, (_, indice) => {
+    const modelo = candidatos[(desde + indice) % candidatos.length]
     return `${PALABRA_ACTIVACION} ${modelo.comandos[0]}`
   })
 }

@@ -1,6 +1,6 @@
 // Formato de valores para mostrar en la interfaz. Funciones puras.
 
-const dosDigitos = (n) => String(n).padStart(2, '0')
+const dosDigitos = (numero) => String(numero).padStart(2, '0')
 
 /** Hora local en formato HH:MM:SS. */
 export function formatearHora(fecha) {

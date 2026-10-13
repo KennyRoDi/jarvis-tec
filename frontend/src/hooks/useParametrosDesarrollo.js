@@ -10,17 +10,17 @@ import { numeroModelo } from '../utilidades/formato'
 const PARAMETROS = import.meta.env.DEV ? leerParametrosDesarrollo(window.location.search) : {}
 
 export function useParametrosDesarrollo() {
-  const modelos = useStore((s) => s.modelos)
-  const slug = useStore((s) => s.slugSeleccionado)
-  const infoLista = useStore((s) => s.infoModelos[s.slugSeleccionado]?.estado === 'listo')
-  const enReposo = useStore((s) => s.nucleo === ESTADOS.REPOSO)
+  const modelos = useStore((estado) => estado.modelos)
+  const slug = useStore((estado) => estado.slugSeleccionado)
+  const infoLista = useStore((estado) => estado.infoModelos[estado.slugSeleccionado]?.estado === 'listo')
+  const enReposo = useStore((estado) => estado.nucleo === ESTADOS.REPOSO)
   const hecho = useRef({ seleccion: false, ejecucion: false })
 
   useEffect(() => {
     if (!PARAMETROS.modelo || hecho.current.seleccion || !modelos.length) return
     hecho.current.seleccion = true
     const buscado = String(PARAMETROS.modelo).padStart(2, '0')
-    const modelo = modelos.find((m) => numeroModelo(m.id) === buscado)
+    const modelo = modelos.find((candidato) => numeroModelo(candidato.id) === buscado)
     if (modelo) useStore.getState().seleccionarModelo(modelo.slug)
   }, [modelos])
 

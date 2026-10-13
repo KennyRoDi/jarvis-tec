@@ -6,23 +6,23 @@ import { AvisoDesconexion } from './AvisoDesconexion'
 import { Nucleo } from './Nucleo'
 import { PieNucleo } from './PieNucleo'
 import { Telemetria } from './Telemetria'
-import estilos from './ZonaNucleo.module.css'
+import ESTILOS from './ZonaNucleo.module.css'
 
 export function ZonaNucleo() {
   useAtajosEstado()
 
   return (
-    <section className={estilos.zona} aria-label="Núcleo de JARVIS">
-      <div className={estilos.marco} aria-hidden="true" data-despliegue="0">
-        <span className={estilos.esquina} data-pos="si" />
-        <span className={estilos.esquina} data-pos="sd" />
-        <span className={estilos.esquina} data-pos="ii" />
-        <span className={estilos.esquina} data-pos="id" />
+    <section className={ESTILOS.zona} aria-label="Núcleo de JARVIS">
+      <div className={ESTILOS.marco} aria-hidden="true" data-despliegue="0">
+        <span className={ESTILOS.esquina} data-pos="si" />
+        <span className={ESTILOS.esquina} data-pos="sd" />
+        <span className={ESTILOS.esquina} data-pos="ii" />
+        <span className={ESTILOS.esquina} data-pos="id" />
       </div>
-      <div className={estilos.cabecera} data-despliegue="3">
-        <span className={estilos.rotulo}>NÚCLEO // N-01</span>
+      <div className={ESTILOS.cabecera} data-despliegue="3">
+        <span className={ESTILOS.rotulo}>NÚCLEO // N-01</span>
       </div>
-      <div className={estilos.area}>
+      <div className={ESTILOS.area}>
         <Nucleo />
         <Telemetria />
         <AvisoDesconexion />

@@ -16,7 +16,7 @@ import { decir, horaActual, informarError } from './respuestas'
  */
 export async function ejecutarModelo(slug, { comando, prefacio } = {}) {
   const estado = useStore.getState()
-  const modelo = estado.modelos.find((m) => m.slug === slug)
+  const modelo = estado.modelos.find((candidato) => candidato.slug === slug)
   const info = estado.infoModelos[slug]?.datos
   if (!modelo || !info || !aceptaEntrada(estado.nucleo)) return
   if (!formularioValido(slug)) return
@@ -44,7 +44,7 @@ export function formularioValido(slug) {
  */
 export async function predecirYResponder(turno, slug, { comando, prefacio } = {}) {
   const estado = useStore.getState()
-  const modelo = estado.modelos.find((m) => m.slug === slug)
+  const modelo = estado.modelos.find((candidato) => candidato.slug === slug)
   const campos = camposDesdeEsquema(estado.infoModelos[slug]?.datos?.esquema_entrada)
   const valores = estado.formularios[slug]?.valores ?? {}
   const textoComando = comando ?? `Ejecutar «${modelo.nombre}»`

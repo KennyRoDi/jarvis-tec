@@ -17,10 +17,10 @@ let enCurso = null
 let avisoVisionMostrado = false
 
 /** Registra la función que devuelve el frame actual como Blob JPEG (o null). Devuelve la función para quitarla. */
-export function registrarCaptura(fn) {
-  capturar = fn
+export function registrarCaptura(funcionCaptura) {
+  capturar = funcionCaptura
   return () => {
-    if (capturar === fn) capturar = null
+    if (capturar === funcionCaptura) capturar = null
   }
 }
 

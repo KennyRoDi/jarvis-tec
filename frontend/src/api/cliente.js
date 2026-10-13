@@ -65,18 +65,18 @@ const fuente =
 
 // Latencia de la última llamada (telemetría «LAT» del núcleo).
 let alMedirLatencia = () => {}
-export const observarLatencia = (fn) => {
-  alMedirLatencia = fn
+export const observarLatencia = (alMedir) => {
+  alMedirLatencia = alMedir
 }
-const medida = (fn) => async (...args) => {
+const medida = (peticion) => async (...args) => {
   const inicio = performance.now()
   try {
-    return await fn(...args)
+    return await peticion(...args)
   } finally {
     alMedirLatencia(Math.round(performance.now() - inicio))
   }
 }
-const api = Object.fromEntries(Object.entries(fuente).map(([nombre, fn]) => [nombre, medida(fn)]))
+const api = Object.fromEntries(Object.entries(fuente).map(([nombre, peticion]) => [nombre, medida(peticion)]))
 
 export const {
   salud, listarModelos, infoModelo, predecir, transcribir, interpretarComando, detectarEmocion,

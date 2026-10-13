@@ -58,7 +58,7 @@ export function hablar(texto) {
     enunciado.rate = VELOCIDAD
     enunciado.onend = terminar
     enunciado.onerror = terminar
-    enunciado.onboundary = (e) => e.name === 'word' && origen.palabra()
+    enunciado.onboundary = (evento) => evento.name === 'word' && origen.palabra()
     motor.speak(enunciado)
   })
 }
@@ -75,7 +75,7 @@ function mostrarVoces() {
   if (!voces.length) return
   const { voz, motivo } = elegirVoz(voces, { preferida: PREFERIDA })
   console.log(`[voz] elegida: ${voz ? `${voz.name} (${voz.lang})` : 'ninguna'} · motivo: ${motivo} · tono ${TONO} · velocidad ${VELOCIDAD}`)
-  console.table(voces.map((v) => ({ nombre: v.name, idioma: v.lang, local: v.localService, elegida: v === voz ? '◀' : '' })))
+  console.table(voces.map((vozDisponible) => ({ nombre: vozDisponible.name, idioma: vozDisponible.lang, local: vozDisponible.localService, elegida: vozDisponible === voz ? '◀' : '' })))
 }
 
 // Las voces cargan de forma asíncrona; pedirlas pronto las deja listas para la primera respuesta.

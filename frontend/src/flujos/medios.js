@@ -34,11 +34,11 @@ export function permisoDesdeError(error) {
   }
 }
 
-/** Resuelve con `alVencer` si `promesa` tarda más de `ms`. */
-export function conLimite(promesa, ms, alVencer) {
+/** Resuelve con `alVencer` si `promesa` tarda más de `milisegundos`. */
+export function conLimite(promesa, milisegundos, alVencer) {
   let temporizador
   const limite = new Promise((resolver) => {
-    temporizador = setTimeout(() => resolver(alVencer), ms)
+    temporizador = setTimeout(() => resolver(alVencer), milisegundos)
   })
   return Promise.race([promesa, limite]).finally(() => clearTimeout(temporizador))
 }
@@ -62,10 +62,10 @@ export function liberarStream(tipo) {
 
 /**
  * Comprueba el permiso de `tipo` abriendo su stream, que queda guardado para la sesión. Si el usuario no
- * responde en `ms`, devuelve SIN_RESPUESTA (y el stream se guarda igual si llega después).
+ * responde en `milisegundos`, devuelve SIN_RESPUESTA (y el stream se guarda igual si llega después).
  */
-export async function comprobarPermiso(tipo, ms) {
+export async function comprobarPermiso(tipo, milisegundos) {
   if (!navigator.mediaDevices?.getUserMedia) return PERMISOS.NO_DISPONIBLE
   const pedido = obtenerStream(tipo).then(() => PERMISOS.CONCEDIDO, permisoDesdeError)
-  return conLimite(pedido, ms, PERMISOS.SIN_RESPUESTA)
+  return conLimite(pedido, milisegundos, PERMISOS.SIN_RESPUESTA)
 }

@@ -13,7 +13,7 @@ const SIN_VIDEO = { ancho: null, alto: null, fps: null }
 const CAMARA_DENEGADA_DEV = import.meta.env.DEV && leerParametrosDesarrollo(window.location.search).error === 'camdenied'
 
 export function useCamara(videoRef) {
-  const listo = useStore((s) => s.nucleo !== ESTADOS.APAGADO && s.nucleo !== ESTADOS.ARRANCANDO)
+  const listo = useStore((estado) => estado.nucleo !== ESTADOS.APAGADO && estado.nucleo !== ESTADOS.ARRANCANDO)
   const [intento, setIntento] = useState(0)
 
   useEffect(() => {
@@ -47,5 +47,5 @@ export function useCamara(videoRef) {
     }
   }, [listo, intento, videoRef])
 
-  return { reintentar: () => setIntento((n) => n + 1) }
+  return { reintentar: () => setIntento((intentoAnterior) => intentoAnterior + 1) }
 }

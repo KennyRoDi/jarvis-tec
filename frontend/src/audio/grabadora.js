@@ -73,8 +73,8 @@ async function grabarConWebAudio(contexto, stream) {
 }
 
 function grabarConMediaRecorder(stream) {
-  const tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'].find((t) =>
-    window.MediaRecorder?.isTypeSupported?.(t),
+  const tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'].find((formato) =>
+    window.MediaRecorder?.isTypeSupported?.(formato),
   )
   if (!tipo) throw new Error('El navegador no puede grabar audio.')
   const partes = []

@@ -5,7 +5,7 @@ import { listarModelos, SIN_CONEXION } from '../api/cliente'
 import { CONEXION, useStore } from '../estado/store'
 
 export function useModelos() {
-  const conexion = useStore((s) => s.conexion)
+  const conexion = useStore((estado) => estado.conexion)
 
   useEffect(() => {
     if (conexion !== CONEXION.EN_LINEA) return

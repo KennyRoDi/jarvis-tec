@@ -6,13 +6,13 @@ import { useStore } from '../../estado/store'
 import { enviarTexto } from '../../flujos/comando'
 import { Panel } from '../comunes/Panel'
 import { BotonMicrofono } from './BotonMicrofono'
-import estilos from './BarraComando.module.css'
+import ESTILOS from './BarraComando.module.css'
 
 export function BarraComando() {
-  const comando = useStore((s) => s.comandoBorrador)
-  const setComando = useStore((s) => s.setComandoBorrador)
-  const transcripcion = useStore((s) => s.transcripcion)
-  const ocupado = useStore((s) => !aceptaEntrada(s.nucleo))
+  const comando = useStore((estado) => estado.comandoBorrador)
+  const setComando = useStore((estado) => estado.setComandoBorrador)
+  const transcripcion = useStore((estado) => estado.transcripcion)
+  const ocupado = useStore((estado) => !aceptaEntrada(estado.nucleo))
   const confianza = transcripcion?.confianza ?? null
 
   async function alEnviar(evento) {
@@ -24,37 +24,37 @@ export function BarraComando() {
   }
 
   return (
-    <Panel corte="c" interiorClassName={estilos.interior} data-despliegue="10">
+    <Panel corte="c" interiorClassName={ESTILOS.interior} data-despliegue="10">
       <BotonMicrofono />
-      <span className={estilos.separador} aria-hidden="true" />
-      <form className={estilos.campo} onSubmit={alEnviar}>
-        <span className={estilos.prompt} aria-hidden="true">›</span>
+      <span className={ESTILOS.separador} aria-hidden="true" />
+      <form className={ESTILOS.campo} onSubmit={alEnviar}>
+        <span className={ESTILOS.prompt} aria-hidden="true">›</span>
         <input
           id="campo-comando"
-          className={estilos.entrada}
+          className={ESTILOS.entrada}
           value={comando}
-          onChange={(e) => setComando(e.target.value)}
+          onChange={(evento) => setComando(evento.target.value)}
           placeholder="Escribe un comando… ej. JarvisTEC precio del bitcoin para mañana"
           aria-label="Comando"
           autoComplete="off"
         />
-        <button type="submit" className={estilos.tecla} disabled={ocupado || !comando.trim()}>
+        <button type="submit" className={ESTILOS.tecla} disabled={ocupado || !comando.trim()}>
           ENTER ↵
         </button>
       </form>
-      <span className={estilos.separador} aria-hidden="true" />
-      <div className={estilos.transcripcion}>
-        <div className={estilos.transcripcionCabecera}>
+      <span className={ESTILOS.separador} aria-hidden="true" />
+      <div className={ESTILOS.transcripcion}>
+        <div className={ESTILOS.transcripcionCabecera}>
           <span>TRANSCRIPCIÓN</span>
           <span>
-            CONFIANZA <span className={estilos.valor}>{confianza == null ? '—' : `${Math.round(confianza * 100)}%`}</span>
+            CONFIANZA <span className={ESTILOS.valor}>{confianza == null ? '—' : `${Math.round(confianza * 100)}%`}</span>
           </span>
         </div>
-        <div className={estilos.transcripcionTexto} title={transcripcion?.texto}>
+        <div className={ESTILOS.transcripcionTexto} title={transcripcion?.texto}>
           “{transcripcion?.texto || '…'}”
         </div>
-        <div className={estilos.pista}>
-          <div className={estilos.barra} style={{ width: `${(confianza ?? 0) * 100}%` }} />
+        <div className={ESTILOS.pista}>
+          <div className={ESTILOS.barra} style={{ width: `${(confianza ?? 0) * 100}%` }} />
         </div>
       </div>
     </Panel>
