@@ -4,7 +4,7 @@ EMOCIONES = ("felicidad", "tristeza", "enojo", "sorpresa", "miedo", "desprecio",
 
 
 def neutral() -> dict[str, float]:
-    return {e: (1.0 if e == "neutral" else 0.0) for e in EMOCIONES}
+    return {emocion: (1.0 if emocion == "neutral" else 0.0) for emocion in EMOCIONES}
 
 
 def normalizar(crudos) -> dict[str, float]:
@@ -22,4 +22,4 @@ def normalizar(crudos) -> dict[str, float]:
 
 def dominante(puntajes: dict[str, float]) -> str:
     """La emoción con mayor puntaje; en un empate gana la primera en el orden de EMOCIONES."""
-    return max(EMOCIONES, key=lambda e: puntajes[e])
+    return max(EMOCIONES, key=lambda emocion: puntajes[emocion])

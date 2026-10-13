@@ -45,10 +45,11 @@ def detectar_rostros(contenido: bytes) -> list[dict]:
         raise ApiError(502, "SERVICIO_EXTERNO", "Azure Face no pudo procesar la imagen.",
                        {"proveedor": "azure_face", "status": status}) from error
     rectangulos = [
-        {"x": c.face_rectangle.left, "y": c.face_rectangle.top, "ancho": c.face_rectangle.width, "alto": c.face_rectangle.height}
-        for c in caras
+        {"x": cara.face_rectangle.left, "y": cara.face_rectangle.top, "ancho": cara.face_rectangle.width,
+         "alto": cara.face_rectangle.height}
+        for cara in caras
     ]
-    return sorted(rectangulos, key=lambda r: r["x"])
+    return sorted(rectangulos, key=lambda rectangulo: rectangulo["x"])
 
 
 def detectar_emociones(contenido: bytes) -> list[dict]:
@@ -60,6 +61,10 @@ def detectar_emociones(contenido: bytes) -> list[dict]:
     clasificados = gemini.puntajes_de_rostros(contenido, rectangulos[: gemini.MAXIMO_ROSTROS])
     puntajes = clasificados + [neutral()] * (len(rectangulos) - len(clasificados))
     return [
-        {"rectangulo": r, "emocion_dominante": dominante(p), "puntajes": {e: p[e] for e in EMOCIONES}}
-        for r, p in zip(rectangulos, puntajes)
+        {
+            "rectangulo": rectangulo,
+            "emocion_dominante": dominante(puntajes_rostro),
+            "puntajes": {emocion: puntajes_rostro[emocion] for emocion in EMOCIONES},
+        }
+        for rectangulo, puntajes_rostro in zip(rectangulos, puntajes)
     ]

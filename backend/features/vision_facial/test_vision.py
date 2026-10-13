@@ -66,7 +66,7 @@ def test_normalizar_recorta_completa_y_neutraliza():
         "miedo": 0.0, "desprecio": 0.0, "disgusto": 0.0, "neutral": 0.0,
     }
     for vacio in ({}, None, [], {"felicidad": 0, "neutral": 0}, {"felicidad": float("nan")}):
-        assert normalizar(vacio) == {e: (1.0 if e == "neutral" else 0.0) for e in EMOCIONES}
+        assert normalizar(vacio) == {emocion: (1.0 if emocion == "neutral" else 0.0) for emocion in EMOCIONES}
 
 
 def test_dominante_es_el_maximo():
@@ -141,18 +141,18 @@ def test_cero_rostros_no_llama_a_gemini(cliente, servicios):
 
 
 def test_cuatro_rostros_una_sola_solicitud_de_tres(cliente, servicios):
-    servicios.rostros = [{"x": x, "y": 50, "ancho": 60, "alto": 60} for x in (10, 150, 300, 450)]
+    servicios.rostros = [{"x": izquierda, "y": 50, "ancho": 60, "alto": 60} for izquierda in (10, 150, 300, 450)]
     servicios.gemini.respuesta = [{"tristeza": 0.8}, {"enojo": 0.7}, {"sorpresa": 0.9}]
     cuerpo = enviar(cliente).json()
     assert cuerpo["cantidad"] == 4
-    assert [r["emocion_dominante"] for r in cuerpo["rostros"]] == ["tristeza", "enojo", "sorpresa", "neutral"]
+    assert [rostro["emocion_dominante"] for rostro in cuerpo["rostros"]] == ["tristeza", "enojo", "sorpresa", "neutral"]
     assert cuerpo["rostros"][3]["puntajes"]["neutral"] == 1.0
     assert len(servicios.gemini.solicitudes) == 1
     assert len(servicios.gemini.solicitudes[0]["contents"]) == 1 + 3
 
 
 def test_respuesta_incompleta_o_fuera_de_rango(cliente, servicios):
-    servicios.rostros = [{"x": x, "y": 50, "ancho": 60, "alto": 60} for x in (10, 200)]
+    servicios.rostros = [{"x": izquierda, "y": 50, "ancho": 60, "alto": 60} for izquierda in (10, 200)]
     servicios.gemini.respuesta = [{"felicidad": 3, "miedo": -1}]  # falta el segundo rostro y faltan claves
     rostros = enviar(cliente).json()["rostros"]
     assert rostros[0]["puntajes"]["felicidad"] == 1.0
@@ -208,15 +208,15 @@ def test_error_de_azure_es_502(cliente, assert_error, monkeypatch):
 def test_azure_ordena_de_izquierda_a_derecha_y_sin_atributos(monkeypatch):
     llamada = {}
 
-    def cara(x):
-        return SimpleNamespace(face_rectangle=SimpleNamespace(left=x, top=5, width=30, height=40))
+    def cara(izquierda):
+        return SimpleNamespace(face_rectangle=SimpleNamespace(left=izquierda, top=5, width=30, height=40))
 
     def detectar(imagen, **opciones):
         llamada.update(opciones)
         return [cara(300), cara(20), cara(150)]
 
     monkeypatch.setattr(azure_face, "_cliente_face", lambda: SimpleNamespace(face=SimpleNamespace(detect_with_stream=detectar)))
-    assert [r["x"] for r in azure_face.detectar_rostros(b"jpg")] == [20, 150, 300]
+    assert [rostro["x"] for rostro in azure_face.detectar_rostros(b"jpg")] == [20, 150, 300]
     assert llamada["return_face_id"] is False
     assert llamada["return_face_attributes"] is None
     assert llamada["detection_model"] == "detection_03"
@@ -229,7 +229,7 @@ def test_gemini_real_con_recorte_de_muestra():
     contenido = (MUESTRAS / "rostro.jpg").read_bytes()
     puntajes = gemini.puntajes_de_rostros(contenido, [ROSTRO_MUESTRA])[0]
     assert list(puntajes) == list(EMOCIONES)
-    assert all(0 <= v <= 1 for v in puntajes.values())
+    assert all(0 <= puntaje <= 1 for puntaje in puntajes.values())
     assert any(puntajes.values())
 
 

@@ -46,12 +46,12 @@ def cliente_gemini(clave: str):
 
 def recortar(imagen: Image.Image, rectangulo: dict, margen: float = MARGEN) -> bytes:
     """JPEG del rostro con `margen` de cada lado (proporcional al tamaño del rostro), sin salirse de la imagen."""
-    dx, dy = rectangulo["ancho"] * margen, rectangulo["alto"] * margen
+    margen_x, margen_y = rectangulo["ancho"] * margen, rectangulo["alto"] * margen
     caja = (
-        max(0, round(rectangulo["x"] - dx)),
-        max(0, round(rectangulo["y"] - dy)),
-        min(imagen.width, round(rectangulo["x"] + rectangulo["ancho"] + dx)),
-        min(imagen.height, round(rectangulo["y"] + rectangulo["alto"] + dy)),
+        max(0, round(rectangulo["x"] - margen_x)),
+        max(0, round(rectangulo["y"] - margen_y)),
+        min(imagen.width, round(rectangulo["x"] + rectangulo["ancho"] + margen_x)),
+        min(imagen.height, round(rectangulo["y"] + rectangulo["alto"] + margen_y)),
     )
     salida = io.BytesIO()
     imagen.crop(caja).convert("RGB").save(salida, format="JPEG", quality=CALIDAD_JPEG)
@@ -63,7 +63,7 @@ def _esquema():
 
     puntajes = types.Schema(
         type=types.Type.OBJECT,
-        properties={e: types.Schema(type=types.Type.NUMBER, minimum=0, maximum=1) for e in EMOCIONES},
+        properties={emocion: types.Schema(type=types.Type.NUMBER, minimum=0, maximum=1) for emocion in EMOCIONES},
         required=list(EMOCIONES),
     )
     return types.Schema(type=types.Type.ARRAY, items=puntajes)
@@ -87,7 +87,8 @@ def puntajes_de_rostros(contenido: bytes, rectangulos: list[dict]) -> list[dict[
         imagen.load()
     except Exception as error:
         raise ApiError(400, "SOLICITUD_INVALIDA", "No se pudo leer la imagen recibida.") from error
-    recortes = [types.Part.from_bytes(data=recortar(imagen, r), mime_type="image/jpeg") for r in rectangulos]
+    recortes = [types.Part.from_bytes(data=recortar(imagen, rectangulo), mime_type="image/jpeg")
+                for rectangulo in rectangulos]
 
     cliente = cliente_gemini(clave)  # referencia viva: si el Client se libera, cierra su conexión
     try:
@@ -105,4 +106,4 @@ def puntajes_de_rostros(contenido: bytes, rectangulos: list[dict]) -> list[dict[
         raise _error_gemini(error) from error
 
     lista = datos if isinstance(datos, list) else []
-    return [normalizar(lista[i] if i < len(lista) else {}) for i in range(len(rectangulos))]
+    return [normalizar(lista[indice] if indice < len(lista) else {}) for indice in range(len(rectangulos))]
