@@ -1,0 +1,52 @@
+.barras {
+  flex: none;
+  margin: 0;
+  padding: 0 0 var(--espacio-10);
+  list-style: none;
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr) auto;
+  gap: var(--espacio-6) var(--espacio-10);
+  align-items: center;
+  font-size: var(--texto-s2);
+}
+
+/* Cada fila aporta sus 3 celdas a la rejilla de la lista: la clase se ve completa (puede ocupar 2 líneas). */
+.fila {
+  display: contents;
+}
+
+.clase {
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.pista {
+  height: 8px;
+  background: var(--cian-a08);
+}
+
+.barra {
+  display: block;
+  height: 100%;
+  background: var(--cian-a28);
+}
+
+.valor {
+  text-align: right;
+  color: var(--color-texto-tenue);
+}
+
+.fila[data-ganadora='true'] .clase {
+  color: var(--color-texto-fuerte);
+  font-weight: 700;
+}
+
+.fila[data-ganadora='true'] .barra {
+  background: var(--color-cian);
+  box-shadow: var(--brillo-barra-prob);
+}
+
+.fila[data-ganadora='true'] .valor {
+  color: var(--color-cian);
+  font-weight: 700;
+}

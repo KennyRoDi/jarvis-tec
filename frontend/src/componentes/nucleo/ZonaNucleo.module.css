@@ -1,0 +1,72 @@
+.zona {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: var(--espacio-6) var(--espacio-4) var(--espacio-4);
+}
+
+.marco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.esquina {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--cian-a50);
+}
+
+.esquina[data-pos='si'] {
+  left: 0;
+  top: 0;
+  border-left-width: 1px;
+  border-top-width: 1px;
+}
+
+.esquina[data-pos='sd'] {
+  right: 0;
+  top: 0;
+  border-right-width: 1px;
+  border-top-width: 1px;
+}
+
+.esquina[data-pos='ii'] {
+  left: 0;
+  bottom: 0;
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.esquina[data-pos='id'] {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.cabecera {
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--espacio-14);
+  min-height: 22px;
+}
+
+.rotulo {
+  font-size: var(--texto-xs2);
+  letter-spacing: var(--espaciado-16);
+  color: var(--color-texto-apagado);
+}
+
+.area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}

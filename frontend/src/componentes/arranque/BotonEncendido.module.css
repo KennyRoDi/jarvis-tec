@@ -1,0 +1,127 @@
+.pantalla {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--color-fondo-ventana);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.boton {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  border-radius: var(--radio-circulo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boton:focus-visible {
+  outline-offset: 6px;
+}
+
+/* 60 marcas menores (cada 6°) y 8 mayores (cada 45°), recortadas a una corona con máscaras radiales */
+.marcasMenores,
+.marcasMayores {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-circulo);
+}
+
+.marcasMenores {
+  background: repeating-conic-gradient(var(--cian-a50) 0 0.7deg, transparent 0.7deg 6deg);
+  mask: radial-gradient(circle, transparent 94px, #000 95px, #000 104px, transparent 105px);
+}
+
+.marcasMayores {
+  background: repeating-conic-gradient(var(--color-cian) 0 1.2deg, transparent 1.2deg 45deg);
+  mask: radial-gradient(circle, transparent 88px, #000 89px, #000 105px, transparent 106px);
+}
+
+.anilloInterior {
+  position: absolute;
+  inset: 26px;
+  border-radius: var(--radio-circulo);
+  border: 1px solid var(--cian-a30);
+}
+
+.nucleo {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radio-circulo);
+  border: 2px solid var(--color-cian);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, var(--cian-a14), rgba(46, 230, 255, 0.02) 70%);
+  animation: pulso 2.4s ease-in-out infinite;
+}
+
+.boton:hover .nucleo {
+  background: radial-gradient(circle, var(--cian-a30), rgba(46, 230, 255, 0.05) 70%);
+}
+
+.icono {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.arco {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-circulo);
+  border: 3px solid var(--color-cian);
+  border-top-color: transparent;
+}
+
+.barra {
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 3px;
+  height: 26px;
+  margin-left: -1.5px;
+  background: var(--color-cian);
+  border-radius: 2px;
+}
+
+.titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: var(--texto-5xl);
+  letter-spacing: var(--espaciado-42);
+  margin-right: calc(-1 * var(--espaciado-42));
+  color: var(--color-texto-fuerte);
+  text-shadow: 0 0 14px var(--cian-a50);
+}
+
+.ayuda {
+  font-size: var(--texto-s);
+  letter-spacing: var(--espaciado-20);
+  color: var(--color-texto-apagado);
+}
+
+/* Brillo y escala ±3.5 % con periodo de 2.4 s, como el pulso del prototipo */
+@keyframes pulso {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(46, 230, 255, 0.2), inset 0 0 8px rgba(46, 230, 255, 0.15);
+  }
+  50% {
+    transform: scale(1.035);
+    box-shadow: 0 0 38px rgba(46, 230, 255, 0.65), inset 0 0 24px rgba(46, 230, 255, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nucleo {
+    animation: none;
+  }
+}

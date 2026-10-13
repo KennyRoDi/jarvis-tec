@@ -1,0 +1,194 @@
+/* Tokens de diseño de JarvisTEC (SPEC §7). Extraídos de _diseno/JarvisTEC.dc.html.
+   Ningún color, fuente o medida del diseño se escribe fuera de este archivo. */
+
+:root {
+  /* Fondos */
+  --color-fondo-ventana: #020406;
+  --color-fondo: #05080d;
+  --color-panel-arriba: #09131d;
+  --color-panel-abajo: #060b12;
+  --color-comando-arriba: #0a1520;
+  --color-tarjeta: rgba(8, 16, 26, 0.6);
+
+  /* Cian */
+  --color-cian: #2ee6ff;
+  --color-cian-claro: #c8fbff;
+  --color-cian-hover: #7ff1ff;
+  --color-cian-oscuro: #1bb7d3;
+  --color-cian-mic: #8ff4ff;
+  --color-cian-mic-oscuro: #14aac6;
+  --color-mic-fondo: #10283a;
+  --color-mic-fondo-oscuro: #071420;
+  --color-tinta: #031015;
+
+  --cian-a03: rgba(46, 230, 255, 0.03);
+  --cian-a035: rgba(46, 230, 255, 0.035);
+  --cian-a04: rgba(46, 230, 255, 0.04);
+  --cian-a07: rgba(46, 230, 255, 0.07);
+  --cian-a08: rgba(46, 230, 255, 0.08);
+  --cian-a09: rgba(46, 230, 255, 0.09);
+  --cian-a10: rgba(46, 230, 255, 0.1);
+  --cian-a12: rgba(46, 230, 255, 0.12);
+  --cian-a13: rgba(46, 230, 255, 0.13);
+  --cian-a14: rgba(46, 230, 255, 0.14);
+  --cian-a15: rgba(46, 230, 255, 0.15);
+  --cian-a16: rgba(46, 230, 255, 0.16);
+  --cian-a18: rgba(46, 230, 255, 0.18);
+  --cian-a20: rgba(46, 230, 255, 0.2);
+  --cian-a22: rgba(46, 230, 255, 0.22);
+  --cian-a25: rgba(46, 230, 255, 0.25);
+  --cian-a28: rgba(46, 230, 255, 0.28);
+  --cian-a30: rgba(46, 230, 255, 0.3);
+  --cian-a35: rgba(46, 230, 255, 0.35);
+  --cian-a40: rgba(46, 230, 255, 0.4);
+  --cian-a45: rgba(46, 230, 255, 0.45);
+  --cian-a50: rgba(46, 230, 255, 0.5);
+  --cian-a55: rgba(46, 230, 255, 0.55);
+  --cian-a60: rgba(46, 230, 255, 0.6);
+  --cian-a70: rgba(46, 230, 255, 0.7);
+  --cian-a75: rgba(46, 230, 255, 0.75);
+
+  /* Texto */
+  --color-texto: #d4f3ff;
+  --color-texto-fuerte: #eafcff;
+  --color-texto-blanco: #f0fcff;
+  --color-texto-marca: #e6faff;
+  --color-texto-claro: #cfe9f5;
+  --color-texto-tarjeta: #b4d7e6;
+  --color-texto-historial: #a9cfdf;
+  --color-texto-nota: #8fb6c7;
+  --color-texto-tenue: #6b93a6;
+  --color-texto-apagado: #4f7587;
+  --color-placeholder: #3f6475;
+  --nota-a35: rgba(143, 182, 199, 0.35);
+
+  /* Advertencia y error */
+  --color-ambar: #ffb547;
+  --color-ambar-tenue: #c99a55;
+  --color-ambar-nombre: #dcbd8e;
+  --color-ambar-nombre-sel: #ffe3b5;
+  --color-ambar-fondo-aviso: rgba(20, 12, 4, 0.88);
+  --ambar-a02: rgba(255, 181, 71, 0.02);
+  --ambar-a03: rgba(255, 181, 71, 0.03);
+  --ambar-a07: rgba(255, 181, 71, 0.07);
+  --ambar-a08: rgba(255, 181, 71, 0.08);
+  --ambar-a13: rgba(255, 181, 71, 0.13);
+  --ambar-a25: rgba(255, 181, 71, 0.25);
+  --ambar-a35: rgba(255, 181, 71, 0.35);
+  --ambar-a45: rgba(255, 181, 71, 0.45);
+  --ambar-a50: rgba(255, 181, 71, 0.5);
+  --ambar-a60: rgba(255, 181, 71, 0.6);
+  --ambar-a80: rgba(255, 181, 71, 0.8);
+  --color-rojo: #ff5a4f;
+  --color-en-vivo: #ff6b5a;
+
+  /* Tipografías */
+  --fuente-titulo: 'Chakra Petch', sans-serif;
+  --fuente-base: 'JetBrains Mono', monospace;
+
+  /* Escala fluida: 1px hasta 1280 px de ancho, crece en línea recta hasta 1.2px a 1920 px (SPEC §7). */
+  --u: clamp(1px, calc(0.6px + 0.03125vw), 1.2px);
+
+  --texto-2xs: calc(8.5 * var(--u));
+  --texto-xs: calc(9 * var(--u));
+  --texto-xs2: calc(9.5 * var(--u));
+  --texto-s: calc(10 * var(--u));
+  --texto-s2: calc(10.5 * var(--u));
+  --texto-m: calc(11 * var(--u));
+  --texto-m2: calc(11.5 * var(--u));
+  --texto-base: calc(12 * var(--u));
+  --texto-base2: calc(12.5 * var(--u));
+  --texto-l: calc(13 * var(--u));
+  --texto-xl: calc(14 * var(--u));
+  --texto-2xl: calc(16 * var(--u));
+  --texto-3xl: calc(17 * var(--u));
+  --texto-4xl: calc(19 * var(--u));
+  --texto-5xl: calc(22 * var(--u));
+  --texto-titular: calc(30 * var(--u));
+  --texto-gigante: calc(64 * var(--u));
+
+  --espaciado-04: 0.04em;
+  --espaciado-10: 0.1em;
+  --espaciado-12: 0.12em;
+  --espaciado-14: 0.14em;
+  --espaciado-16: 0.16em;
+  --espaciado-18: 0.18em;
+  --espaciado-20: 0.2em;
+  --espaciado-24: 0.24em;
+  --espaciado-30: 0.3em;
+  --espaciado-42: 0.42em;
+
+  /* Espacios */
+  --espacio-2: calc(2 * var(--u));
+  --espacio-3: calc(3 * var(--u));
+  --espacio-4: calc(4 * var(--u));
+  --espacio-5: calc(5 * var(--u));
+  --espacio-6: calc(6 * var(--u));
+  --espacio-7: calc(7 * var(--u));
+  --espacio-8: calc(8 * var(--u));
+  --espacio-9: calc(9 * var(--u));
+  --espacio-10: calc(10 * var(--u));
+  --espacio-11: calc(11 * var(--u));
+  --espacio-12: calc(12 * var(--u));
+  --espacio-14: calc(14 * var(--u));
+  --espacio-16: calc(16 * var(--u));
+  --espacio-18: calc(18 * var(--u));
+  --espacio-20: calc(20 * var(--u));
+  --espacio-22: calc(22 * var(--u));
+
+  /* Medidas de la pantalla y zonas (rejilla fluida, SPEC «Zonas de la pantalla») */
+  --ventana-ancho-minimo: 960px;
+  --ventana-alto-minimo: 600px;
+  --columna-izquierda: 24%;
+  --columna-izquierda-min: 300px;
+  --columna-derecha: 28%;
+  --columna-derecha-min: 340px;
+  --formulario-min: 200px;
+  --respuesta-min: 160px;
+  --alto-barra-superior: 30px;
+  --alto-barra-comando: 96px;
+  --alto-cabecera-panel: 30px;
+  --alto-video: clamp(120px, 21.25vh, 260px); /* 170 px a 800 de alto */
+  --alto-campo: 30px;
+  --alto-boton: 40px;
+  --tam-reticula: 40px;
+  --tam-mic: 62px;
+  --tam-anillo-mic: 76px;
+
+  /* Esquinas cortadas (el diseño casi no usa radios) */
+  --corte-panel: 14px;
+  --corte-panel-interior: 13px;
+  --corte-boton: 10px;
+  --corte-tarjeta: 8px;
+  --radio-circulo: 50%;
+
+  /* Sombras y brillos */
+  --brillo-punto: 0 0 6px currentColor;
+  --brillo-marca: 0 0 8px rgba(46, 230, 255, 0.7);
+  --brillo-titulo: 0 0 18px rgba(46, 230, 255, 0.55);
+  --brillo-boton: 0 0 20px rgba(46, 230, 255, 0.35);
+  --brillo-barra: 0 0 6px #2ee6ff;
+  --brillo-barra-prob: 0 0 8px rgba(46, 230, 255, 0.6);
+  --brillo-texto-cian: 0 0 6px rgba(46, 230, 255, 0.6);
+  --brillo-texto-ambar: 0 0 6px rgba(255, 181, 71, 0.6);
+  --brillo-mic: 0 0 14px rgba(46, 230, 255, 0.25), inset 0 0 12px rgba(46, 230, 255, 0.2);
+  --brillo-mic-activo: 0 0 34px rgba(46, 230, 255, 0.85), 0 0 0 8px rgba(46, 230, 255, 0.12);
+
+  /* Degradados */
+  --degradado-panel: linear-gradient(180deg, var(--color-panel-arriba), var(--color-panel-abajo));
+  --degradado-comando: linear-gradient(180deg, var(--color-comando-arriba), var(--color-panel-abajo));
+  --degradado-boton: linear-gradient(90deg, var(--color-cian), var(--color-cian-oscuro));
+  --degradado-boton-hover: linear-gradient(90deg, var(--color-cian-hover), var(--color-cian));
+  --degradado-tarjeta-sel: linear-gradient(90deg, rgba(46, 230, 255, 0.14), rgba(46, 230, 255, 0.03));
+  --degradado-tarjeta-sel-ambar: linear-gradient(90deg, var(--ambar-a13), var(--ambar-a02));
+  --degradado-mic: radial-gradient(circle at 50% 35%, var(--color-mic-fondo), var(--color-mic-fondo-oscuro));
+  --degradado-mic-activo: radial-gradient(circle at 50% 40%, var(--color-cian-mic), var(--color-cian-mic-oscuro));
+  --rayado-video: repeating-linear-gradient(135deg, #0a131c 0 6px, #08111a 6px 12px);
+
+  /* Fondo del lienzo: halo central + retícula de 40 px; líneas de barrido */
+  --fondo-lienzo:
+    radial-gradient(ellipse at 50% 42%, var(--cian-a07), transparent 55%),
+    linear-gradient(var(--cian-a03) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cian-a03) 1px, transparent 1px);
+  --barrido: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+}
