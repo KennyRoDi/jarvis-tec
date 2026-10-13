@@ -63,7 +63,7 @@ El usuario siempre puede leer el texto completo:
 
 | Zona                | Contenido                                                                              |
 |---------------------|----------------------------------------------------------------------------------------|
-| Barra superior      | Marca, indicadores API / CÁM / MIC, versión (de `GET /api/salud`), reloj, «↺ Repetir arranque» |
+| Barra superior      | Marca, indicadores API / CÁM / MIC, versión (de `GET /api/salud`) y reloj |
 | Núcleo animado      | El "rostro" de JARVIS (el enunciado dice que no tiene rostro propio). Estados: reposo, escuchando, pensando, hablando |
 | Cámara              | Video en vivo, recuadro sobre el rostro y emoción dominante con sus puntajes            |
 | Barra de comando    | Botón para hablar y campo de texto como alternativa; última transcripción y su confianza |
@@ -170,7 +170,7 @@ estado actual **se ignora** (devuelve el mismo estado). El store es el único qu
 | | | `FALLAR` → `hablando` | Cualquier `ApiError`: JARVIS lee el mensaje del §6 |
 | `hablando` | Deformación por la envolvente de la voz | `VOZ_TERMINADA` → `reposo` | `speechSynthesis` `onend` (o fin de la estimación si no hay TTS, §4) |
 | | | `INTERRUMPIR` → `reposo` | `pointerdown` en el micrófono, Enter en el comando o «Ejecutar modelo»: cancela la voz y **después** se aplica `PULSAR_MIC` / `ENVIAR_TEXTO` / `EJECUTAR_MODELO` |
-| `reposo` / `hablando` | | `REINICIAR` → `apagado` | «↺ Repetir arranque» en la barra superior (en `hablando` corta la voz primero). Deshabilitado mientras escucha o piensa |
+| `reposo` / `hablando` | | `REINICIAR` → `apagado` | Sin uso en la interfaz desde 2026-10-12 (se quitó «↺ Repetir arranque» de la barra superior); el evento se conserva en la máquina (en `hablando` corta la voz primero) |
 
 **Reglas:**
 - **El micrófono no graba mientras JARVIS habla.** En `hablando`, pulsar el micrófono primero cancela la voz
@@ -257,8 +257,8 @@ estilo residual y el heap estable.
   final; las comprobaciones siguen y su resultado se refleja en los indicadores de la barra superior. Si se omite
   durante el saludo, el saludo termina y solo se quita la capa.
 - **Una vez por sesión:** al terminar u omitir se guarda `sessionStorage['jarvistec.intro'] = 'vista'`
-  (lectura/escritura en `try/catch`). Si ya estaba, se arranca en `reposo` sin intro. «↺ Repetir arranque»
-  la vuelve a mostrar a voluntad.
+  (lectura/escritura en `try/catch`). Si ya estaba, se arranca en `reposo` sin intro. Para volver a verla: abrir la
+  app en una sesión nueva (otra pestaña o reiniciar la ventana de escritorio).
 - **`VITE_SALTAR_INTRO=true`:** arranca directamente en `reposo` (para desarrollo).
 - Sin intro, el `AudioContext` y los permisos se piden en el primer gesto (pulsar el micrófono) o al montar la
   cámara, respectivamente.

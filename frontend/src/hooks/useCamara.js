@@ -1,5 +1,5 @@
 // Stream de la cámara en el <video> del panel (SPEC §8, flujo 1, y §6). Reutiliza el stream que abrió la
-// comprobación del arranque, lo libera al desmontar o al repetir el arranque y permite reintentar tras un
+// comprobación del arranque, lo libera al desmontar o si el núcleo vuelve a apagado y permite reintentar tras un
 // permiso denegado o una cámara no encontrada. FPS y resolución salen de track.getSettings().
 
 import { useEffect, useState } from 'react'

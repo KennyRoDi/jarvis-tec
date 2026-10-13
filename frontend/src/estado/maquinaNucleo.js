@@ -39,7 +39,7 @@ const TABLA = {
 }
 
 // Eventos que, en `hablando`, primero cortan la voz (INTERRUMPIR) y luego se aplican desde `reposo`.
-// Así el micrófono nunca graba mientras JARVIS habla, y «Repetir arranque» corta el saludo o la respuesta.
+// Así el micrófono nunca graba mientras JARVIS habla, y REINICIAR (sin uso en la interfaz) cortaría el saludo o la respuesta.
 const INTERRUMPEN = new Set([E.PULSAR_MIC, E.ENVIAR_TEXTO, E.EJECUTAR_MODELO, E.REINICIAR])
 
 /** Siguiente estado del núcleo. */

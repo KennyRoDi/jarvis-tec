@@ -1,7 +1,7 @@
-// Barra superior: marca, «Repetir arranque», indicadores API / CÁM / MIC, versión y reloj.
+// Barra superior: marca, indicadores API / CÁM / MIC, versión y reloj.
 
 import { CONEXION, useStore } from '../../estado/store'
-import { aceptaEntrada, ESTADOS, EVENTOS } from '../../estado/maquinaNucleo'
+import { ESTADOS } from '../../estado/maquinaNucleo'
 import { useReloj } from '../../hooks/useReloj'
 import { formatearHora } from '../../utilidades/formato'
 import { Indicador } from '../comunes/Indicador'
@@ -16,7 +16,6 @@ export function BarraSuperior() {
   const permisoCamara = useStore((s) => s.camara.permiso)
   const permisoMic = useStore((s) => s.microfono.permiso)
   const escuchando = useStore((s) => s.nucleo === ESTADOS.ESCUCHANDO)
-  const puedeRepetir = useStore((s) => aceptaEntrada(s.nucleo))
 
   const api = {
     [CONEXION.EN_LINEA]: { tono: 'cian', texto: 'EN LÍNEA' },
@@ -35,14 +34,6 @@ export function BarraSuperior() {
         <span>// TEC COSTA RICA</span>
       </div>
       <div className={`${estilos.grupo} ${estilos.derecha}`}>
-        <button
-          type="button"
-          className={estilos.repetir}
-          disabled={!puedeRepetir}
-          onClick={() => useStore.getState().despachar(EVENTOS.REINICIAR)}
-        >
-          ↺ REPETIR ARRANQUE
-        </button>
         <Indicador nombre="API" tono={api.tono} texto={api.texto} />
         <Indicador nombre="CÁM" tono={TONO_PERMISO[permisoCamara]} />
         <Indicador nombre="MIC" tono={mic.tono} texto={mic.texto} />
