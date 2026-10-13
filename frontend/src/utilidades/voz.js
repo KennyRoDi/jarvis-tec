@@ -20,15 +20,15 @@ export const normalizar = (texto) =>
 
 const idioma = (voz) => normalizar(voz.lang).replace('_', '-')
 const esEspanol = (voz) => idioma(voz).startsWith('es')
-const contiene = (voz, nombres) => nombres.some((n) => normalizar(voz.name).includes(n))
+const contiene = (voz, nombres) => nombres.some((nombre) => normalizar(voz.name).includes(nombre))
 
 /** Prioridad de idioma: 0 (es-MX/US/CR), 1 (es-ES), 2 (otro es-*). */
 function prioridadIdioma(voz) {
-  const i = IDIOMAS.findIndex((grupo) => grupo.includes(idioma(voz)))
-  return i === -1 ? IDIOMAS.length : i
+  const posicion = IDIOMAS.findIndex((grupo) => grupo.includes(idioma(voz)))
+  return posicion === -1 ? IDIOMAS.length : posicion
 }
 
-const porIdioma = (voces) => [...voces].sort((a, b) => prioridadIdioma(a) - prioridadIdioma(b))
+const porIdioma = (voces) => [...voces].sort((primera, segunda) => prioridadIdioma(primera) - prioridadIdioma(segunda))
 
 /**
  * Elige la voz:
@@ -45,22 +45,22 @@ export function elegirVoz(voces = [], { preferida } = {}) {
 
   if (preferida) {
     const buscada = normalizar(preferida)
-    const voz = lista.find((v) => normalizar(v.name) === buscada) ?? lista.find((v) => normalizar(v.name).includes(buscada))
+    const voz = lista.find((candidata) => normalizar(candidata.name) === buscada) ?? lista.find((candidata) => normalizar(candidata.name).includes(buscada))
     if (voz) return { voz, motivo: 'VITE_VOZ' }
   }
 
   const espanolas = lista.filter(esEspanol)
   const masculinas = espanolas
-    .filter((v) => contiene(v, MASCULINAS))
-    .sort((a, b) => {
-      const porIdiomaAB = prioridadIdioma(a) - prioridadIdioma(b)
+    .filter((candidata) => contiene(candidata, MASCULINAS))
+    .sort((primera, segunda) => {
+      const porIdiomaAB = prioridadIdioma(primera) - prioridadIdioma(segunda)
       if (porIdiomaAB) return porIdiomaAB
-      const rango = (v) => MASCULINAS.findIndex((n) => normalizar(v.name).includes(n))
-      return rango(a) - rango(b)
+      const rango = (candidata) => MASCULINAS.findIndex((nombre) => normalizar(candidata.name).includes(nombre))
+      return rango(primera) - rango(segunda)
     })
   if (masculinas.length) return { voz: masculinas[0], motivo: 'masculina conocida' }
 
-  const noFemeninas = porIdioma(espanolas.filter((v) => !contiene(v, FEMENINAS)))
+  const noFemeninas = porIdioma(espanolas.filter((candidata) => !contiene(candidata, FEMENINAS)))
   if (noFemeninas.length) return { voz: noFemeninas[0], motivo: 'español no femenina' }
 
   if (espanolas.length) return { voz: porIdioma(espanolas)[0], motivo: 'cualquier español' }

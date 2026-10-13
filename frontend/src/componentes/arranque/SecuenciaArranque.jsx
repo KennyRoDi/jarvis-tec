@@ -14,18 +14,18 @@ import { montarAnimacion } from './animacionArranque'
 import { BotonEncendido } from './BotonEncendido'
 import { CargaNucleo } from './CargaNucleo'
 import { RegistroArranque } from './RegistroArranque'
-import estilosRegistro from './RegistroArranque.module.css'
-import estilos from './SecuenciaArranque.module.css'
+import ESTILOS_REGISTRO from './RegistroArranque.module.css'
+import ESTILOS from './SecuenciaArranque.module.css'
 
 const CLASES_REGISTRO = {
-  linea: estilosRegistro.linea,
-  prefijo: estilosRegistro.prefijo,
-  estado: estilosRegistro.estado,
-  cursor: estilosRegistro.cursor,
+  linea: ESTILOS_REGISTRO.linea,
+  prefijo: ESTILOS_REGISTRO.prefijo,
+  estado: ESTILOS_REGISTRO.estado,
+  cursor: ESTILOS_REGISTRO.cursor,
 }
 
 export function SecuenciaArranque() {
-  const apagado = useStore((s) => s.nucleo === ESTADOS.APAGADO)
+  const apagado = useStore((estado) => estado.nucleo === ESTADOS.APAGADO)
   const [corriendo, setCorriendo] = useState(false)
 
   async function encender() {
@@ -116,15 +116,15 @@ function Overlay({ alTerminar }) {
   }, [])
 
   return (
-    <div ref={contenedor} className={estilos.overlay}>
-      <div ref={sombra} className={estilos.sombra} />
-      <div ref={reticula} className={estilos.reticula} />
-      <div ref={linea} className={estilos.linea} />
-      <div ref={brillo} className={estilos.brillo} />
-      <div ref={barrido} className={estilos.barrido} />
+    <div ref={contenedor} className={ESTILOS.overlay}>
+      <div ref={sombra} className={ESTILOS.sombra} />
+      <div ref={reticula} className={ESTILOS.reticula} />
+      <div ref={linea} className={ESTILOS.linea} />
+      <div ref={brillo} className={ESTILOS.brillo} />
+      <div ref={barrido} className={ESTILOS.barrido} />
       <RegistroArranque ref={registro} />
       <CargaNucleo ref={carga} refNumero={cargaNumero} refBarra={cargaBarra} />
-      <button ref={botonOmitir} type="button" className={estilos.omitir} onClick={omitir}>
+      <button ref={botonOmitir} type="button" className={ESTILOS.omitir} onClick={omitir}>
         OMITIR (Esc)
       </button>
     </div>

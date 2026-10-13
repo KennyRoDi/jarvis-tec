@@ -7,7 +7,7 @@ import { leerArranque } from '../../estado/arranque'
 import { estadoVisual } from '../../estado/maquinaNucleo'
 import { useStore } from '../../estado/store'
 import { montarNucleo } from './motorNucleo'
-import estilos from './Nucleo.module.css'
+import ESTILOS from './Nucleo.module.css'
 
 const leer = () => ({
   estado: estadoVisual(useStore.getState().nucleo),
@@ -18,5 +18,5 @@ const leer = () => ({
 export function Nucleo() {
   const lienzo = useRef(null)
   useEffect(() => montarNucleo(lienzo.current, leer), [])
-  return <canvas ref={lienzo} className={estilos.lienzo} aria-hidden="true" data-centro-nucleo />
+  return <canvas ref={lienzo} className={ESTILOS.lienzo} aria-hidden="true" data-centro-nucleo />
 }

@@ -17,8 +17,8 @@ async function comprobar() {
 }
 
 export function useSalud() {
-  const conexion = useStore((s) => s.conexion)
-  const proximoReintento = useStore((s) => s.proximoReintento)
+  const conexion = useStore((estado) => estado.conexion)
+  const proximoReintento = useStore((estado) => estado.proximoReintento)
 
   useEffect(() => {
     observarLatencia(useStore.getState().setLatencia)

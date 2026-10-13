@@ -5,25 +5,25 @@ import {
   caracteresVisibles,
   despliegue,
   envolventeBeat,
-  eo,
+  salidaCubica,
   finDespliegue,
   inicioLinea,
   linea,
   MOMENTOS,
-  seg,
+  progresoEntre,
 } from './lineaTiempo'
 
-describe('seg y eo', () => {
-  it('seg es lineal y se recorta a 0–1', () => {
-    expect(seg(0, 1, 3)).toBe(0)
-    expect(seg(2, 1, 3)).toBe(0.5)
-    expect(seg(5, 1, 3)).toBe(1)
+describe('progresoEntre y salidaCubica', () => {
+  it('progresoEntre es lineal y se recorta a 0–1', () => {
+    expect(progresoEntre(0, 1, 3)).toBe(0)
+    expect(progresoEntre(2, 1, 3)).toBe(0.5)
+    expect(progresoEntre(5, 1, 3)).toBe(1)
   })
 
-  it('eo es una salida cúbica', () => {
-    expect(eo(0)).toBe(0)
-    expect(eo(1)).toBe(1)
-    expect(eo(0.5)).toBeCloseTo(0.875)
+  it('salidaCubica es una salida cúbica', () => {
+    expect(salidaCubica(0)).toBe(0)
+    expect(salidaCubica(1)).toBe(1)
+    expect(salidaCubica(0.5)).toBeCloseTo(0.875)
   })
 })
 
@@ -73,7 +73,7 @@ describe('registro', () => {
 })
 
 describe('despliegue', () => {
-  const desde = { dx: 300, dy: -100 }
+  const desde = { desplazamientoX: 300, desplazamientoY: -100 }
   const fijo = () => 0.9
 
   it('cada elemento empieza 0.28 s después del anterior', () => {

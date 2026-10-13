@@ -1,5 +1,6 @@
 // Flujo «Ejecutar modelo»: valida el formulario, llama a /predecir con los tipos del esquema, muestra la
-// respuesta, la agrega al historial y JARVIS la lee (SPEC §8, flujo 4).
+// respuesta, la agrega al historial y JARVIS la lee (SPEC §8, flujo 4). Los comandos (flujos 2 y 3) reutilizan
+// `predecirYResponder` cuando ya están en `pensando`.
 
 import { predecir } from '../api/cliente'
 import { aceptaEntrada, EVENTOS } from '../estado/maquinaNucleo'
@@ -15,23 +16,38 @@ import { decir, horaActual, informarError } from './respuestas'
  */
 export async function ejecutarModelo(slug, { comando, prefacio } = {}) {
   const estado = useStore.getState()
-  const modelo = estado.modelos.find((m) => m.slug === slug)
+  const modelo = estado.modelos.find((candidato) => candidato.slug === slug)
   const info = estado.infoModelos[slug]?.datos
   if (!modelo || !info || !aceptaEntrada(estado.nucleo)) return
-
-  const campos = camposDesdeEsquema(info.esquema_entrada)
-  const valores = estado.formularios[slug]?.valores ?? {}
-  const errores = validarEntrada(campos, valores)
-  if (Object.keys(errores).length) {
-    estado.setFormulario(slug, { errores })
-    estado.mostrarAviso('Revisa los campos marcados en el formulario.')
-    return
-  }
+  if (!formularioValido(slug)) return
 
   const turno = estado.nuevoTurno()
-  const textoComando = comando ?? `Ejecutar «${modelo.nombre}»`
   estado.despachar(EVENTOS.EJECUTAR_MODELO)
   estado.setHabla('')
+  await predecirYResponder(turno, slug, { comando, prefacio })
+}
+
+/** Valida el formulario de `slug`; si hay errores los marca, avisa y devuelve false. */
+export function formularioValido(slug) {
+  const estado = useStore.getState()
+  const campos = camposDesdeEsquema(estado.infoModelos[slug]?.datos?.esquema_entrada)
+  const errores = validarEntrada(campos, estado.formularios[slug]?.valores ?? {})
+  if (!Object.keys(errores).length) return true
+  estado.setFormulario(slug, { errores })
+  estado.mostrarAviso('Revisa los campos marcados en el formulario.')
+  return false
+}
+
+/**
+ * Predice con los valores del formulario de `slug`, muestra la respuesta y JARVIS la lee. Se llama ya en
+ * `pensando`, dentro del `turno` de quien empezó la interacción (el formulario o un comando).
+ */
+export async function predecirYResponder(turno, slug, { comando, prefacio } = {}) {
+  const estado = useStore.getState()
+  const modelo = estado.modelos.find((candidato) => candidato.slug === slug)
+  const campos = camposDesdeEsquema(estado.infoModelos[slug]?.datos?.esquema_entrada)
+  const valores = estado.formularios[slug]?.valores ?? {}
+  const textoComando = comando ?? `Ejecutar «${modelo.nombre}»`
 
   let respuesta
   try {

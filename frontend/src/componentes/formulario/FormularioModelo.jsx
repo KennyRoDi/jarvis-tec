@@ -10,32 +10,32 @@ import { camposDesdeEsquema } from '../../utilidades/esquema'
 import { etiquetaTipo, numeroModelo } from '../../utilidades/formato'
 import { Panel } from '../comunes/Panel'
 import { CampoFormulario } from './CampoFormulario'
-import estilos from './FormularioModelo.module.css'
+import ESTILOS from './FormularioModelo.module.css'
 
 const SIN_FORMULARIO = { valores: {}, errores: {} }
 
 export function FormularioModelo() {
-  const modelo = useStore((s) => s.modelos.find((m) => m.slug === s.slugSeleccionado) ?? null)
+  const modelo = useStore((estado) => estado.modelos.find((candidato) => candidato.slug === estado.slugSeleccionado) ?? null)
   const info = useInfoModelo(modelo?.slug)
   const campos = useMemo(() => camposDesdeEsquema(info.datos?.esquema_entrada), [info.datos])
   const meta = info.estado === 'listo' ? `${campos.length} CAMPOS` : '— CAMPOS'
 
   return (
-    <Panel corte="b" titulo="FORMULARIO DEL MODELO" meta={meta} interiorClassName={estilos.interior} data-despliegue="6">
+    <Panel corte="b" titulo="FORMULARIO DEL MODELO" meta={meta} interiorClassName={ESTILOS.interior} data-despliegue="6">
       {modelo ? (
         <Contenido modelo={modelo} info={info} campos={campos} />
       ) : (
-        <p className={estilos.vacio}>Selecciona un modelo del panel.</p>
+        <p className={ESTILOS.vacio}>Selecciona un modelo del panel.</p>
       )}
     </Panel>
   )
 }
 
 function Contenido({ modelo, info, campos }) {
-  const formulario = useStore((s) => s.formularios[modelo.slug] ?? SIN_FORMULARIO)
-  const setValorCampo = useStore((s) => s.setValorCampo)
-  const ocupado = useStore((s) => !aceptaEntrada(s.nucleo))
-  const pensando = useStore((s) => s.nucleo === ESTADOS.PENSANDO)
+  const formulario = useStore((estado) => estado.formularios[modelo.slug] ?? SIN_FORMULARIO)
+  const setValorCampo = useStore((estado) => estado.setValorCampo)
+  const ocupado = useStore((estado) => !aceptaEntrada(estado.nucleo))
+  const pensando = useStore((estado) => estado.nucleo === ESTADOS.PENSANDO)
   const bloqueado = !modelo.entrenado
   const listo = info.estado === 'listo'
 
@@ -45,27 +45,27 @@ function Contenido({ modelo, info, campos }) {
   }
 
   return (
-    <form className={estilos.formulario} onSubmit={alEnviar} noValidate>
-      <div className={estilos.encabezado}>
-        <h3 className={estilos.nombre} title={modelo.nombre}>
-          <span className={estilos.numero}>{numeroModelo(modelo.id)}</span> · {modelo.nombre}
+    <form className={ESTILOS.formulario} onSubmit={alEnviar} noValidate>
+      <div className={ESTILOS.encabezado}>
+        <h3 className={ESTILOS.nombre} title={modelo.nombre}>
+          <span className={ESTILOS.numero}>{numeroModelo(modelo.id)}</span> · {modelo.nombre}
         </h3>
-        <span className={estilos.tipo}>{etiquetaTipo(modelo.tipo)}</span>
+        <span className={ESTILOS.tipo}>{etiquetaTipo(modelo.tipo)}</span>
       </div>
 
       {bloqueado && (
-        <div className={estilos.aviso} role="status">
-          <strong className={estilos.avisoTitulo}>MODELO AÚN NO ENTRENADO</strong>
-          <span className={estilos.avisoTexto}>Entrena «{modelo.nombre}» en el backend para habilitar el formulario.</span>
+        <div className={ESTILOS.aviso} role="status">
+          <strong className={ESTILOS.avisoTitulo}>MODELO AÚN NO ENTRENADO</strong>
+          <span className={ESTILOS.avisoTexto}>Entrena «{modelo.nombre}» en el backend para habilitar el formulario.</span>
         </div>
       )}
 
-      <fieldset className={estilos.campos} data-bloqueado={bloqueado} disabled={bloqueado}>
-        {info.estado === 'cargando' && <p className={estilos.estado}>CARGANDO ESQUEMA…</p>}
+      <fieldset className={ESTILOS.campos} data-bloqueado={bloqueado} disabled={bloqueado}>
+        {info.estado === 'cargando' && <p className={ESTILOS.estado}>CARGANDO ESQUEMA…</p>}
         {info.estado === 'error' && (
-          <p className={`${estilos.estado} ${estilos.estadoError}`}>No se pudo cargar el esquema: {info.error?.message}</p>
+          <p className={`${ESTILOS.estado} ${ESTILOS.estadoError}`}>No se pudo cargar el esquema: {info.error?.message}</p>
         )}
-        {listo && !campos.length && <p className={estilos.estado}>Este modelo no necesita datos de entrada.</p>}
+        {listo && !campos.length && <p className={ESTILOS.estado}>Este modelo no necesita datos de entrada.</p>}
         {listo &&
           campos.map((campo) => (
             <CampoFormulario
@@ -79,11 +79,11 @@ function Contenido({ modelo, info, campos }) {
       </fieldset>
 
       {bloqueado ? (
-        <button type="button" className={`${estilos.boton} ${estilos.botonBloqueado}`} disabled>
+        <button type="button" className={`${ESTILOS.boton} ${ESTILOS.botonBloqueado}`} disabled>
           MODELO NO DISPONIBLE
         </button>
       ) : (
-        <button type="submit" className={estilos.boton} disabled={!listo || ocupado}>
+        <button type="submit" className={ESTILOS.boton} disabled={!listo || ocupado}>
           {pensando ? 'PROCESANDO…' : 'EJECUTAR MODELO ▸'}
         </button>
       )}

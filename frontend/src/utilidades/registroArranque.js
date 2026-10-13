@@ -57,6 +57,6 @@ export function lineasRegistro({ salud, modelos, camara, microfono } = {}) {
 /** Saludo de JARVIS al terminar el arranque, según lo que falló. */
 export function saludoArranque(resultados = {}) {
   if (resultados.salud?.ok !== true) return 'Sin conexión con el backend.'
-  const conAvisos = lineasRegistro(resultados).some((l) => l.aviso || l.pendiente)
+  const conAvisos = lineasRegistro(resultados).some((lineaRegistro) => lineaRegistro.aviso || lineaRegistro.pendiente)
   return conAvisos ? 'Sistemas en línea con advertencias.' : 'Sistemas en línea. Bienvenido.'
 }
