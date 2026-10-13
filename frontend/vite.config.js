@@ -8,4 +8,8 @@ export default defineConfig({
     // Las llamadas a /api van al backend FastAPI (specs/api_rest_spec.md)
     proxy: { '/api': 'http://localhost:8000' },
   },
+  test: {
+    // Solo lógica pura (SPEC §1): sin DOM
+    environment: 'node',
+  },
 })
