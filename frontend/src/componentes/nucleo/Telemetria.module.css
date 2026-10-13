@@ -1,0 +1,18 @@
+.bloque {
+  position: absolute;
+  bottom: var(--espacio-8);
+  font-size: var(--texto-xs);
+  line-height: 1.6;
+  letter-spacing: var(--espaciado-12);
+  color: var(--color-texto-apagado);
+  pointer-events: none;
+}
+
+.izquierda {
+  left: var(--espacio-14);
+}
+
+.derecha {
+  right: var(--espacio-14);
+  text-align: right;
+}

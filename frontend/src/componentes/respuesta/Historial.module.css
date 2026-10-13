@@ -1,0 +1,56 @@
+.cabecera {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  padding: var(--espacio-6) 0 var(--espacio-5);
+  border-top: 1px solid var(--cian-a12);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-14);
+  color: var(--color-texto-apagado);
+}
+
+/* Solo el alto que necesitan sus entradas (hasta el 40 % del panel); el resto es para la respuesta. */
+.lista {
+  flex: 0 1 auto;
+  min-height: 24px;
+  max-height: 40%;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.entrada {
+  flex: none;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: var(--espacio-10);
+  align-items: baseline;
+  padding: var(--espacio-4) 0;
+  border-bottom: 1px dashed var(--cian-a08);
+  font-size: var(--texto-s2);
+}
+
+.hora {
+  color: var(--color-texto-apagado);
+}
+
+.comando {
+  color: var(--color-texto-historial);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* El resultado nunca se corta: su columna toma el ancho que necesita y el comando cede. */
+.resultado {
+  color: var(--color-cian);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.resultado[data-aviso='true'] {
+  color: var(--color-ambar);
+}

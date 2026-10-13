@@ -1,21 +1,21 @@
 // Cliente de la API de JarvisTEC. Cada función corresponde a un endpoint de specs/api_rest_spec.md.
 // Con VITE_USAR_MOCKS=true responde con los mocks del contrato (mocks.js) sin llamar al backend.
 
-import { mocks } from './mocks'
+import { ApiError, errorSinConexion } from './errores'
 
-export class ApiError extends Error {
-  constructor(status, { codigo, mensaje, detalle }) {
-    super(mensaje)
-    this.status = status
-    this.codigo = codigo
-    this.detalle = detalle
-  }
-}
+export { ApiError, SIN_CONEXION } from './errores'
 
 async function solicitar(ruta, opciones = {}) {
-  const respuesta = await fetch(ruta, opciones)
+  let respuesta
+  try {
+    respuesta = await fetch(ruta, opciones)
+  } catch {
+    throw errorSinConexion()
+  }
   const cuerpo = await respuesta.json().catch(() => null)
   if (!respuesta.ok) {
+    // Un 5xx sin el formato de error de la spec viene del proxy de Vite: FastAPI está caído.
+    if (!cuerpo?.error && respuesta.status >= 500) throw errorSinConexion()
     throw new ApiError(respuesta.status, cuerpo?.error ?? { codigo: 'ERROR_INTERNO', mensaje: respuesta.statusText })
   }
   return cuerpo
@@ -52,7 +52,28 @@ const real = {
   detectarEmocion: (imagenBlob) => solicitar('/api/vision/emocion', archivo('imagen', imagenBlob, 'frame.jpg')),
 }
 
-const api = import.meta.env.VITE_USAR_MOCKS === 'true' ? mocks : real
+// Los mocks se importan bajo demanda: sin VITE_USAR_MOCKS la rama desaparece del build y sus datos
+// (mocks/modelos.json) no llegan a la app de escritorio.
+const desdeMocks = (nombre) => async (...args) => (await import('./mocks')).mocks[nombre](...args)
+const fuente =
+  import.meta.env.VITE_USAR_MOCKS === 'true'
+    ? Object.fromEntries(Object.keys(real).map((nombre) => [nombre, desdeMocks(nombre)]))
+    : real
+
+// Latencia de la última llamada (telemetría «LAT» del núcleo).
+let alMedirLatencia = () => {}
+export const observarLatencia = (fn) => {
+  alMedirLatencia = fn
+}
+const medida = (fn) => async (...args) => {
+  const inicio = performance.now()
+  try {
+    return await fn(...args)
+  } finally {
+    alMedirLatencia(Math.round(performance.now() - inicio))
+  }
+}
+const api = Object.fromEntries(Object.entries(fuente).map(([nombre, fn]) => [nombre, medida(fn)]))
 
 export const {
   salud, listarModelos, infoModelo, predecir, transcribir, interpretarComando, detectarEmocion,

@@ -103,6 +103,9 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
 | Frontend (desarrollo)      | `cd frontend && npm run dev` (proxy `/api` → `:8000`)             |
 | Frontend con mocks         | `cd frontend && VITE_USAR_MOCKS=true npm run dev`                 |
 | Frontend para escritorio   | `cd frontend && npm run build` (PyWebView sirve `frontend/dist`)  |
+| Pruebas del frontend       | `cd frontend && npm test` (vitest, lógica pura)                   |
+| Frontend sin intro         | `VITE_SALTAR_INTRO=true npm run dev` (en PowerShell: `$env:VITE_SALTAR_INTRO="true"; npm run dev`) |
+| Voz de JARVIS              | `VITE_VOZ="Raul"`, `VITE_VOZ_TONO=0.85`, `VITE_VOZ_VELOCIDAD=1.0` (en `frontend/.env.local`; la consola de desarrollo lista las voces) |
 
 **Linux:** si se lanza desde la terminal del VS Code instalado por snap, GTK falla por bibliotecas de snap: usar una terminal normal. PyWebView usa GTK/WebKit2 del sistema (`python3-gi`, `gir1.2-webkit2-4.1`); crear el venv con
 `python3 -m venv --system-site-packages venv`. **Windows:** usa Edge WebView2, no requiere nada extra.
@@ -274,7 +277,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Voz a texto (Azure Speech)   | ✅ REST de audio corto, `es-CR`, webm → WAV con ffmpeg (rama `feature/asistente-voz`) |
 | Emociones                    | ⏳ responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
 | Comandos de voz → modelo     | ✅ modelo, `dias_adelante`, `simbolo` y tono según la emoción        |
-| Interfaz Jarvis (React)      | ⏳ scaffold de Vite + cliente API + mocks                              |
+| Interfaz Jarvis (React)      | 🟡 rama `feature/ui-modelos` (PR 2): HUD fluido a pantalla completa (960×600 a 1920×1080) y **los 10 modelos usables** desde su formulario (verificado contra el backend real). Faltan núcleo animado, arranque, cámara y voz (`frontend/SPEC.md`) |
 | Documento LaTeX              | ⏳ esqueleto en `docs_latex/main.tex`                                  |
 
 ## Documentación científica

@@ -1,0 +1,24 @@
+.media {
+  display: grid;
+  grid-template-columns: minmax(var(--columna-izquierda-min), var(--columna-izquierda)) minmax(0, 1fr) minmax(var(--columna-derecha-min), var(--columna-derecha));
+  gap: var(--espacio-12);
+  min-height: 0;
+  min-width: 0;
+}
+
+.izquierda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-10);
+  min-height: 0;
+  min-width: 0;
+}
+
+.derecha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(var(--formulario-min), 55fr) minmax(var(--respuesta-min), 45fr);
+  gap: var(--espacio-10);
+  min-height: 0;
+  min-width: 0;
+}

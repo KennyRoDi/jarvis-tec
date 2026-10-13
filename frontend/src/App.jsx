@@ -1,122 +1,55 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+// Pantalla principal de JarvisTEC: las 7 zonas del HUD en una rejilla fluida a pantalla completa y la secuencia de arranque.
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useEffect } from 'react'
+import { SecuenciaArranque } from './componentes/arranque/SecuenciaArranque'
+import { BarraSuperior } from './componentes/barra-superior/BarraSuperior'
+import { PanelCamara } from './componentes/camara/PanelCamara'
+import { BarraComando } from './componentes/comando/BarraComando'
+import { FormularioModelo } from './componentes/formulario/FormularioModelo'
+import { Lienzo } from './componentes/Lienzo'
+import { PanelModelos } from './componentes/modelos/PanelModelos'
+import { ZonaNucleo } from './componentes/nucleo/ZonaNucleo'
+import { PanelRespuesta } from './componentes/respuesta/PanelRespuesta'
+import { EVENTOS } from './estado/maquinaNucleo'
+import { useStore } from './estado/store'
+import { useModelos } from './hooks/useModelos'
+import { useParametrosDesarrollo } from './hooks/useParametrosDesarrollo'
+import { useSalud } from './hooks/useSalud'
+import { leerParametrosDesarrollo } from './utilidades/desarrollo'
+import { saltarIntroAlCargar } from './utilidades/sesion'
+import estilos from './App.module.css'
+
+// Se decide una sola vez al cargar (SPEC §3): VITE_SALTAR_INTRO, intro ya vista en la sesión o ?boot=off.
+const SALTAR_INTRO = saltarIntroAlCargar({
+  saltarPorEntorno: import.meta.env.VITE_SALTAR_INTRO === 'true',
+  sinArranqueDesarrollo: import.meta.env.DEV && leerParametrosDesarrollo(window.location.search).sinArranque,
+})
+
+export default function App() {
+  useSalud()
+  useModelos()
+  useParametrosDesarrollo()
+
+  useEffect(() => {
+    if (SALTAR_INTRO) useStore.getState().despachar(EVENTOS.OMITIR)
+  }, [])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <Lienzo>
+      <BarraSuperior />
+      <main className={estilos.media}>
+        <div className={estilos.izquierda}>
+          <PanelCamara />
+          <PanelModelos />
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+        <ZonaNucleo />
+        <div className={estilos.derecha}>
+          <FormularioModelo />
+          <PanelRespuesta />
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      </main>
+      <BarraComando />
+      <SecuenciaArranque />
+    </Lienzo>
   )
 }
-
-export default App

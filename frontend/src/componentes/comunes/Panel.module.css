@@ -1,0 +1,70 @@
+.borde {
+  --corte: var(--corte-panel);
+  background: var(--cian-a30);
+  padding: 1px;
+  min-height: 0;
+}
+
+.interior {
+  --corte: var(--corte-panel-interior);
+  height: 100%;
+  background: var(--degradado-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.corte_a,
+.corte_a > .interior {
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
+}
+
+.corte_b,
+.corte_b > .interior {
+  clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte)));
+}
+
+.corte_c,
+.corte_c > .interior {
+  clip-path: polygon(var(--corte) 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, 0 100%, 0 var(--corte));
+}
+
+.cabecera {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--alto-cabecera-panel);
+  border-bottom: 1px solid var(--cian-a12);
+}
+
+.titulo {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-8);
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: var(--texto-base2);
+  letter-spacing: var(--espaciado-20);
+  color: var(--color-texto);
+}
+
+.marcador {
+  width: 5px;
+  height: 5px;
+  background: var(--color-cian);
+}
+
+.meta {
+  min-width: 0;
+  margin-left: var(--espacio-12);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-12);
+  color: var(--color-texto-apagado);
+}
