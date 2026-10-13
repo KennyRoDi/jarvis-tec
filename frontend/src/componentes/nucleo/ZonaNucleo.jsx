@@ -1,6 +1,7 @@
 // Zona central: marco, cabecera, área del núcleo animado con telemetría y pie con nombre, estado y voz.
 
 import { useAtajosEstado } from '../../hooks/useAtajosEstado'
+import { Aviso } from '../comunes/Aviso'
 import { AvisoDesconexion } from './AvisoDesconexion'
 import { PieNucleo } from './PieNucleo'
 import { Telemetria } from './Telemetria'
@@ -23,6 +24,7 @@ export function ZonaNucleo() {
       <div className={estilos.area}>
         <Telemetria />
         <AvisoDesconexion />
+        <Aviso />
       </div>
       <PieNucleo />
     </section>

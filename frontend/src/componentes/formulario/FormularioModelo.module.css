@@ -118,3 +118,36 @@
   letter-spacing: var(--espaciado-12);
   color: var(--color-texto-apagado);
 }
+
+.formulario {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* fieldset sin estilos del navegador; el scroll interno deja el botón fijo abajo */
+.campos {
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  padding: 0 var(--espacio-4) 0 0;
+}
+
+.estado {
+  grid-column: span 2;
+  margin: var(--espacio-12) 0;
+  font-size: var(--texto-s);
+  letter-spacing: var(--espaciado-12);
+  color: var(--color-texto-apagado);
+}
+
+.estadoError {
+  color: var(--color-ambar);
+  letter-spacing: normal;
+}
+
+.boton:disabled:not(.botonBloqueado) {
+  cursor: progress;
+  opacity: 0.6;
+}
