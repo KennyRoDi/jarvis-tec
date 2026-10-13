@@ -1,0 +1,32 @@
+.registro {
+  position: absolute;
+  left: 30px;
+  bottom: 140px;
+  font-size: var(--texto-m2);
+  line-height: 1.8;
+  white-space: pre;
+  color: var(--color-texto-nota);
+}
+
+.prefijo {
+  color: var(--color-texto-nota);
+}
+
+.estado {
+  color: var(--color-cian);
+  text-shadow: var(--brillo-texto-cian);
+}
+
+.linea[data-aviso='true'] .prefijo,
+.linea[data-aviso='true'] .estado {
+  color: var(--color-ambar);
+}
+
+.linea[data-aviso='true'] .estado {
+  text-shadow: var(--brillo-texto-ambar);
+}
+
+.cursor {
+  background: var(--color-cian);
+  color: var(--color-cian);
+}

@@ -1,5 +1,7 @@
 .pie {
   flex: none;
+  width: 100%;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,7 +10,7 @@
 .nombre {
   font-family: var(--fuente-titulo);
   font-weight: 600;
-  font-size: var(--texto-titular);
+  font-size: min(var(--texto-titular), 8.5cqi);
   letter-spacing: var(--espaciado-42);
   margin-right: calc(-1 * var(--espaciado-42));
   color: var(--color-texto-fuerte);
@@ -17,7 +19,10 @@
 
 .estado {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
+  text-align: center;
   gap: var(--espacio-8);
   margin-top: var(--espacio-4);
   font-size: var(--texto-m);
@@ -41,16 +46,19 @@
   color: var(--color-texto-apagado);
 }
 
+/* 2 líneas reservadas; si JARVIS dice más de 3, el texto se desplaza por dentro en vez de cortarse. */
 .voz {
-  height: 44px;
-  max-width: 460px;
+  min-height: 3em;
+  max-height: 4.5em;
+  overflow-y: auto;
+  max-width: min(calc(460 * var(--u)), 100%);
+  padding: 0 var(--espacio-8);
   margin: var(--espacio-8) 0 0;
   text-align: center;
   font-size: var(--texto-base2);
   line-height: 1.5;
   color: var(--color-texto-apagado);
   text-wrap: pretty;
-  overflow: hidden;
 }
 
 .voz[data-hablando='true'] {

@@ -86,23 +86,26 @@
   --fuente-titulo: 'Chakra Petch', sans-serif;
   --fuente-base: 'JetBrains Mono', monospace;
 
-  --texto-2xs: 8.5px;
-  --texto-xs: 9px;
-  --texto-xs2: 9.5px;
-  --texto-s: 10px;
-  --texto-s2: 10.5px;
-  --texto-m: 11px;
-  --texto-m2: 11.5px;
-  --texto-base: 12px;
-  --texto-base2: 12.5px;
-  --texto-l: 13px;
-  --texto-xl: 14px;
-  --texto-2xl: 16px;
-  --texto-3xl: 17px;
-  --texto-4xl: 19px;
-  --texto-5xl: 22px;
-  --texto-titular: 30px;
-  --texto-gigante: 64px;
+  /* Escala fluida: 1px hasta 1280 px de ancho, crece en línea recta hasta 1.2px a 1920 px (SPEC §7). */
+  --u: clamp(1px, calc(0.6px + 0.03125vw), 1.2px);
+
+  --texto-2xs: calc(8.5 * var(--u));
+  --texto-xs: calc(9 * var(--u));
+  --texto-xs2: calc(9.5 * var(--u));
+  --texto-s: calc(10 * var(--u));
+  --texto-s2: calc(10.5 * var(--u));
+  --texto-m: calc(11 * var(--u));
+  --texto-m2: calc(11.5 * var(--u));
+  --texto-base: calc(12 * var(--u));
+  --texto-base2: calc(12.5 * var(--u));
+  --texto-l: calc(13 * var(--u));
+  --texto-xl: calc(14 * var(--u));
+  --texto-2xl: calc(16 * var(--u));
+  --texto-3xl: calc(17 * var(--u));
+  --texto-4xl: calc(19 * var(--u));
+  --texto-5xl: calc(22 * var(--u));
+  --texto-titular: calc(30 * var(--u));
+  --texto-gigante: calc(64 * var(--u));
 
   --espaciado-04: 0.04em;
   --espaciado-10: 0.1em;
@@ -116,33 +119,36 @@
   --espaciado-42: 0.42em;
 
   /* Espacios */
-  --espacio-2: 2px;
-  --espacio-3: 3px;
-  --espacio-4: 4px;
-  --espacio-5: 5px;
-  --espacio-6: 6px;
-  --espacio-7: 7px;
-  --espacio-8: 8px;
-  --espacio-9: 9px;
-  --espacio-10: 10px;
-  --espacio-11: 11px;
-  --espacio-12: 12px;
-  --espacio-14: 14px;
-  --espacio-16: 16px;
-  --espacio-18: 18px;
-  --espacio-20: 20px;
-  --espacio-22: 22px;
+  --espacio-2: calc(2 * var(--u));
+  --espacio-3: calc(3 * var(--u));
+  --espacio-4: calc(4 * var(--u));
+  --espacio-5: calc(5 * var(--u));
+  --espacio-6: calc(6 * var(--u));
+  --espacio-7: calc(7 * var(--u));
+  --espacio-8: calc(8 * var(--u));
+  --espacio-9: calc(9 * var(--u));
+  --espacio-10: calc(10 * var(--u));
+  --espacio-11: calc(11 * var(--u));
+  --espacio-12: calc(12 * var(--u));
+  --espacio-14: calc(14 * var(--u));
+  --espacio-16: calc(16 * var(--u));
+  --espacio-18: calc(18 * var(--u));
+  --espacio-20: calc(20 * var(--u));
+  --espacio-22: calc(22 * var(--u));
 
-  /* Medidas del lienzo y zonas */
-  --lienzo-ancho: 1280px;
-  --lienzo-alto: 800px;
+  /* Medidas de la pantalla y zonas (rejilla fluida, SPEC «Zonas de la pantalla») */
+  --ventana-ancho-minimo: 960px;
+  --ventana-alto-minimo: 600px;
+  --columna-izquierda: 24%;
+  --columna-izquierda-min: 300px;
+  --columna-derecha: 28%;
+  --columna-derecha-min: 340px;
+  --formulario-min: 200px;
+  --respuesta-min: 160px;
   --alto-barra-superior: 30px;
   --alto-barra-comando: 96px;
-  --ancho-columna-izquierda: 336px;
-  --ancho-columna-derecha: 384px;
-  --alto-formulario: 370px;
   --alto-cabecera-panel: 30px;
-  --alto-video: 170px;
+  --alto-video: clamp(120px, 21.25vh, 260px); /* 170 px a 800 de alto */
   --alto-campo: 30px;
   --alto-boton: 40px;
   --tam-reticula: 40px;
@@ -165,7 +171,6 @@
   --brillo-barra-prob: 0 0 8px rgba(46, 230, 255, 0.6);
   --brillo-texto-cian: 0 0 6px rgba(46, 230, 255, 0.6);
   --brillo-texto-ambar: 0 0 6px rgba(255, 181, 71, 0.6);
-  --sombra-lienzo: 0 0 0 1px rgba(46, 230, 255, 0.18), 0 30px 80px rgba(0, 0, 0, 0.6);
   --brillo-mic: 0 0 14px rgba(46, 230, 255, 0.25), inset 0 0 12px rgba(46, 230, 255, 0.2);
   --brillo-mic-activo: 0 0 34px rgba(46, 230, 255, 0.85), 0 0 0 8px rgba(46, 230, 255, 0.12);
 

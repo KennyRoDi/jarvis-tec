@@ -1,0 +1,66 @@
+/* Capa sobre el lienzo durante los 20.2 s del arranque; bloquea la interacción con los paneles. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+.sombra {
+  position: absolute;
+  inset: 0;
+  background: var(--color-fondo-ventana);
+}
+
+.reticula {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--cian-a08) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cian-a08) 1px, transparent 1px);
+  background-size: var(--tam-reticula) var(--tam-reticula);
+  background-position: -4px 0;
+  clip-path: circle(0px at 50% 50%);
+}
+
+.linea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--color-cian-claro);
+  box-shadow: 0 0 12px var(--color-cian), 0 0 32px var(--color-cian);
+  transform: scaleX(0);
+}
+
+.brillo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.barrido {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+}
+
+.omitir {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  font-size: var(--texto-s);
+  letter-spacing: var(--espaciado-18);
+  color: var(--color-texto-tenue);
+  border: 1px solid var(--cian-a25);
+  padding: var(--espacio-6) var(--espacio-10);
+  background: rgba(5, 8, 13, 0.75);
+}
+
+.omitir:hover {
+  color: var(--color-texto-fuerte);
+  border-color: var(--color-cian);
+}

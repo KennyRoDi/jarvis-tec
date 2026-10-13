@@ -10,9 +10,7 @@ export function BarrasProbabilidad({ probabilidades, prediccion }) {
     <ul className={estilos.barras}>
       {entradas.map(([clase, valor]) => (
         <li key={clase} className={estilos.fila} data-ganadora={clase === ganadora}>
-          <span className={estilos.clase} title={clase}>
-            {clase}
-          </span>
+          <span className={estilos.clase}>{clase}</span>
           <span className={estilos.pista}>
             <span className={estilos.barra} style={{ width: `${valor * 100}%` }} />
           </span>

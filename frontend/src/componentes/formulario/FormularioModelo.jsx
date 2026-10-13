@@ -2,7 +2,7 @@
 // `entrada_ejemplo` (SPEC §5). Ningún formulario se escribe a mano.
 
 import { useMemo } from 'react'
-import { aceptaEntrada } from '../../estado/maquinaNucleo'
+import { aceptaEntrada, ESTADOS } from '../../estado/maquinaNucleo'
 import { useStore } from '../../estado/store'
 import { ejecutarModelo } from '../../flujos/ejecutarModelo'
 import { useInfoModelo } from '../../hooks/useInfoModelo'
@@ -18,10 +18,10 @@ export function FormularioModelo() {
   const modelo = useStore((s) => s.modelos.find((m) => m.slug === s.slugSeleccionado) ?? null)
   const info = useInfoModelo(modelo?.slug)
   const campos = useMemo(() => camposDesdeEsquema(info.datos?.esquema_entrada), [info.datos])
-  const meta = info.estado === 'listo' ? `ESQUEMA · ${campos.length} CAMPOS` : 'ESQUEMA · — CAMPOS'
+  const meta = info.estado === 'listo' ? `${campos.length} CAMPOS` : '— CAMPOS'
 
   return (
-    <Panel corte="b" titulo="FORMULARIO DEL MODELO" meta={meta} interiorClassName={estilos.interior}>
+    <Panel corte="b" titulo="FORMULARIO DEL MODELO" meta={meta} interiorClassName={estilos.interior} data-despliegue="6">
       {modelo ? (
         <Contenido modelo={modelo} info={info} campos={campos} />
       ) : (
@@ -35,6 +35,7 @@ function Contenido({ modelo, info, campos }) {
   const formulario = useStore((s) => s.formularios[modelo.slug] ?? SIN_FORMULARIO)
   const setValorCampo = useStore((s) => s.setValorCampo)
   const ocupado = useStore((s) => !aceptaEntrada(s.nucleo))
+  const pensando = useStore((s) => s.nucleo === ESTADOS.PENSANDO)
   const bloqueado = !modelo.entrenado
   const listo = info.estado === 'listo'
 
@@ -83,7 +84,7 @@ function Contenido({ modelo, info, campos }) {
         </button>
       ) : (
         <button type="submit" className={estilos.boton} disabled={!listo || ocupado}>
-          {ocupado ? 'PROCESANDO…' : 'EJECUTAR MODELO ▸'}
+          {pensando ? 'PROCESANDO…' : 'EJECUTAR MODELO ▸'}
         </button>
       )}
     </form>

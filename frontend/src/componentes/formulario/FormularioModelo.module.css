@@ -5,7 +5,7 @@
 .encabezado {
   flex: none;
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--espacio-10);
   padding: var(--espacio-10) 0 var(--espacio-8);
@@ -17,10 +17,14 @@
   font-family: var(--fuente-titulo);
   font-weight: 600;
   font-size: var(--texto-3xl);
+  line-height: 1.25;
   color: var(--color-texto-fuerte);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .numero {
@@ -29,6 +33,7 @@
 
 .tipo {
   flex: none;
+  padding-top: 0.45em;
   font-size: var(--texto-xs);
   letter-spacing: var(--espaciado-14);
   color: var(--color-texto-tenue);

@@ -10,7 +10,9 @@
   padding: var(--espacio-8) var(--espacio-16);
   border: 1px solid var(--ambar-a60);
   background: var(--color-ambar-fondo-aviso);
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--espacio-8));
+  text-align: center;
   z-index: 1;
 }
 

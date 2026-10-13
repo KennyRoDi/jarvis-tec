@@ -62,7 +62,7 @@
 
 .texto {
   flex: none;
-  width: 150px;
+  width: calc(150 * var(--u));
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);

@@ -12,7 +12,7 @@ export function BarraComando() {
   const confianza = transcripcion?.confianza ?? null
 
   return (
-    <Panel corte="c" interiorClassName={estilos.interior}>
+    <Panel corte="c" interiorClassName={estilos.interior} data-despliegue="10">
       <BotonMicrofono />
       <span className={estilos.separador} aria-hidden="true" />
       <label className={estilos.campo}>
@@ -34,7 +34,9 @@ export function BarraComando() {
             CONFIANZA <span className={estilos.valor}>{confianza == null ? '—' : `${Math.round(confianza * 100)}%`}</span>
           </span>
         </div>
-        <div className={estilos.transcripcionTexto}>“{transcripcion?.texto ?? '…'}”</div>
+        <div className={estilos.transcripcionTexto} title={transcripcion?.texto}>
+          “{transcripcion?.texto ?? '…'}”
+        </div>
         <div className={estilos.pista}>
           <div className={estilos.barra} style={{ width: `${(confianza ?? 0) * 100}%` }} />
         </div>

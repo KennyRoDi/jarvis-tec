@@ -36,7 +36,7 @@ export function PanelModelos() {
   ) : null
 
   return (
-    <Panel corte="b" titulo="MODELOS" meta={meta} className={estilos.panel} interiorClassName={estilos.interior}>
+    <Panel corte="b" titulo="MODELOS" meta={meta} className={estilos.panel} interiorClassName={estilos.interior} data-despliegue="7">
       <div ref={lista} className={estilos.lista}>
         {modelos.map((modelo) => (
           <TarjetaModelo

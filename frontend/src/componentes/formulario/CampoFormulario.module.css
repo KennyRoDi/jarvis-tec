@@ -9,9 +9,12 @@
   grid-column: span 2;
 }
 
+/* Crece para que los controles de una misma fila queden alineados aunque una etiqueta ocupe 2 líneas. */
 .cabecera {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 1px;
   min-width: 0;
 }
@@ -20,10 +23,14 @@
   font-family: var(--fuente-titulo);
   font-weight: 500;
   font-size: var(--texto-base);
+  line-height: 1.3;
   color: var(--color-texto-claro);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .obligatorio {
@@ -31,6 +38,9 @@
 }
 
 .nombre {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--texto-xs);
   letter-spacing: var(--espaciado-04);
   color: var(--color-texto-apagado);
@@ -63,15 +73,16 @@ select.entrada option {
   background: var(--color-panel-arriba);
 }
 
+/* Las opciones nunca se cortan: si no caben en una fila, pasan a la siguiente. */
 .botones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--espacio-3);
-  height: var(--alto-campo);
 }
 
 .opcion {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  height: var(--alto-campo);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,9 +91,7 @@ select.entrada option {
   border: 1px solid var(--cian-a18);
   color: var(--color-texto-tenue);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 0 var(--espacio-4);
+  padding: 0 var(--espacio-6);
 }
 
 .opcion:hover {

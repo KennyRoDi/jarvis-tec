@@ -26,9 +26,33 @@ sale de la rama anterior.
 
 ## Zonas de la pantalla
 
-Lienzo fijo de **1280×800** (tamaño de la ventana en `backend/main.py`). Si la ventana cambia de tamaño
-(mínimo 960×600), el lienzo se escala completo con `transform: scale(min(ancho/1280, alto/800))`, centrado;
-nunca se reacomoda.
+**Layout fluido de escritorio**: la app ocupa el 100 % de la ventana (`100vw × 100vh`), sin franjas, sin
+contorno exterior y sin scroll de página; la retícula de fondo cubre toda la ventana. No hay lienzo fijo ni
+`transform: scale`. La ventana abre a 1280×800 (`backend/main.py`) y el **mínimo soportado es 960×600**
+(`min_size` de PyWebView); se verifica en 960×600, 1280×800, 1366×768, 1600×900 y 1920×1080: nada se
+superpone ni se sale y el núcleo crece con el espacio.
+
+- Columnas: izquierda `minmax(300px, 24%)`, centro `1fr`, derecha `minmax(340px, 28%)`.
+- Filas: barra superior 30 px, contenido `1fr`, barra de comando 96 px.
+- Columna derecha: formulario ≈ 55 % y respuesta ≈ 45 % (`minmax(200px, 55fr) minmax(160px, 45fr)`); cada
+  panel desplaza su contenido por dentro.
+- El núcleo (canvas) toma el tamaño real de su zona con `ResizeObserver` y se dibuja cuadrado y centrado. El
+  despliegue de la intro sale del centro **medido** del núcleo; la carga va bajo él (0.465 × su lado) y, si la
+  ventana es angosta, se corre a la derecha lo justo para no tapar el registro de arranque.
+- Textos y espacios crecen con `clamp()` (§7): su valor de diseño hasta 1280 px de ancho y +20 % a 1920 px.
+
+### Ningún texto importante cortado
+
+El usuario siempre puede leer el texto completo:
+
+| Texto | Regla |
+|-------|-------|
+| Nombre del modelo (tarjeta, título del formulario, cabecera de la respuesta) | Hasta 2 líneas (`line-clamp: 2`) y `title` con el texto completo; nunca «…» en 1 línea |
+| Etiqueta del campo (`description`) | Hasta 2 líneas + `title`; el nombre técnico en gris va en 1 línea (con `title`) |
+| Texto de la respuesta | Completo, con scroll interno en el panel |
+| Historial | El comando en 1 línea con «…» y `title`; el resultado (p. ej. «89.72 USD», «baja · 53 %») nunca se corta |
+| Cabecera del panel de respuesta | Solo la hora; el número y el nombre del modelo van debajo del título con la regla de 2 líneas |
+| Lo que dice JARVIS bajo el núcleo | Completo, con scroll interno si pasa de 3 líneas |
 
 ```
 ┌──────────────────────────── Barra superior (30 px) ────────────────────────────┐
@@ -57,7 +81,7 @@ módulos puros con pruebas (vitest); los componentes solo leen el store y llaman
 ```
 src/
   main.jsx               Punto de entrada: importa fuentes y estilos, monta <App/>
-  App.jsx                Lienzo escalado 1280×800 con las 7 zonas y la capa de arranque
+  App.jsx                Rejilla fluida a pantalla completa con las 7 zonas y la capa de arranque
   api/                   cliente.js (único punto de acceso a la API), errores.js (ApiError), mocks.js y
                          mocks/modelos.json (respuestas reales de los 10 modelos)
   estilos/               tokens.css (variables CSS de §7) y global.css (reset, fuentes, scrollbars, retícula)
@@ -146,11 +170,13 @@ estado actual **se ignora** (devuelve el mismo estado). El store es el único qu
 | | | `FALLAR` → `hablando` | Cualquier `ApiError`: JARVIS lee el mensaje del §6 |
 | `hablando` | Deformación por la envolvente de la voz | `VOZ_TERMINADA` → `reposo` | `speechSynthesis` `onend` (o fin de la estimación si no hay TTS, §4) |
 | | | `INTERRUMPIR` → `reposo` | `pointerdown` en el micrófono, Enter en el comando o «Ejecutar modelo»: cancela la voz y **después** se aplica `PULSAR_MIC` / `ENVIAR_TEXTO` / `EJECUTAR_MODELO` |
+| `reposo` / `hablando` | | `REINICIAR` → `apagado` | «↺ Repetir arranque» en la barra superior (en `hablando` corta la voz primero). Deshabilitado mientras escucha o piensa |
 
 **Reglas:**
 - **El micrófono no graba mientras JARVIS habla.** En `hablando`, pulsar el micrófono primero cancela la voz
   (`INTERRUMPIR`) y solo entonces empieza a grabar. En `pensando` el botón está deshabilitado.
-- En `arrancando` y `apagado` se ignoran micrófono, comandos y formulario.
+- En `arrancando` y `apagado` se ignoran micrófono, comandos y formulario; bajo el núcleo se lee
+  «Iniciando sistemas…».
 - Toda la UI deriva del estado: etiqueta y descripción (`REPOSO · EN ESPERA`, `ESCUCHANDO · CAPTANDO VOZ`,
   `PENSANDO · PROCESANDO`, `HABLANDO · RESPONDIENDO`), indicador MIC, aspecto del botón de micrófono.
 - Transición visual entre estados: interpolación exponencial de parámetros, k = 3.5 / s (§5 del motor).
@@ -211,13 +237,25 @@ Las líneas 7 y 8 no llaman a Vision ni a Speech (gastaría cuota). Si después 
 «función en desarrollo» (§6). *Pendiente de acordar con Dev A:* que `GET /api/salud` informe qué servicios
 cloud tienen credenciales (p. ej. `servicios: { voz, emocion }`) para que estas dos líneas sean exactas.
 
-Los streams de cámara y micrófono obtenidos aquí se conservan para la sesión (el clic de encendido es el gesto
-que piden los navegadores). El saludo depende del resultado: «Sistemas en línea. Bienvenido.» si todo está OK;
-«Sistemas en línea con advertencias.» si algo falló; «Sin conexión con el backend.» si falla la API.
+Los permisos de cámara y micrófono solo se **comprueban**: el stream se cierra enseguida para no dejar la cámara
+encendida (`flujos/medios.js`). La fase de cámara y voz pide su propio stream; el permiso ya concedido no vuelve a
+preguntar. Las comprobaciones actualizan también el store (conexión, modelos, permisos), así que la barra superior
+muestra lo mismo que el registro. El saludo depende del resultado: «Sistemas en línea. Bienvenido.» si todo está
+OK; «Sistemas en línea con advertencias.» si algo falló (con los mocks, el modelo pendiente); «Sin conexión con el
+backend.» si falla la API.
+
+**Implementación:** `utilidades/lineaTiempo.js` (tiempos, puros y probados), `utilidades/registroArranque.js`
+(líneas y saludo, puros y probados), `componentes/arranque/animacionArranque.js` (aplica la línea de tiempo al
+DOM en cada `requestAnimationFrame`, sin re-renders de React) y `SecuenciaArranque.jsx` (fases: encendido,
+corriendo, oculto). El motor del núcleo lee el progreso con `estado/arranque.js`. Los 11 elementos del despliegue
+llevan `data-despliegue="0…10"` y el canvas `data-centro-nucleo`. Verificado: 6 arranques seguidos (omitidos con
+Esc, con el botón durante el saludo y completos) dejan un solo bucle de animación, un solo `AudioContext`, ningún
+estilo residual y el heap estable.
 
 ### Reglas del arranque
 - **Omitir:** botón «OMITIR (Esc)» abajo a la derecha y tecla Esc. Detiene el audio y salta a la pantalla
-  final; las comprobaciones siguen y su resultado se refleja en los indicadores de la barra superior.
+  final; las comprobaciones siguen y su resultado se refleja en los indicadores de la barra superior. Si se omite
+  durante el saludo, el saludo termina y solo se quita la capa.
 - **Una vez por sesión:** al terminar u omitir se guarda `sessionStorage['jarvistec.intro'] = 'vista'`
   (lectura/escritura en `try/catch`). Si ya estaba, se arranca en `reposo` sin intro. «↺ Repetir arranque»
   la vuelve a mostrar a voluntad.
@@ -245,14 +283,40 @@ que piden los navegadores). El saludo depende del resultado: «Sistemas en líne
 
 Sin MP3, el beat de la intro se simula: un pulso `exp(−9·((t − 3) mod 0.5))` cada 0.5 s desde t = 3.
 
+El origen `elemento` de la intro lo lee directamente la línea de tiempo (`audio/intro.js`), no se registra con
+`usarOrigen`: así el saludo de los 18 s puede activar el origen `simulada` sin desconectar el MP3 que aún suena.
+
 ### AudioContext
 - Uno solo para toda la app (`audio/contexto.js`), creado o reanudado en el clic de encendido. Si la intro se
   saltó, en el primer `pointerdown` del micrófono.
 
 ### Voz de JARVIS
-- `audio/voz.js` envuelve `window.speechSynthesis`: elige la primera voz `es-CR`, luego `es-MX`/`es-US`, luego
-  cualquier `es-*` (las voces cargan de forma asíncrona: esperar `voiceschanged`). `hablar(texto)` devuelve
-  una promesa que se resuelve en `onend`/`onerror` y dispara `VOZ_TERMINADA`. `callar()` cancela.
+- `audio/voz.js` envuelve `window.speechSynthesis`. `hablar(texto)` devuelve una promesa que se resuelve en
+  `onend`/`onerror` y dispara `VOZ_TERMINADA`. `callar()` cancela. Las voces cargan de forma asíncrona
+  (`voiceschanged`); si aún no hay lista, se habla con `lang` en español y el motor elige.
+- **Voz masculina.** La Web Speech API no expone el género, así que `utilidades/voz.js` (`elegirVoz`, pura y
+  probada con listas de Windows, Edge y Linux) elige por nombre, en este orden:
+  1. la voz cuyo nombre coincide con `VITE_VOZ` (exacto o parcial, sin acentos ni mayúsculas);
+  2. un nombre masculino conocido en español — «Jorge Online (Natural)», «Jorge», «Raul», «Pablo», «Alvaro»,
+     «Dario», «Gonzalo», «Diego», «Enrique» —, priorizando es-MX/es-US/es-CR y luego es-ES;
+  3. cualquier `es-*` que no sea un nombre femenino conocido («Sabina», «Helena», «Laura», «Dalia», «Paulina»,
+     «Monica», «Elvira», «Google español»);
+  4. cualquier `es-*`; 5. ninguna → el respaldo de abajo.
+- **Variables** (en `frontend/.env.local` o en el entorno de `npm run dev` / `npm run build`):
+
+  | Variable | Por defecto | Uso |
+  |----------|-------------|-----|
+  | `VITE_VOZ` | — | Nombre (o parte) de la voz; manda sobre la elección automática |
+  | `VITE_VOZ_TONO` | `0.85` | `pitch` de 0 a 2 (más grave por debajo de 1) |
+  | `VITE_VOZ_VELOCIDAD` | `1.0` | `rate` de 0.5 a 2 |
+
+- En desarrollo, al cargar las voces, la consola muestra la elegida y una tabla con nombre, idioma y si es local,
+  para fijar `VITE_VOZ`.
+- **Voces encontradas (2026-10-10, Windows 11 + Edge, máquina de Dev B):** 326 voces; locales: Microsoft Raul y
+  Sabina (es-MX), David, Mark y Zira (en-US); el resto son voces en línea «Natural» de Edge, que requieren internet
+  (incluye «Microsoft Juan Online (Natural) - Spanish (Costa Rica)», masculina). Elegida: «Microsoft Jorge Online
+  (Natural) - Spanish (Mexico)». Sin internet o en WebView2 (que no suele listar las voces en línea) la elección
+  cae en «Microsoft Raul», local y masculina.
 - Si no hay `speechSynthesis` o no hay voz en español: el texto se muestra igual, el núcleo queda en
   `hablando` con el origen `simulada` durante `max(2 s, 70 ms × caracteres)` y luego `VOZ_TERMINADA`.
 - Verificar dentro de PyWebView (Linux WebKit2GTK y Windows WebView2); anotar aquí el resultado.
@@ -297,7 +361,7 @@ formulario no conoce ningún modelo. Orden = orden de `properties`.
   «Este modelo no necesita datos de entrada» y el botón sigue activo (series de tiempo).
 - **Modelo no entrenado** (`entrenado: false`): aviso ámbar «MODELO AÚN NO ENTRENADO», campos al 35 % y sin
   interacción, botón «MODELO NO DISPONIBLE».
-- Cabecera: «ESQUEMA · {n} CAMPOS», número y nombre del modelo, tipo.
+- Cabecera: «{n} CAMPOS» (sin «ESQUEMA ·» para que quepa entero a 960 px), número y nombre del modelo, tipo.
 
 ---
 
@@ -332,8 +396,8 @@ motor del núcleo usa sus propias constantes RGB (`70,232,255` y `200,251,255`) 
 
 | Token | Valor | Uso |
 |-------|-------|-----|
-| `--color-fondo-ventana` | `#020406` | Fuera del lienzo, pantalla de encendido |
-| `--color-fondo` | `#05080d` | Lienzo |
+| `--color-fondo-ventana` | `#020406` | Pantalla de encendido, fondo de la intro |
+| `--color-fondo` | `#05080d` | Fondo de la app (con la retícula) |
 | `--color-panel-arriba` / `--color-panel-abajo` | `#09131d` / `#060b12` | Degradado de paneles |
 | `--color-comando-arriba` | `#0a1520` | Degradado de la barra de comando |
 | `--color-cian` | `#2ee6ff` | Acento principal, bordes activos, valores |
@@ -367,16 +431,21 @@ motor del núcleo usa sus propias constantes RGB (`70,232,255` y `200,251,255`) 
 | `--fuente-titulo` | `'Chakra Petch', sans-serif` (500, 600, 700) | Títulos de panel, nombres, botones, cifras grandes |
 | `--fuente-base` | `'JetBrains Mono', monospace` (400, 500, 700) | Todo lo demás, campos, registro |
 
-Tamaños usados (px): 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 17, 19, 22, 30, 64 → tokens
-`--texto-2xs` (8.5) … `--texto-gigante` (64). Espaciado de letras (em): .04, .1, .12, .14, .16, .2, .24, .3, .42.
+Tamaños de diseño (px a 1280 de ancho): 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 17, 19, 22, 30, 64 →
+tokens `--texto-2xs` (8.5) … `--texto-gigante` (64). Espaciado de letras (em): .04, .1, .12, .14, .16, .2, .24, .3, .42.
+
+**Escala fluida.** `--u: clamp(1px, calc(0.6px + 0.03125vw), 1.2px)` vale 1 px hasta 1280 px de ancho y crece
+linealmente hasta 1.2 px a 1920 px. Los tokens `--texto-*` y `--espacio-*` son `calc(valor × var(--u))`, así que
+a 1920 px todo es un 20 % mayor y por debajo de 1280 px conserva el tamaño de diseño. Las alturas fijas de las
+barras (30 y 96 px) y de los controles no escalan.
 
 ### Medidas y espaciados
 
 | Token | Valor |
 |-------|-------|
-| Lienzo | 1280 × 800; relleno `0 12px 12px`; filas `30px / 1fr / 96px`, separación 10 px |
-| Columnas centrales | `336px / 1fr / 384px`, separación 12 px |
-| Columna derecha | filas `370px / 1fr`, separación 10 px |
+| Pantalla | 100vw × 100vh (mínimo 960 × 600); relleno `0 12px 12px`; filas `30px / 1fr / 96px`, separación 10 px |
+| Columnas centrales | `minmax(300px, 24%) / 1fr / minmax(340px, 28%)`, separación 12 px |
+| Columna derecha | filas `minmax(200px, 55fr) / minmax(160px, 45fr)`, separación 10 px |
 | Cabecera de panel | 30 px de alto, marcador cuadrado de 5 px, línea inferior `--cian-a12` |
 | Video de cámara | 170 px de alto |
 | Retícula de fondo | 40 px; scanlines cada 3 px |
@@ -540,7 +609,7 @@ desarrollador lo copia a mano. Sin él, la intro corre en silencio.
 - Cámara y micrófono: en Linux los concede `backend/core/escritorio.py` (verificado). **En Windows (WebView2)
   está sin verificar**: lo verificará el compañero (acordado el 2026-10-09); registrar el resultado aquí.
 - Nada de números quemados (§8), ningún formulario escrito a mano por modelo, nombres en español.
-- Antes de cerrar cada fase: `npm run lint`, `npm run build` y `npm test` sin errores, y revisión a 1280×800 con
+- Antes de cerrar cada fase: `npm run lint`, `npm run build` y `npm test` sin errores, y revisión a 960×600, 1280×800 y 1920×1080 con
   mocks contra `_diseno/JarvisTEC.dc.html` con los mismos parámetros de URL.
 
 ## Pendiente de acordar con Dev A
@@ -557,7 +626,7 @@ No bloquean: la interfaz sigue con mocks y se adapta cuando se acuerden.
 ## Criterios de aceptación
 
 Existentes:
-- [ ] Estética HUD inspirada en la Figura 1, legible a 1280×800 (tamaño de la ventana)
+- [ ] Estética HUD inspirada en la Figura 1, legible de 960×600 a 1920×1080 (layout fluido, sin textos cortados)
 - [ ] La cámara muestra video y la emoción se actualiza sola
 - [ ] Un comando de voz completo produce una respuesta mostrada y hablada
 - [x] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno). Verificado el 2026-10-10 contra el
@@ -568,11 +637,13 @@ Existentes:
 Nuevos:
 - [x] Sin restos de la plantilla de Vite; fuentes autoalojadas (la app funciona sin internet)
 - [ ] Las 7 zonas coinciden con `_diseno/JarvisTEC.dc.html` a 1280×800 (colores, tipografías, medidas del §7)
-- [ ] El núcleo reproduce los 4 estados de `Nucleo Estados.dc.html`, reacciona al nivel de audio, respeta
-      `devicePixelRatio` y libera su `requestAnimationFrame` al desmontar
+- [x] El núcleo reproduce los 4 estados de `Nucleo Estados.dc.html`, reacciona al nivel de audio, respeta
+      `devicePixelRatio` y libera su `requestAnimationFrame` al desmontar (sin re-renders de React por cuadro:
+      3 commits en 3 s animando, los del reloj)
 - [x] La máquina de estados cumple §2 (con pruebas), incluido que el micrófono no graba mientras JARVIS habla
-- [ ] La secuencia de arranque sigue la línea de tiempo del §3 con datos reales en el registro y fallas en ámbar
-- [ ] Omitir con botón y Esc; intro una vez por sesión; `VITE_SALTAR_INTRO=true` la salta; funciona sin el MP3
+- [x] La secuencia de arranque sigue la línea de tiempo del §3 con datos reales en el registro y fallas en ámbar
+- [x] Omitir con botón y Esc; intro una vez por sesión; `VITE_SALTAR_INTRO=true` la salta; funciona sin el MP3
+- [x] Voz masculina elegida por nombre con `VITE_VOZ`, `VITE_VOZ_TONO` y `VITE_VOZ_VELOCIDAD` (con pruebas)
 - [x] Formularios generados del esquema para 0 a 15+ campos, con scroll interno y botón fijo (con pruebas de `esquema.js`)
 - [x] Los valores se envían con el tipo del esquema (aceptados por los modelos `strict`)
 - [ ] Cada estado de error del §6 se ve como en `Estados de Error.dc.html`
