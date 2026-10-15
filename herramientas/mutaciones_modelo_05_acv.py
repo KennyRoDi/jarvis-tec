@@ -26,7 +26,6 @@ M = [
  (T, "bootstrap del AUC con otra métrica", '"roc_auc": intervalo_bootstrap(y_bin, p_yes, roc_auc_score),', '"roc_auc": intervalo_bootstrap(y_bin, p_yes, average_precision_score),'),
  (T, "brier de la tasa base mal calculado", 'round(prevalencia * (1 - prevalencia), 4)', 'round(prevalencia, 4)'),
  (T, "validación cruzada con 2 repeticiones", "RepeatedStratifiedKFold(n_splits=5, n_repeats=4, random_state=SEMILLA)", "RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=SEMILLA)"),
- # --- añadidas tras la re-verificación independiente ---
  (R, "edad máxima 200", "age: float = Field(ge=0, le=120,", "age: float = Field(ge=0, le=200,"),
  (R, "edad mínima -5", "age: float = Field(ge=0, le=120,", "age: float = Field(ge=-5, le=120,"),
  (R, "glucosa mínima 30", "avg_glucose_level: float = Field(ge=40,", "avg_glucose_level: float = Field(ge=30,"),

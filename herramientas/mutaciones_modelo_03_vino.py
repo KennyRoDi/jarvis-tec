@@ -1,7 +1,6 @@
 R, T = "router.py", "train.py"
 # Mutante equivalente (se declara): "selección con exactitud" (el bosque también gana por exactitud).
 M = [
- # --- router ---
  (R, "campos extra permitidos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="ignore", strict=True)'),
  (R, "tipos laxos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="forbid")'),
  (R, "tipo libre", 'tipo: Literal["red", "white"]', "tipo: str"),
@@ -34,7 +33,6 @@ M = [
  (R, "probabilidad de otra clase en el texto", "con una probabilidad del {round(probabilidades[clase] * 100)} por ciento", "con una probabilidad del {round(probabilidades['media'] * 100)} por ciento"),
  (R, "comandos vacíos", '"comandos": ["calidad del vino", "clasificar vino", "que tan bueno es el vino"],', '"comandos": [],'),
  (R, "la API devuelve la peor clase", "clase, probabilidades = predecir_con_pipeline(CARPETA, MODELO_INFO[\"slug\"], datos)", "clase, probabilidades = predecir_con_pipeline(CARPETA, MODELO_INFO[\"slug\"], {**datos, \"alcohol\": datos[\"alcohol\"] - 3})"),
- # --- train ---
  (T, "agrupación: 5 es media", "np.where(puntaje <= 5,", "np.where(puntaje <= 4,"),
  (T, "agrupación: 7 es media", 'np.where(puntaje == 6, "media", "alta")', 'np.where(puntaje <= 7, "media", "alta")'),
  (T, "no se quitan duplicados", "df = sin_duplicados(df)", "pass"),
@@ -66,7 +64,6 @@ M = [
  (T, "artefacto sin variables", "variables=VARIABLES, rango=r[\"rango\"])", "rango=r[\"rango\"])"),
  (T, "matriz de confusión sin orden", "metricas_clasificacion(y_test, y_pred, orden=ORDEN)", "metricas_clasificacion(y_test, y_pred)"),
  (T, "entender cuenta mal", "Filas crudas: {n_crudo}  Filas sin duplicados: {len(df)}", "Filas crudas: {len(df)}  Filas sin duplicados: {n_crudo}"),
- # --- añadidas tras la verificación independiente del PR de seguimiento ---
  (T, "entrenar escribe las figuras", "metricas = evaluar(pipeline, X_test, y_test, figuras)", 'metricas = evaluar(pipeline, X_test, y_test, figuras or CARPETA / "figuras")'),
  (R, "margen del aviso 0", 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos)', 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos, margen=0.0)'),
  (R, "margen del aviso 15 %", 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos)', 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos, margen=0.15)'),

@@ -27,8 +27,6 @@ def wav_16k(segundos: float = 0.5, frecuencia: int = 16000, canales: int = 1) ->
     return salida.getvalue()
 
 
-# ---------------------------------------------------------------- comandos: modelo, parámetros y tono
-
 @pytest.mark.parametrize("texto, esperado", [
     ("JarvisTEC precio del bitcoin para mañana", "bitcoin"),
     ("Jarvis, ¿cuánto vale mi carro?", "autos"),
@@ -128,8 +126,6 @@ def test_comando_rechaza_emocion_desconocida(cliente, assert_error):
     assert_error(respuesta, 422, "VALIDACION")
 
 
-# ---------------------------------------------------------------- transcribir: contrato
-
 def test_transcribir_rechaza_formato(cliente, assert_error):
     respuesta = cliente.post("/api/voz/transcribir", files={"audio": ("a.txt", b"hola", "text/plain")})
     assert_error(respuesta, 415, "TIPO_NO_SOPORTADO")
@@ -158,8 +154,6 @@ def test_transcribir_audio_real(cliente):
     assert 0 < cuerpo["confianza"] <= 1
     assert cuerpo["idioma"] == "es-CR"
 
-
-# ---------------------------------------------------------------- transcribir: Azure simulado
 
 @pytest.fixture
 def azure(monkeypatch):

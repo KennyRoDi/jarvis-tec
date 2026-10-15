@@ -1,7 +1,6 @@
 R, T, S = "router.py", "train.py", "../../core/serie.py"  # serie.py vive en core/ y lo comparten los modelos 01 y 10
 EXTRA = [S]
 M = [
- # --- router ---
  (R, "campos extra permitidos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="ignore", strict=True)'),
  (R, "tipos laxos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="forbid")'),
  (R, "mínimo de días 0", "Field(1, ge=1, le=MAX_DIAS", "Field(1, ge=0, le=MAX_DIAS"),
@@ -24,7 +23,6 @@ M = [
  (R, "meses desplazados", '"julio", "agosto"', '"agosto", "julio"'),
  (R, "dólares con decimales", 'f"{valor:,.0f}"', 'f"{valor:,.1f}"'),
  (R, "intervalo invertido", "{dolares(valor / amplitud)} y {dolares(valor * amplitud)}", "{dolares(valor * amplitud)} y {dolares(valor / amplitud)}"),
- # --- serie ---
  (S, "ventana mínima de 30", "VENTANA_MINIMA = 31", "VENTANA_MINIMA = 30"),
  (S, "ventana mínima de 40", "VENTANA_MINIMA = 31", "VENTANA_MINIMA = 40"),
  (S, "sin logaritmo en las características", "lc = np.log(c)\n    r = lc.diff()", "lc = c\n    r = lc.diff()"),
@@ -44,7 +42,6 @@ M = [
  (S, "recursiva parte de un cierre equivocado", "h[-1] * np.exp(retornos[i])", "h[-2] * np.exp(retornos[i])"),
  # Mutante equivalente (declarado): `ultima_fila` ya usa solo los últimos VENTANA_MINIMA cierres, así que no recortar el historial no cambia ningún resultado.
  (S, "recursiva sin recortar el historial", "np.append(h, salida[i, paso])[-VENTANA_MINIMA:]", "np.append(h, salida[i, paso])"),
- # --- train ---
  (T, "fracción de prueba 0.3", "FRACCION_PRUEBA = 0.20", "FRACCION_PRUEBA = 0.30"),
  (T, "horizontes sin el 3", "HORIZONTES = (1, 3, 7)", "HORIZONTES = (1, 7)"),
  (T, "partición de entrenamiento mira la prueba", "indice[indice <= corte - 2]", "indice[indice <= corte]"),
@@ -83,7 +80,6 @@ M = [
  (T, "ejemplo de entrada distinto", '"entrada_ejemplo": {"dias_adelante": 1}', '"entrada_ejemplo": {"dias_adelante": 2}'),
  (T, "últimos cierres del inicio", "cierres[-VENTANA_MINIMA:]", "cierres[:VENTANA_MINIMA]"),
  (T, "fecha máxima del inicio", 'str(df.fecha.iloc[-1].date())', 'str(df.fecha.iloc[0].date())'),
- # --- añadidas tras la verificación independiente ---
  (R, "rango del 50 % en el texto", "con un rango del 95 % entre", "con un rango del 50 % entre"),
  (R, "punto estimado del texto duplicado", "cerraría alrededor de {dolares(valor)}", "cerraría alrededor de {dolares(valor * 2)}"),
  (T, "artefacto sin marca de reentrenado", "reentrenado_con_todo=True", "reentrenado_con_todo=False"),
