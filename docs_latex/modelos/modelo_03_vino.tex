@@ -1,133 +1,42 @@
-% Generado desde backend/features/modelo_03_vino/analisis.md (no editar a mano: regenerar).
+% Generado desde una versión resumida de backend/features/modelo_03_vino/analisis.md.
 \subsection{Modelo 03: Clasificación de la calidad del vino}
 \label{sec:modelo_03}
 \subsubsection{Análisis del problema}
 
-La calidad de un vino se determina por una cata sensorial, un proceso lento, costoso y subjetivo. Se plantea estimarla a partir de sus propiedades fisicoquímicas, que se miden en laboratorio de forma objetiva \cite{Cortez2009}. Se trata de un problema de \textbf{clasificación multiclase supervisada}: la puntuación sensorial (\texttt{quality}, de 3 a 9) se agrupa en tres clases ordenadas, \textbf{baja} (puntuación $\leq$ 5), \textbf{media} (= 6) y \textbf{alta} ($\geq$ 7). La agrupación es necesaria porque los extremos casi no tienen ejemplos (30 vinos con 3 puntos y 5 con 9).
-
-El asistente JarvisTEC utiliza el modelo para responder consultas como ``¿qué calidad tiene este vino?'' a partir de las 12 variables que el usuario ingresa en el formulario.
+La calidad de un vino se decide por cata sensorial, un proceso lento, costoso y subjetivo. Se estima a partir de propiedades fisicoquímicas medibles en laboratorio \cite{Cortez2009}. Es una \textbf{clasificación multiclase supervisada}: la puntuación (\texttt{quality}, de 3 a 9) se agrupa en \textbf{baja} ($\leq$ 5), \textbf{media} (6) y \textbf{alta} ($\geq$ 7), porque los extremos casi no tienen ejemplos. JarvisTEC lo usa para ``¿qué calidad tiene este vino?'' con 12 variables ingresadas en un formulario.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto contiene muestras de vinho verde portugués, tinto y blanco \cite{Cortez2009}, y está disponible en Kaggle: 6 497 filas y 13 columnas (1 599 tintos y 4 898 blancos). Las variables son el tipo de vino, 11 propiedades fisicoquímicas (acidez fija y volátil, ácido cítrico, azúcar residual, cloruros, dióxido de azufre libre y total, densidad, pH, sulfatos y alcohol) y la puntuación.
-
-\textbf{Filas duplicadas.} Hay \textbf{1 168 filas idénticas (18 \%)}. Si se dividen los datos sin eliminarlas, la misma muestra puede quedar en entrenamiento y en prueba, y la métrica mide la memoria del modelo y no su capacidad de generalizar. Se comprobó con un experimento: al dividir \textbf{con} duplicados (prueba de 1 300 filas), 356 filas de prueba (27 \%) tienen una copia exacta en el entrenamiento y la exactitud sube a \textbf{0.695}, frente a \textbf{0.594} al eliminarlos. Las dos particiones no son idénticas, de modo que no es una comparación pareada, pero el efecto (unos 10 puntos) es claro. Por eso se descartan antes de dividir. Quedan \textbf{5 329 filas} (3 970 blancos y 1 359 tintos).
-
-\textbf{Valores nulos.} Hay 38 valores nulos repartidos en 7 columnas y en 34 filas (0.6 \% de las filas). Se imputan con la mediana \textbf{dentro del \texttt{Pipeline}}, de modo que en cada pliegue de validación la mediana se calcule solo con sus datos de entrenamiento. La API exige los 12 datos (no acepta valores nulos), por lo que el imputador protege el entrenamiento y cualquier uso directo del \texttt{Pipeline}, no las consultas de la aplicación.
-
-\textbf{Clases resultantes:} baja 37.4 \% (1 991), media 43.7 \% (2 327) y alta 19.0 \% (1 011): moderadamente desbalanceadas, por lo que se usa F1 macro como métrica principal.
+El conjunto de vinho verde portugués \cite{Cortez2009} tiene 6 497 filas (1 599 tintos y 4 898 blancos): el tipo de vino, 11 propiedades fisicoquímicas y la puntuación. Hay \textbf{1 168 filas duplicadas (18 \%)}; si no se eliminan, la misma muestra cae en entrenamiento y en prueba y la métrica mide memoria: al dividir con duplicados la exactitud sube a \textbf{0.695}, frente a \textbf{0.594} sin ellos. Se descartan antes de dividir (quedan 5 329 filas). Los 38 nulos (0.6 \% de las filas) se imputan con la mediana dentro del \texttt{Pipeline}. Las clases son baja 37.4 \%, media 43.7 \% y alta 19.0 \%, por lo que el criterio es el F1 macro.
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
-\item Figura~\ref{fig:modelo_03_clases}: los vinos tintos concentran más calidad baja (47 \%) que los blancos (34 \%); los blancos tienen más calidad alta (21 \% contra 14 \%).
-\item Figura~\ref{fig:modelo_03_variables_por_clase}: el \textbf{alcohol} es la variable que más separa las clases (mediana de 9.7 \% en calidad baja, 10.5 \% en media y 11.6 \% en alta). La acidez volátil es mayor en la calidad baja (mediana 0.34 contra 0.27--0.28) y la densidad desciende al subir la calidad (0.996, 0.994 y 0.992).
-\item Figura~\ref{fig:modelo_03_correlacion}: las correlaciones más altas con la puntuación son alcohol (0.47), densidad ($-$0.33), acidez volátil ($-$0.26) y cloruros ($-$0.20). El alcohol y la densidad están fuertemente relacionados entre sí ($-$0.67), por lo que hay información redundante.
-\item \textbf{Valores extremos.} El azúcar residual llega a 65.8 g/dm\textsuperscript{3} (2 vinos sobre 30) y el dióxido de azufre total supera 300 mg/dm\textsuperscript{3} en 6 vinos. Son mediciones posibles, por lo que se conservaron.
+\item Figura~\ref{fig:modelo_03_clases}: los tintos concentran más calidad baja (47 \%) que los blancos (34 \%).
+\item Figura~\ref{fig:modelo_03_variables_por_clase}: el \textbf{alcohol} separa mejor las clases (mediana 9.7 \%, 10.5 \% y 11.6 \% de baja a alta); la acidez volátil es mayor en la calidad baja y la densidad baja al subir la calidad.
+\item Figura~\ref{fig:modelo_03_correlacion}: las mayores correlaciones con la puntuación son alcohol (0.47), densidad ($-$0.33) y acidez volátil ($-$0.26); alcohol y densidad están muy relacionados ($-$0.67).
+\item Los valores extremos (azúcar residual hasta 65.8 g/dm\textsuperscript{3}) son posibles y se conservaron.
 \end{itemize}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{modelo_03_clases.png}
-\caption{Modelo 03: Clases.}
-\label{fig:modelo_03_clases}
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_03_clases.png}\caption{Clases}\label{fig:modelo_03_clases}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_03_variables_por_clase.png}\caption{Variables por clase}\label{fig:modelo_03_variables_por_clase}\end{subfigure}
 \end{figure}
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{modelo_03_variables_por_clase.png}
-\caption{Modelo 03: Variables por clase.}
-\label{fig:modelo_03_variables_por_clase}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{modelo_03_correlacion.png}
-\caption{Modelo 03: Correlación.}
-\label{fig:modelo_03_correlacion}
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_03_correlacion.png}\caption{Correlación}\label{fig:modelo_03_correlacion}\end{subfigure}
 \end{figure}
 
 \subsubsection{Modelo}
 
-Se dividieron los datos de forma \textbf{estratificada} (conserva la proporción de clases): 80 \% para entrenamiento (4 263 filas) y 20 \% para prueba (1 066 filas), con \texttt{random\_\allowbreak{}state = 42}. Cada candidato es un \texttt{Pipeline} con imputación de nulos, escalado (cuando corresponde) y codificación del tipo de vino:
-
-\begin{center}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Candidato} & \textbf{Justificación} \\ \midrule
-Clase mayoritaria (base) & Referencia mínima: siempre predice ``media'' \\
-Regresión logística & Modelo lineal interpretable \cite{Hastie2009}, con pesos de clase balanceados \\
-SVM con núcleo RBF & Frontera no lineal \cite{Cortes1995}; superó a la regresión múltiple y a las redes neuronales en el estudio original \cite{Cortez2009}. Se usó C = 3 fijo, \textbf{sin optimizar}, y se compara pero \textbf{no es elegible} (no da probabilidades) \\
-Random Forest & Ensamble de árboles que captura interacciones sin suponer su forma \cite{Breiman2001} \\
-Gradient Boosting & Ensamble secuencial de árboles \cite{Friedman2001}, versión de histogramas de scikit-learn \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-La selección se realizó \textbf{solo con el conjunto de entrenamiento}, mediante validación cruzada estratificada repetida (5 particiones $\times$ 2 repeticiones) con F1 macro como criterio \cite{Sokolova2009}. El conjunto de prueba se utilizó una única vez. El modelo elegido es \textbf{Random Forest} (100 árboles, \texttt{min\_\allowbreak{}samples\_\allowbreak{}leaf = 5}, profundidad máxima 16, pesos de clase balanceados).
-
-\textbf{Tamaño del modelo.} Un bosque más grande (150 árboles, \texttt{min\_\allowbreak{}samples\_\allowbreak{}leaf = 3}, profundidad máxima 18) alcanzaba un F1 de validación cruzada de 0.599, pero ocupaba 5.4 MB; la configuración adoptada rinde 0.595 y ocupa 2.9 MB. La diferencia de 0.004 es mucho menor que la variación entre pliegues (0.012), por lo que se prefirió el modelo compacto, que se versiona en git.
+Partición \textbf{estratificada} 80/20 (4 263 y 1 066 filas, \texttt{random\_\allowbreak{}state = 42}). Cada candidato es un \texttt{Pipeline} con imputación, escalado y codificación del tipo: clase mayoritaria (base), regresión logística \cite{Hastie2009}, SVM con núcleo RBF \cite{Cortes1995}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La SVM se compara pero \textbf{no es elegible}, pues no entrega probabilidades. La selección usa solo el entrenamiento, con validación cruzada estratificada repetida y F1 macro \cite{Sokolova2009}; la prueba se usa una vez. Se eligió \textbf{Random Forest} (100 árboles, \texttt{min\_\allowbreak{}samples\_\allowbreak{}leaf = 5}); un bosque mayor rendía 0.004 más en F1 pero ocupaba 5.4 MB frente a 2.9 MB, y se prefirió el compacto.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada en entrenamiento} (media $\pm$ desviación del F1 macro):
+\textbf{Validación cruzada} (F1 macro): clase mayoritaria 0.203; regresión logística 0.554; SVM 0.567; \textbf{Random Forest 0.595 $\pm$ 0.012}; Gradient Boosting 0.586 $\pm$ 0.016 (no se distingue claramente del bosque).
 
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xll}
-\toprule
-\textbf{Modelo} & \textbf{F1 macro} & \textbf{Exactitud} \\ \midrule
-Clase mayoritaria & 0.203 $\pm$ 0.000 & 0.437 \\
-Regresión logística & 0.554 $\pm$ 0.012 & 0.559 \\
-SVM RBF & 0.567 $\pm$ 0.019 & 0.572 \\
-\textbf{Random Forest} & \textbf{0.595 $\pm$ 0.012} & 0.602 \\
-Gradient Boosting & 0.586 $\pm$ 0.016 & 0.598 \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-Random Forest y Gradient Boosting no se distinguen con claridad (diferencia de 0.009 con desviaciones de 0.012 a 0.016), mientras que la regresión logística y la SVM quedan por detrás. La SVM no se optimizó (C = 3 fijo), así que se compara solo como referencia. Además se entrena sin estimar probabilidades (el parámetro \texttt{probability} está deprecado en scikit-learn 1.9), por lo que \textbf{no es elegible}: la API devuelve las probabilidades de cada clase y la selección solo considera candidatos que las calculan (\texttt{elegibles()} en \texttt{train.py}). Con ella habría que calibrar su salida, por ejemplo con \texttt{CalibratedClassifierCV}, lo que no se hizo.
-
-\textbf{Conjunto de prueba (1 066 filas):}
-
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xll}
-\toprule
-\textbf{Métrica} & \textbf{Random Forest} & \textbf{Clase mayoritaria} \\ \midrule
-Exactitud & 0.594 & 0.437 \\
-F1 macro & 0.591 & 0.203 \\
-Precisión macro & 0.583 & 0.146 \\
-Exactitud por clase (recall) baja / media / alta & 0.701 / 0.485 / 0.634 & --- \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-Resultados por clase (prueba):
-
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xllll}
-\toprule
-\textbf{Clase} & \textbf{Precisión} & \textbf{Recall} & \textbf{F1} & \textbf{Muestras} \\ \midrule
-baja & 0.660 & 0.701 & 0.680 & 398 \\
-media & 0.572 & 0.485 & 0.525 & 466 \\
-alta & 0.516 & 0.634 & 0.569 & 202 \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-Matriz de confusión (filas: real; columnas: predicho; Figura~\ref{fig:modelo_03_matriz_confusion}):
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{modelo_03_matriz_confusion.png}
-\caption{Modelo 03: Matriz confusión.}
-\label{fig:modelo_03_matriz_confusion}
-\end{figure}
+\textbf{Prueba (1 066 filas)}: exactitud 0.594, F1 macro 0.591 (línea base 0.437 y 0.203), precisión macro 0.583. Por clase: baja F1 0.680 (recall 0.701), media 0.525 (0.485) y alta 0.569 (0.634). Matriz de confusión (filas: real; columnas: predicho; Figura~\ref{fig:modelo_03_matriz_confusion}):
 
 \begin{center}
 \small
@@ -142,12 +51,13 @@ Matriz de confusión (filas: real; columnas: predicho; Figura~\ref{fig:modelo_03
 \end{tabularx}
 \end{center}
 
-El F1 de prueba (0.591) es consistente con el de validación cruzada (0.595): no hay indicio de sobreajuste a la selección. Los errores son \textbf{mayoritariamente entre clases vecinas} (409 de 433 errores, 94 \%): el modelo casi nunca confunde un vino bajo con uno alto (24 casos). La clase ``media'' es la más difícil (F1 0.525), como es de esperar al ser la intermedia de una escala ordinal.
+El F1 de prueba coincide con el de validación cruzada (sin sobreajuste a la selección). El 94 \% de los errores son entre clases vecinas (solo 24 confunden baja con alta); la clase media es la más difícil.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_03_matriz_confusion.png}\caption{Matriz de confusión}\label{fig:modelo_03_matriz_confusion}\end{subfigure}
+\end{figure}
 
 \subsubsection{Conclusión}
 
-Con las propiedades fisicoquímicas es posible clasificar la calidad del vino con una exactitud de 0.59 y un F1 macro de 0.59, frente a 0.44 y 0.20 de la clase mayoritaria. El resultado es útil como orientación pero no reemplaza a la cata: los errores grandes son raros, pero cerca de 4 de cada 10 vinos reciben una clase vecina equivocada. El alcohol, la acidez volátil y la densidad son las variables más informativas.
-
-El hallazgo metodológico principal es la \textbf{fuga por filas duplicadas}: sin eliminarlas la exactitud parece unos 10 puntos mejor. La API incluye en la respuesta las probabilidades de cada clase y avisa cuando ninguna supera el 50 \%, para no presentar como firme una clasificación dudosa. También advierte cuando alguna medida queda fuera del rango de los vinos de entrenamiento (en las esquinas de lo permitido el modelo puede dar clasificaciones confiadas sin sentido) y rechaza combinaciones imposibles, como un dióxido de azufre libre mayor que el total.
-
-\textbf{Limitaciones.} (1) La puntuación sensorial es subjetiva: es un techo natural de lo que se puede predecir. (2) Solo se incluyen vinos verdes portugueses; el modelo no es válido para otras regiones ni variedades. (3) La SVM no se optimizó ni es elegible (ver la sección 5), y los hiperparámetros del bosque se fijaron sin búsqueda exhaustiva. (4) El conjunto de prueba es una sola partición de 1 066 filas.
+Con las propiedades fisicoquímicas se clasifica la calidad con exactitud 0.59 y F1 macro 0.59, frente a 0.44 y 0.20 de la clase mayoritaria; sirve como orientación, no reemplaza la cata. El alcohol, la acidez volátil y la densidad son las variables más informativas. El hallazgo metodológico es la \textbf{fuga por filas duplicadas} (unos 10 puntos de exactitud). La API devuelve probabilidades por clase, avisa si ninguna supera 50 \% o si una medida sale del rango de entrenamiento y rechaza combinaciones imposibles. \textbf{Limitaciones}: la puntuación sensorial es subjetiva y fija un techo; solo hay vinos verdes portugueses; los hiperparámetros no se optimizaron exhaustivamente; la prueba es una sola partición.

@@ -1,140 +1,59 @@
-% Generado desde backend/features/modelo_10_sp500/analisis.md (no editar a mano: regenerar).
+% Generado desde una versión resumida de backend/features/modelo_10_sp500/analisis.md.
 \subsection{Modelo 10: Predicción del precio de acciones del S\&P 500}
 \label{sec:modelo_10}
 \subsubsection{Análisis del problema}
 
-Se plantea estimar el \textbf{precio de cierre, en dólares, de una acción del S\&P 500} (Apple, Microsoft, Amazon o Google) para la sesión de bolsa siguiente y hasta siete sesiones después del último dato. Es un problema de \textbf{regresión sobre series de tiempo} (una por símbolo). El usuario indica el símbolo (por defecto, Apple) y cuántas sesiones adelante quiere (por defecto, 1); la voz puede decir ``Apple'', ``Microsoft'', ``Amazon'' o ``Google'' (\texttt{ALIAS\_\allowbreak{}SIMBOLOS} en el \texttt{router.py}).
-
-Como en el modelo 01, la pregunta honesta no es qué error tiene el modelo sino \textbf{si mejora a repetir el último precio} (persistencia). La hipótesis de los mercados eficientes en su forma débil \cite{Fama1970} sostiene que el historial de precios no permite predecir los siguientes, y los retornos de los activos muestran regularidades conocidas (colas pesadas, casi nula autocorrelación del signo, agrupamiento de la volatilidad \cite{Cont2001}). El dataset termina el 7 de febrero de 2018: ``mañana'' es la sesión siguiente (8 de febrero) y la API declara que no conoce el precio actual.
+Se estima el \textbf{precio de cierre de una acción del S\&P 500} (Apple, Microsoft, Amazon o Google) para la sesión siguiente y hasta siete sesiones adelante. Es una \textbf{regresión sobre series de tiempo} (una por símbolo); el usuario indica el símbolo (por voz: ``Apple'', ``Microsoft'', ``Amazon'' o ``Google'') y cuántas sesiones adelante. Como en el modelo 01, la pregunta honesta es \textbf{si el modelo mejora a repetir el último precio} (persistencia): la hipótesis de eficiencia débil \cite{Fama1970} y las regularidades de los retornos (colas pesadas, autocorrelación casi nula, agrupamiento de volatilidad \cite{Cont2001}) lo hacen improbable. Los datos terminan el 7 de febrero de 2018 y la API declara que no conoce el precio actual.
 
 \subsubsection{Entendimiento de los datos}
 
-Se usa el recorte de cuatro símbolos de \emph{all\_stocks\_5yr.csv} \cite{Nugent2018sp500} (el archivo completo tiene 505 símbolos y 619 040 filas y no se versiona): 5 036 filas, 1 259 sesiones por símbolo del 8 de febrero de 2013 al 7 de febrero de 2018. No hay nulos ni filas duplicadas (fecha, símbolo), los cuatro símbolos comparten exactamente las mismas fechas y en todas las filas mínimo $\leq$ apertura, cierre $\leq$ máximo. Los intervalos entre sesiones son de 1 día natural (986 veces), 2 (11), 3 (227, fines de semana) y 4 (34, feriados con fin de semana); es decir, \textbf{hay un registro por día hábil, no por día natural}.
-
-\begin{center}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Variable} & \textbf{Tipo} & \textbf{Uso} \\ \midrule
-\texttt{close} & objetivo & Cierre diario (USD); media: AAPL 109, MSFT 51, AMZN 577, GOOGL 682 (escalas muy distintas) \\
-\texttt{date} & fecha & Ordena la serie \\
-\texttt{Name} & símbolo & Una serie por símbolo (AAPL, MSFT, AMZN, GOOGL) \\
-\texttt{open}, \texttt{high}, \texttt{low}, \texttt{volume} & numéricas & \textbf{Excluidas}: no se pueden predecir para encadenar la predicción recursiva y no se conocen al consultar \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\textbf{Variables construidas} (\texttt{core/serie.py}, el mismo código que usa el modelo 01): retornos logarítmicos de 1 a 5, 7 y 30 días, distancia a la media móvil de 7 y 30 días y desviación de los retornos de 7 y 30 días, todos calculados \textbf{solo con cierres pasados de cada símbolo}. Como son retornos y no precios, no dependen de la escala y \textbf{un único modelo se comparte entre los cuatro símbolos}; el símbolo solo determina el precio de partida y la volatilidad del intervalo. El objetivo es el retorno logarítmico de la sesión siguiente.
+Se usa un recorte de cuatro símbolos de \emph{all\_stocks\_5yr.csv} \cite{Nugent2018sp500} (el archivo completo tiene 505 símbolos): 5 036 filas, 1 259 sesiones por símbolo (8-feb-2013 a 7-feb-2018), sin nulos ni duplicados y con registro por día hábil. Se excluyen \texttt{open}, \texttt{high}, \texttt{low} y \texttt{volume}, que no se pueden predecir para encadenar la predicción recursiva. Se construyen las mismas variables que en el modelo 01 (\texttt{core/serie.py}: retornos de 1 a 5, 7 y 30 días, distancia a medias móviles y desviaciones), solo con cierres pasados de cada símbolo. Como son retornos, \textbf{un único modelo se comparte entre los cuatro símbolos}; el símbolo solo fija el precio de partida y la volatilidad del intervalo.
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
-\item Figura~\ref{fig:modelo_10_series_normalizadas}: los cuatro precios en base 100 suben de forma sostenida en todo el período (AAPL $\times$2.35, MSFT $\times$3.25, AMZN $\times$5.41, GOOGL $\times$2.68) y las series se mueven juntas. \textbf{La prueba (desde el 8-feb-2017) es un tramo alcista y, salvo el final, tranquilo} (AAPL +21 \%, MSFT +41 \%, AMZN +73 \%, GOOGL +27 \%); termina en la corrección de febrero de 2018, y en su segunda mitad la volatilidad sube (desviación diaria por mitades de la prueba: AAPL 1.12 \% $\rightarrow$ 1.25 \%, MSFT 0.82 \% $\rightarrow$ 1.21 \%, AMZN 1.01 \% $\rightarrow$ 1.64 \%, GOOGL 0.97 \% $\rightarrow$ 1.20 \%).
-\item Figura~\ref{fig:modelo_10_retornos_por_simbolo}: el retorno diario tiene media 0.07--0.13 \% y desviación 1.4--1.8 \% (AAPL 1.46 \%, MSFT 1.42 \%, AMZN 1.81 \%, GOOGL 1.37 \%). Las colas son pesadas: curtosis en exceso 3.8 (AAPL), 11.1 (MSFT), 11.0 (AMZN) y 18.6 (GOOGL) \cite{Cont2001}.
-\item Figura~\ref{fig:modelo_10_correlacion_retornos}: los retornos de los símbolos están \textbf{correlacionados} (0.29 a 0.55; media de los pares 0.41). Esto importa para la evaluación: las filas de un mismo día no son independientes, por lo que la validación cruzada agrupa los cuatro símbolos de cada día y el bootstrap remuestrea días completos.
-\item Figura~\ref{fig:modelo_10_autocorrelacion}: la autocorrelación media de los retornos (rezagos 1 a 5: 0.022, $-$0.010, $-$0.026, $-$0.028, $-$0.014) queda dentro de la cota del 95 \% ($\pm$0.055), mientras que la de los retornos al cuadrado es positiva (0.054, 0.021, 0.033, 0.031, 0.023): hay algo de agrupamiento de volatilidad, aunque mucho menor que en el Bitcoin.
-\item El precio sube en el 52.6 \% de las sesiones. La volatilidad diaria fue mayor en el entrenamiento que en la prueba (AAPL 1.52 \% $\rightarrow$ 1.19 \%, MSFT 1.50 \% $\rightarrow$ 1.03 \%, AMZN 1.91 \% $\rightarrow$ 1.36 \%, GOOGL 1.43 \% $\rightarrow$ 1.09 \%).
+\item Figura~\ref{fig:modelo_10_series_normalizadas}: los cuatro precios suben de forma sostenida (de $\times$2.35 en AAPL a $\times$5.41 en AMZN) y se mueven juntos. \textbf{La prueba es un tramo alcista y, salvo el final, tranquilo}, que termina en la corrección de febrero de 2018.
+\item Figura~\ref{fig:modelo_10_retornos_por_simbolo}: retorno diario de media 0.07--0.13 \% y desviación 1.4--1.8 \%, con colas pesadas \cite{Cont2001}.
+\item Figura~\ref{fig:modelo_10_correlacion_retornos}: los retornos de los símbolos están \textbf{correlacionados} (0.29 a 0.55), por lo que la validación cruzada agrupa los cuatro símbolos de cada día y el bootstrap remuestrea días completos.
+\item Figura~\ref{fig:modelo_10_autocorrelacion}: la autocorrelación de los retornos es nula, la de sus cuadrados es levemente positiva. La volatilidad fue mayor en el entrenamiento que en la prueba.
 \end{itemize}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{modelo_10_series_normalizadas.png}
-\caption{Modelo 10: Series normalizadas.}
-\label{fig:modelo_10_series_normalizadas}
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_10_series_normalizadas.png}\caption{Series normalizadas}\label{fig:modelo_10_series_normalizadas}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_10_retornos_por_simbolo.png}\caption{Retornos por símbolo}\label{fig:modelo_10_retornos_por_simbolo}\end{subfigure}
 \end{figure}
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{modelo_10_retornos_por_simbolo.png}
-\caption{Modelo 10: Retornos por simbolo.}
-\label{fig:modelo_10_retornos_por_simbolo}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{modelo_10_correlacion_retornos.png}
-\caption{Modelo 10: Correlación retornos.}
-\label{fig:modelo_10_correlacion_retornos}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{modelo_10_autocorrelacion.png}
-\caption{Modelo 10: Autocorrelación.}
-\label{fig:modelo_10_autocorrelacion}
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_10_correlacion_retornos.png}\caption{Correlación retornos}\label{fig:modelo_10_correlacion_retornos}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_10_autocorrelacion.png}\caption{Autocorrelación}\label{fig:modelo_10_autocorrelacion}\end{subfigure}
 \end{figure}
 
 \subsubsection{Modelo}
 
-\textbf{Partición temporal.} La prueba son las \textbf{últimas 252 sesiones} (del 8-feb-2017 al 7-feb-2018); el entrenamiento, 3 904 filas (símbolo, día) hasta el 7-feb-2017 (cada fila usa los cierres hasta ese día y su objetivo es el retorno del día siguiente; el último origen de entrenamiento es el 6-feb-2017). Los cuatro símbolos se cortan en la misma fecha. Ningún objetivo de entrenamiento cae en la prueba, y una prueba automática infla diez veces los cierres de la prueba y exige que la selección y el ajuste no cambien. Se sigue la práctica habitual de evaluar series con datos posteriores al entrenamiento \cite{Hyndman2021}.
-
-\textbf{Candidatos.} Dos líneas base (que \textbf{no pueden ser elegidas}) y tres modelos de aprendizaje automático:
-
-\begin{center}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Candidato} & \textbf{Qué hace} \\ \midrule
-Persistencia (línea base) & Retorno predicho = 0: mañana = hoy \\
-Deriva (línea base) & Retorno predicho = promedio del entrenamiento (0.086 \% diario) \\
-Ridge & Regresión lineal con penalización L2 \cite{Hoerl1970}, variables estandarizadas; $\alpha$ con la validación cruzada leave-one-out interna de \texttt{RidgeCV} (no temporal, pero solo ve el entrenamiento) \\
-Random Forest & 200 árboles de profundidad $\leq$ 6 y $\geq$ 50 filas por hoja \cite{Breiman2001} \\
-Gradient Boosting & Histogramas, 100 iteraciones, tasa 0.03, profundidad $\leq$ 3 \cite{Friedman2001,Pedregosa2011} \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\textbf{Selección.} Solo con el entrenamiento, con validación cruzada de \textbf{ventana creciente por fechas} (5 pliegues, los cuatro símbolos de un día siempre en el mismo bloque) sobre el RMSE del retorno diario \cite{Bergmeir2012}. El conjunto de prueba se usó una vez, para medir.
-
-\textbf{Predicción a varias sesiones y fechas.} Se predice el retorno de una sesión, se calcula el cierre, se agrega al historial y se repite hasta el horizonte pedido (máximo 7). La fecha del resultado cuenta \textbf{días hábiles} (lunes a viernes; no se descuentan los feriados de la bolsa). El \textbf{intervalo del 95 \%} es cierre $\times$ exp($\pm$ 1.96 \textperiodcentered{} $\sigma$ \textperiodcentered{} $\surd$sesiones), con la desviación $\sigma$ del retorno diario \textbf{de cada símbolo} en el entrenamiento (AAPL 1.52 \%, MSFT 1.52 \%, AMZN 1.92 \%, GOOGL 1.44 \%) para la evaluación, y la calculada con todos los días (AAPL 1.46 \%, MSFT 1.43 \%, AMZN 1.82 \%, GOOGL 1.38 \%) para la API.
+\textbf{Partición temporal} \cite{Hyndman2021}: la prueba son las \textbf{últimas 252 sesiones} (desde el 8-feb-2017) y el entrenamiento 3 904 filas previas, con una prueba automática que verifica que no hay fuga. \textbf{Candidatos}: dos líneas base que no pueden elegirse (persistencia y deriva, con retorno medio de 0.086 \% diario) y tres modelos: Ridge \cite{Hoerl1970}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La selección usa solo el entrenamiento, con validación cruzada de \textbf{ventana creciente por fechas} (5 pliegues) \cite{Bergmeir2012}. La predicción a varias sesiones es recursiva (máximo 7, contando días hábiles) y el \textbf{intervalo del 95 \%} es cierre $\times$ exp($\pm$1.96\textperiodcentered{}$\sigma$\textperiodcentered{}$\surd$sesiones) con la $\sigma$ de cada símbolo.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada en el entrenamiento} (RMSE del retorno diario, media $\pm$ desviación entre pliegues):
+\textbf{Validación cruzada} (RMSE del retorno diario): persistencia 0.01587; deriva y \textbf{Ridge (elegido) 0.01586}; Random Forest 0.01594; Gradient Boosting 0.01597. Ningún modelo mejora a las líneas base; las diferencias son decenas de veces menores que la variación entre pliegues. El Ridge \textbf{coincide con la deriva}: sus coeficientes son $\approx$ 0 y se reduce a su intercepto.
 
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xl}
-\toprule
-\textbf{Modelo} & \textbf{RMSE} \\ \midrule
-Persistencia (línea base) & 0.01587 $\pm$ 0.00236 \\
-Deriva (línea base) & 0.01586 $\pm$ 0.00237 \\
-\textbf{Ridge (elegido)} & \textbf{0.01586 $\pm$ 0.00238} \\
-Random Forest & 0.01594 $\pm$ 0.00243 \\
-Gradient Boosting & 0.01597 $\pm$ 0.00248 \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-Ningún modelo mejora a las líneas base de forma apreciable: las diferencias ($\approx$ 0.0001) son decenas de veces menores que la variación entre pliegues ($\approx$ 0.002), y los modelos de árboles tampoco mejoran. El Ridge, el elegido entre los de aprendizaje automático, \textbf{coincide con la deriva}: ajustado solo con el entrenamiento elige $\alpha$ $\approx$ 5.6\textperiodcentered{}10\textsuperscript{3} y sus coeficientes son $\approx$ 0 (el mayor, 2.4\textperiodcentered{}10\textsuperscript{-}\textsuperscript{4} en unidades estandarizadas); el modelo final, con todos los días, elige $\alpha$ = 10\textsuperscript{4} (coeficiente mayor 1.4\textperiodcentered{}10\textsuperscript{-}\textsuperscript{4}). En ambos casos se reduce a su intercepto.
-
-\textbf{Prueba, 246 orígenes por horizonte y símbolo} (cada sesión desde el 7-feb-2017, último día de entrenamiento, hasta el 29-ene-2018, con dato real a siete sesiones). Como los precios de los símbolos tienen escalas muy distintas, el error se mide como \textbf{proporción del precio real} y se junta en los cuatro símbolos. Habilidad = 1 $-$ RMSE(modelo)/RMSE(referencia); su IC 95 \% sale de un bootstrap de bloques de 14 días con envoltura circular (adaptación del de bloques \cite{Kunsch1989}) que remuestrea \textbf{días completos} (con los cuatro símbolos) por la correlación entre ellos.
+\textbf{Prueba} (246 orígenes por horizonte y símbolo; error como proporción del precio, junto con bootstrap por bloques de 14 días \cite{Kunsch1989}):
 
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xlll}
 \toprule
-\textbf{Sesiones} & \textbf{Error relativo modelo / persistencia / deriva (RMSE \%)} & \textbf{Habilidad frente a la persistencia (IC 95 \%)} & \textbf{Habilidad frente a la deriva (IC 95 \%)} \\ \midrule
-1 & 1.081 / 1.088 / 1.080 & +0.59 \% ($-$0.10 \%, +1.32 \%) & $-$0.11 \% ($-$0.45 \%, +0.16 \%) \\
-3 & 1.893 / 1.926 / 1.887 & +1.71 \% ($-$0.05 \%, +3.46 \%) & $-$0.30 \% ($-$1.10 \%, +0.38 \%) \\
-7 & 3.026 / 3.138 / 3.030 & +3.55 \% (+0.01 \%, +6.99 \%) & +0.12 \% ($-$0.59 \%, +0.92 \%) \\
+\textbf{Sesiones} & \textbf{RMSE relativo modelo / persistencia (\%)} & \textbf{Habilidad frente a la persistencia (IC 95 \%)} & \textbf{Habilidad frente a la deriva (IC 95 \%)} \\ \midrule
+1 & 1.081 / 1.088 & +0.59 \% ($-$0.10 \%, +1.32 \%) & $-$0.11 \% ($-$0.45 \%, +0.16 \%) \\
+3 & 1.893 / 1.926 & +1.71 \% ($-$0.05 \%, +3.46 \%) & $-$0.30 \% ($-$1.10 \%, +0.38 \%) \\
+7 & 3.026 / 3.138 & +3.55 \% (+0.01 \%, +6.99 \%) & +0.12 \% ($-$0.59 \%, +0.92 \%) \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\begin{itemize}
-\item La mejora sobre la persistencia es pequeña y \textbf{no es robustamente distinguible de 0}: a 7 sesiones el límite inferior del IC es +0.01 \%, pero cambia de signo según la semilla y el tamaño del bloque del bootstrap (con otras semillas queda por debajo de 0 en $\approx$ 80 \% de los casos), y a 1 y 3 sesiones el IC incluye el 0. Además, \textbf{la mejora se explica por la deriva}: la deriva sola obtiene +0.7 \%, +2.0 \% y +3.4 \% frente a la persistencia, y frente a la deriva el modelo tiene habilidad nula en los tres horizontes (los IC incluyen el 0; un IC con 0 es ausencia de evidencia de mejora, no prueba de que no exista). Es decir, el modelo no muestra aprender nada de las variables; su ventaja sobre repetir el último precio es sumar el crecimiento medio del entrenamiento (0.086 \% diario, $\approx$ 24 \% anual compuesto), que en este tramo alcista ayuda.
-\item Por símbolo, la habilidad frente a la persistencia a 7 sesiones (entre paréntesis, lo que subió el precio en la prueba) fue AAPL +0.8 \% (+21 \%), GOOGL +2.9 \% (+27 \%), AMZN +4.5 \% (+73 \%) y MSFT +7.0 \% (+41 \%): orden parecido pero no igual, y con n = 4 solo ilustrativo; con 246 orígenes solapados por símbolo no se interpreta cada uno aislado.
-\item El \textbf{acierto de dirección} (54.7 \%, 60.5 \% y 64.3 \% a 1, 3 y 7 sesiones) no supera al de predecir siempre ``sube'' (55.8 \%, 62.0 \% y 64.7 \%).
-\item Los intervalos del 95 \% cubren entre 98.3 \% y 98.8 \% de los cierres reales (98.8, 98.8 y 98.3 \% a 1, 3 y 7 sesiones; por símbolo, entre 97.2 \% y 100 \%): son \textbf{conservadores} en este tramo, porque la volatilidad del entrenamiento fue entre 1.3 y 1.5 veces la de la prueba (no se comparó con otros métodos de intervalo). La cobertura no cambió entre mitades de la prueba a 1 sesión (98.8 \% y 98.8 \%) y bajó un poco en la segunda a 7 (99.4 \% y 97.2 \%).
-\item Errores en dólares a 1 sesión (RMSE del modelo / de la persistencia): AAPL 1.76 / 1.76, MSFT 0.73 / 0.74, AMZN 13.61 / 13.74, GOOGL 9.38 / 9.45.
-\end{itemize}
-
-\textbf{Despliegue.} Las métricas son las de la partición temporal; el modelo que sirve la API se reentrena con \textbf{todas} las sesiones y los cuatro símbolos (la deriva sube a 0.096 \% diario) para partir del último cierre de cada símbolo. Ejemplo (7-feb-2018): AAPL cerró en 159.54 y la API estima 159.79 USD para el 8-feb (rango 155.29--164.42) y 160.92 para el 16-feb. Estas cifras del modelo final no se pueden medir con datos independientes.
+La mejora sobre la persistencia \textbf{no es robustamente distinguible de 0} y \textbf{se explica por la deriva}: la deriva sola obtiene +0.7 \%, +2.0 \% y +3.4 \%, y frente a ella el modelo tiene habilidad nula. Su ventaja es sumar el crecimiento medio del entrenamiento ($\approx$ 24 \% anual compuesto), que ayuda en un tramo alcista. El acierto de dirección (54.7 \%, 60.5 \% y 64.3 \%) no supera al de predecir siempre ``sube''. Los intervalos del 95 \% cubren 98.3 \% a 98.8 \% de los cierres: son \textbf{conservadores}, porque la volatilidad del entrenamiento fue 1.3 a 1.5 veces la de la prueba. El modelo que sirve la API se reentrena con todas las sesiones.
 
 \subsubsection{Conclusión}
 
-Para los cuatro valores y el período 2013--2018, el precio de cierre se comporta, para fines de predicción con su propio historial, como un \textbf{paseo aleatorio con deriva}: ninguna variable de rezago, media móvil o volatilidad, ni modelos de árboles, aportó nada medible sobre la deriva. El modelo entregado es un Ridge que lo reconoce (coeficientes $\approx$ 0); su pronóstico es ``el último cierre más el crecimiento medio'' y lo que aporta, más que el punto, es el \textbf{rango del 95 \%} específico de cada símbolo, que crece con la raíz del horizonte y fue conservador en la prueba (su utilidad frente a otras alternativas no se midió). La conclusión coincide con la del modelo 01 (Bitcoin), aunque aquí la serie es mucho menos volátil y el intervalo resulta conservador.
-
-\textbf{Limitaciones.} (1) Los datos terminan el 7 de febrero de 2018; la API no conoce el precio actual y lo advierte siempre. (2) Solo cuatro símbolos de empresas tecnológicas muy grandes, que subieron mucho en el período (probable selección favorable; no se midió contra los 505 símbolos): la deriva estimada, $\approx$ 24 \% anual compuesto, no es una expectativa razonable a futuro, y en un mercado bajista el modelo seguiría prediciendo subidas. (3) Una sola ventana de prueba, alcista y de volatilidad baja salvo el tramo final (la corrección de febrero de 2018, que coincide con las fechas que predice la API); el intervalo supone volatilidad constante y resultó ancho en ella. (4) Los símbolos están correlacionados (0.29--0.55), por lo que los 246 orígenes por horizonte no son independientes ni entre símbolos ni entre días vecinos; los IC por bloques lo reflejan solo en parte. (5) Las fechas cuentan solo días hábiles de lunes a viernes: no se descuentan feriados de la bolsa (en la ventana de la API, 8 al 16 de febrero de 2018, no hay ninguno). (6) Solo se usó el historial de cierres; el conjunto completo de 505 símbolos podría permitir un modelo con más datos, pero no se versiona y no cambia la advertencia de eficiencia débil \cite{Fama1970}. (7) \textbf{No es una recomendación de inversión.}
+Para los cuatro valores en 2013--2018, el cierre se comporta como un \textbf{paseo aleatorio con deriva}: ninguna variable de rezago, media móvil o volatilidad, ni los árboles, aportó nada medible. El modelo entregado equivale a ``el último cierre más el crecimiento medio'', y lo que más aporta es el \textbf{rango del 95 \%} de cada símbolo. La conclusión coincide con la del modelo 01, con una serie mucho menos volátil. \textbf{Limitaciones}: (1) los datos terminan en 2018 y la API no conoce el precio actual; (2) solo cuatro empresas tecnológicas muy grandes que subieron mucho, por lo que la deriva de $\approx$ 24 \% anual no es una expectativa razonable y en un mercado bajista el modelo seguiría prediciendo subidas; (3) una sola ventana de prueba, alcista, con símbolos correlacionados, así que los IC reflejan la dependencia solo en parte; (4) no se descuentan feriados de la bolsa; (5) \textbf{no es una recomendación de inversión} \cite{Fama1970}.
