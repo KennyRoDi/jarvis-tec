@@ -4,7 +4,7 @@ Asistente personal de escritorio estilo "Jarvis" (Proyecto IA, I Semestre 2026, 
 Este archivo es la memoria persistente de los agentes: si cambias una convención, comando o el estado
 del proyecto, actualízalo aquí en el mismo commit.
 
-## ▶ Reanudar el trabajo (estado al 2026-10-10)
+## Reanudar el trabajo (estado al 2026-10-10)
 
 Los 10 modelos están terminados y fusionados en `main`. **Antes de seguir, leer este apartado y el de "Orden de desarrollo".**
 
