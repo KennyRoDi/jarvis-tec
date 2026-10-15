@@ -24,6 +24,7 @@ MODELO_INFO = {
 router = APIRouter(prefix="/api/modelos/vino", tags=["Modelo 03 · Vino"])
 
 ORDEN = ("baja", "media", "alta")
+ALIAS_TIPOS = {"tinto": "red", "blanco": "white"}  # alias hablados para el asistente de voz
 UMBRAL_POCO_CONCLUYENTE = 0.5  # si la clase más probable no llega a esto, se avisa
 
 

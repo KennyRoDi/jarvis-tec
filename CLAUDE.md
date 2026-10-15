@@ -277,7 +277,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Modelo 10 sp500              | Listo entrenado (Ridge ≈ deriva compartido por 4 símbolos; su ventaja sobre la persistencia es solo la deriva); usable desde la interfaz |
 | Voz a texto (Azure Speech)   | Listo REST de audio corto, `es-CR`, webm → WAV con ffmpeg (fusionado en `main`, PR #22) |
 | Emociones                    | Pendiente responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
-| Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo` y tono según la emoción        |
+| Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
 | Interfaz Jarvis (React)      | En curso: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Pendiente la emoción real (depende del servidor) y verificar en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
 

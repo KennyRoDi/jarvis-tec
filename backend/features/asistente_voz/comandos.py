@@ -7,6 +7,7 @@ y el tono de `respuesta_texto` depende de la emoción (SPEC.md, "Tono según la 
 import importlib
 import re
 import unicodedata
+from datetime import date, timedelta
 
 from core.modelos import REGISTRO
 
@@ -18,6 +19,15 @@ NUMEROS = {
 }
 # "en 3 dias", "en tres dias", "dentro de 5 dias"
 _EN_N_DIAS = re.compile(r"\b(?:en|dentro de) (\d+|" + "|".join(NUMEROS) + r") dias?\b")
+
+MESES = {"enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8,
+         "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
+_MES = "(" + "|".join(MESES) + ")"
+# "15 de marzo", "primero de marzo de 2018", "1 de marzo del 2018"
+_DIA_MES = re.compile(r"\b(\d{1,2}|primero) de " + _MES + r"(?: del? (\d{4}))?\b")
+# "marzo de 2018", "marzo del 2018" o solo "marzo"
+_MES_ANIO = re.compile(r"\b" + _MES + r"(?: del? (\d{4}))?\b")
+DIA_DEL_MES = 15  # sin día ("en marzo") se toma la mitad del mes
 
 # Apertura según la emoción (determinista). Sin emoción o neutral: sin apertura.
 APERTURAS = {
@@ -31,7 +41,7 @@ APERTURAS = {
     "neutral": "",
 }
 # Atributo del router del modelo con alias hablados de un campo con `enum` (nombre sin tilde → valor)
-ALIAS_POR_CAMPO = {"simbolo": "ALIAS_SIMBOLOS"}
+ALIAS_POR_CAMPO = {"simbolo": "ALIAS_SIMBOLOS", "region": "ALIAS_REGIONES", "tipo": "ALIAS_TIPOS"}
 
 
 def normalizar(texto: str) -> str:
@@ -52,6 +62,25 @@ def dias_en_texto(limpio: str) -> int | None:
     return None
 
 
+def fecha_en_texto(limpio: str, hoy: date) -> date | None:
+    """"15 de marzo de 2018" → 2018-03-15; sin año, el de `hoy`; sin día, el 15. "hoy", "manana" y "en N dias" cuentan
+    desde `hoy`. None si no dice una fecha válida."""
+    try:
+        if coincidencia := _DIA_MES.search(limpio):
+            dia, mes, anio = coincidencia.groups()
+            return date(int(anio or hoy.year), MESES[mes], 1 if dia == "primero" else int(dia))
+        if coincidencia := _MES_ANIO.search(limpio):
+            mes, anio = coincidencia.groups()
+            return date(int(anio or hoy.year), MESES[mes], DIA_DEL_MES)
+    except ValueError:  # "31 de febrero"
+        return None
+    if (dias := dias_en_texto(limpio)) is not None:
+        return hoy + timedelta(days=dias)
+    if re.search(r"\bhoy\b", limpio):
+        return hoy
+    return None
+
+
 def _alias(modelo, campo: str) -> dict:
     atributo = ALIAS_POR_CAMPO.get(campo)
     if not atributo:
@@ -61,18 +90,15 @@ def _alias(modelo, campo: str) -> dict:
 
 
 def valor_enum(modelo, campo: str, opciones: list, limpio: str):
-    """Valor del `enum` dicho en el texto, por su nombre ("msft") o por un alias del modelo ("microsoft")."""
-    palabras = set(limpio.split())
-    for opcion in opciones:
-        if isinstance(opcion, str) and normalizar(opcion) in palabras:
-            return opcion
-    for alias, valor in _alias(modelo, campo).items():
-        if re.search(rf"\b{re.escape(normalizar(alias))}\b", limpio):
-            return valor
-    return None
+    """Valor del `enum` dicho en el texto, por su nombre ("msft") o por un alias del modelo ("microsoft"). Si se
+    dicen varios, gana el más largo: "oeste de texas" antes que "oeste"."""
+    candidatos = {normalizar(opcion): opcion for opcion in opciones if isinstance(opcion, str)}
+    candidatos |= {normalizar(alias): valor for alias, valor in _alias(modelo, campo).items() if valor in opciones}
+    dichos = [nombre for nombre in candidatos if nombre and re.search(rf"\b{re.escape(nombre)}\b", limpio)]
+    return candidatos[max(dichos, key=len)] if dichos else None
 
 
-def extraer_parametros(modelo, limpio: str) -> dict:
+def extraer_parametros(modelo, limpio: str, hoy: date | None = None) -> dict:
     """Parámetros deducibles del texto, solo con los nombres de campo del `Entrada` del modelo."""
     if modelo.entrada is None:
         return {}
@@ -80,6 +106,9 @@ def extraer_parametros(modelo, limpio: str) -> dict:
     parametros = {}
     if "dias_adelante" in propiedades and (dias := dias_en_texto(limpio)) is not None:
         parametros["dias_adelante"] = dias
+    for campo, esquema in propiedades.items():
+        if esquema.get("format") == "date" and (fecha := fecha_en_texto(limpio, hoy or date.today())) is not None:
+            parametros[campo] = fecha.isoformat()
     # Solo campos con alias declarados: un enum de una letra (Y/N, F/M) chocaría con palabras como "y".
     for campo in ALIAS_POR_CAMPO:
         esquema = propiedades.get(campo, {})

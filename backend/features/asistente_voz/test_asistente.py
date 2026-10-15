@@ -3,6 +3,7 @@ import io
 import os
 import subprocess
 import wave
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -10,7 +11,7 @@ import imageio_ffmpeg
 import pytest
 
 from features.asistente_voz import speech
-from features.asistente_voz.comandos import APERTURAS, dias_en_texto, normalizar
+from features.asistente_voz.comandos import APERTURAS, dias_en_texto, fecha_en_texto, normalizar
 
 MUESTRA = Path(__file__).parent / "muestras" / "comando_bitcoin.wav"
 HAY_CLAVES = bool(os.getenv("AZURE_SPEECH_KEY") and os.getenv("AZURE_SPEECH_REGION"))
@@ -86,6 +87,57 @@ def test_comando_no_toma_la_conjuncion_y_como_valor(cliente):
     cuerpo = cliente.post("/api/asistente/comando", json={"texto": "etapa de cirrosis y ascitis"}).json()
     assert cuerpo["modelo"] == "cirrosis"
     assert cuerpo["parametros"] == {}
+
+
+@pytest.mark.parametrize("texto, parametros", [
+    ("JarvisTEC, precio del aguacate en Boston", {"region": "Boston"}),
+    ("precio del aguacate orgánico en Nueva York el 15 de marzo de 2018",
+     {"region": "NewYork", "tipo": "organic", "fecha": "2018-03-15"}),
+    ("cuánto cuesta el aguacate convencional en Los Ángeles en junio del 2017",
+     {"region": "LosAngeles", "tipo": "conventional", "fecha": "2017-06-15"}),
+    ("precio del aguacate en todo el país", {"region": "TotalUS"}),
+    ("precio del aguacate en Dallas", {"region": "DallasFtWorth"}),
+    # El alias más largo gana: "oeste de texas" y no "oeste" (West).
+    ("precio del aguacate en el oeste de Texas", {"region": "WestTexNewMexico"}),
+    ("precio del aguacate en el oeste", {"region": "West"}),
+])
+def test_comando_aguacate_region_tipo_y_fecha(cliente, texto, parametros):
+    cuerpo = cliente.post("/api/asistente/comando", json={"texto": texto}).json()
+    assert cuerpo["modelo"] == "aguacate"
+    assert cuerpo["parametros"] == parametros
+    # Lo que se extrae es una entrada válida del modelo.
+    assert cliente.post("/api/modelos/aguacate/predecir", json=cuerpo["parametros"]).status_code == 200
+
+
+@pytest.mark.parametrize("texto, esperada", [
+    ("el 15 de marzo de 2018", date(2018, 3, 15)),
+    ("el primero de setiembre del 2016", date(2016, 9, 1)),
+    ("el 3 de mayo", date(2026, 5, 3)),
+    ("en febrero de 2017", date(2017, 2, 15)),
+    ("en diciembre", date(2026, 12, 15)),
+    ("hoy", date(2026, 10, 15)),
+    ("manana", date(2026, 10, 16)),
+    ("pasado manana", date(2026, 10, 17)),
+    ("en 10 dias", date(2026, 10, 25)),
+    ("el 31 de febrero", None),
+    ("sin fecha", None),
+])
+def test_fecha_en_texto(texto, esperada):
+    assert fecha_en_texto(normalizar(texto), date(2026, 10, 15)) == esperada
+
+
+def test_comando_vino_tinto_o_blanco(cliente):
+    for texto, tipo in (("calidad del vino tinto", "red"), ("clasificar vino blanco", "white")):
+        assert cliente.post("/api/asistente/comando", json={"texto": texto}).json()["parametros"] == {"tipo": tipo}
+
+
+def test_los_alias_de_voz_apuntan_a_valores_del_enum():
+    # valor_enum descarta en silencio un alias cuyo valor no está en el enum: un error de tipeo no debe pasar inadvertido.
+    from features.modelo_03_vino import router as vino
+    from features.modelo_09_aguacate import router as aguacate
+    assert set(aguacate.ALIAS_REGIONES.values()) <= set(aguacate.REGIONES)
+    assert set(aguacate.ALIAS_TIPOS.values()) == {"conventional", "organic"}
+    assert set(vino.ALIAS_TIPOS.values()) == {"red", "white"}
 
 
 def test_comando_no_reconocido(cliente):
