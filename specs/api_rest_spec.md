@@ -203,6 +203,9 @@ Interpreta un texto (transcrito o escrito) y lo asocia a un modelo de ML.
   Si `parametros` completa el `esquema_entrada` (o el modelo no requiere entrada, como las series de
   tiempo), la predicción se **ejecuta de inmediato**; si no, se abre el formulario del modelo prellenado.
 - La asociación texto → modelo usa la lista `comandos` de cada modelo (ver `GET /api/modelos`).
+- `parametros` solo lleva campos del `esquema_entrada` del modelo que el texto menciona: `dias_adelante` (bitcoin, sp500),
+  `simbolo` (sp500), `region`, `tipo` y `fecha` (aguacate, p. ej. "precio del aguacate orgánico en Boston el 15 de marzo
+  de 2018" → `{"region": "Boston", "tipo": "organic", "fecha": "2018-03-15"}`) y `tipo` (vino, "tinto" → `red`).
 
 ---
 

@@ -13,7 +13,7 @@ asocia comandos con los 10 modelos (A4) y adapta su respuesta a la emoción dete
 | Endpoint                         | Archivo                   | Estado |
 |----------------------------------|---------------------------|--------|
 | `POST /api/voz/transcribir`      | `router.py` → `speech.py` | Azure AI Speech (REST de audio corto); 501 sin credenciales |
-| `POST /api/asistente/comando`    | `router.py` → `comandos.py` | Modelo, parámetros (`dias_adelante`, `simbolo`) y tono según la emoción |
+| `POST /api/asistente/comando`    | `router.py` → `comandos.py` | Modelo, parámetros (`dias_adelante`, `simbolo`, `region`, `tipo`, `fecha`) y tono según la emoción |
 
 ## Proveedor: Azure AI Speech (decidido el 2026-10-12)
 
@@ -60,6 +60,12 @@ Determinista: la emoción elige una frase de apertura y el resto de la respuesta
      Solo si el `esquema_entrada` del modelo tiene `dias_adelante` (bitcoin, sp500).
    - Nombre de empresa o símbolo → `simbolo` (sp500): un valor del `enum` del esquema ("msft") o un alias de
      `ALIAS_SIMBOLOS` del router del modelo ("microsoft" → `MSFT`).
+   - Región y tipo (aguacate) y tipo (vino), igual que `simbolo`: un valor del `enum` o un alias de `ALIAS_REGIONES` /
+     `ALIAS_TIPOS` del router ("nueva york" → `NewYork`, "orgánico" → `organic`, "tinto" → `red`). Si se dicen varios, gana
+     el más largo ("oeste de texas" → `WestTexNewMexico`, no `West`).
+   - Fecha (campos con `format: date`, aguacate): "15 de marzo de 2018" → `2018-03-15`; sin año, el actual; sin día
+     ("en junio del 2017"), el 15; "hoy", "mañana", "pasado mañana" y "en N días" cuentan desde hoy. Una fecha
+     imposible ("31 de febrero") no se envía.
 3. **Decisión según la emoción**: si llega `emocion`, adaptar `respuesta_texto` con una tabla
    emoción → tono (p. ej. tristeza → empático, enojo → breve y calmado, felicidad → entusiasta). Debe ser
    determinista y estar probado. En el documento se describe como la regla de decisión del agente.

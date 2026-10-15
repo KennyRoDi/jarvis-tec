@@ -39,6 +39,38 @@ REGIONES = (
 )
 MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
          "noviembre", "diciembre")
+
+
+def nombre_region(region: str) -> str:
+    """'LosAngeles' -> 'Los Angeles'; 'TotalUS' -> 'todo Estados Unidos'."""
+    if region == "TotalUS":
+        return "todo Estados Unidos"
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", region).replace("Ft ", "Ft. ").replace("St ", "St. ")
+
+
+# Alias hablados para el asistente de voz (nombre sin tilde → valor del enum). Además del nombre de cada región separado
+# en palabras ("los angeles"), las regiones compuestas responden a cada ciudad y algunas a su nombre en español.
+ALIAS_REGIONES = {nombre_region(region): region for region in REGIONES if region != "TotalUS"} | {
+    "estados unidos": "TotalUS", "todo el pais": "TotalUS", "todo estados unidos": "TotalUS",
+    "baltimore": "BaltimoreWashington", "washington": "BaltimoreWashington",
+    "buffalo": "BuffaloRochester", "rochester": "BuffaloRochester",
+    "cincinnati": "CincinnatiDayton", "dayton": "CincinnatiDayton",
+    "dallas": "DallasFtWorth", "fort worth": "DallasFtWorth",
+    "harrisburg": "HarrisburgScranton", "scranton": "HarrisburgScranton",
+    "hartford": "HartfordSpringfield", "springfield": "HartfordSpringfield",
+    "miami": "MiamiFtLauderdale", "fort lauderdale": "MiamiFtLauderdale",
+    "nueva orleans": "NewOrleansMobile", "new orleans": "NewOrleansMobile",
+    "phoenix": "PhoenixTucson", "tucson": "PhoenixTucson",
+    "raleigh": "RaleighGreensboro", "greensboro": "RaleighGreensboro",
+    "richmond": "RichmondNorfolk", "norfolk": "RichmondNorfolk",
+    "san luis": "StLouis", "saint louis": "StLouis",
+    "nueva york": "NewYork", "filadelfia": "Philadelphia", "carolina del sur": "SouthCarolina",
+    "grandes lagos": "GreatLakes", "noreste": "Northeast", "sureste": "Southeast", "oeste": "West",
+    "nueva inglaterra": "NorthernNewEngland", "nuevo mexico": "WestTexNewMexico", "oeste de texas": "WestTexNewMexico",
+    "west texas": "WestTexNewMexico",
+}
+ALIAS_TIPOS = {"organico": "organic", "organicos": "organic", "convencional": "conventional",
+               "convencionales": "conventional"}
 DIAS_DE_GRACIA = 60  # pasada esta holgura desde el último dato, se avisa que es una estimación de largo plazo
 
 
@@ -61,13 +93,6 @@ class Entrada(BaseModel):
         if not isinstance(valor, (str, date)):
             raise ValueError("la fecha debe ser una cadena AAAA-MM-DD")
         return valor
-
-
-def nombre_region(region: str) -> str:
-    """'LosAngeles' -> 'Los Angeles'; 'TotalUS' -> 'todo Estados Unidos'."""
-    if region == "TotalUS":
-        return "todo Estados Unidos"
-    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", region).replace("Ft ", "Ft. ").replace("St ", "St. ")
 
 
 def fecha_en_texto(f: date) -> str:
