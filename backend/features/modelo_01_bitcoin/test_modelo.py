@@ -45,8 +45,6 @@ def serie_sintetica(n=120, semilla=0):
     return 100 * np.exp(np.cumsum(np.random.default_rng(semilla).normal(0.001, 0.03, n)))
 
 
-# --- Preparación de datos (no requiere el modelo entrenado) ---
-
 def test_los_datos_cargados_van_de_la_fecha_mas_antigua_a_la_mas_reciente():
     df = cargar_datos()
     assert len(df) == 1556 and list(df.columns) == ["fecha", "apertura", "maximo", "minimo", OBJETIVO, "volumen"]
@@ -84,8 +82,6 @@ def test_el_volumen_no_es_variable_del_modelo():
     assert not any("volumen" in c for c in CARACTERISTICAS)
     assert set(CARACTERISTICAS) == {"ret_1", "ret_2", "ret_3", "ret_4", "ret_5", "ret_7", "ret_30", "dist_media_7", "dist_media_30", "vol_7", "vol_30"}
 
-
-# --- Características y predicción recursiva ---
 
 def test_caracteristicas_calculadas_a_mano():
     c = np.array([100.0, 110.0, 99.0, 108.9, 120.0, 130.0, 125.0, 140.0] + [150.0] * 30)
@@ -167,8 +163,6 @@ def test_recursiva_no_modifica_los_historiales_recibidos():
     assert np.array_equal(c, copia)
 
 
-# --- Partición y selección ---
-
 def test_la_particion_es_temporal_y_no_mira_el_futuro():
     df = cargar_datos()
     corte, n_prueba = particion_temporal(len(df))
@@ -230,8 +224,6 @@ def test_explorar_genera_las_figuras_del_analisis(tmp_path, capsys):
     assert "Autocorrelación de los retornos (rezagos 1-5)" in salida and "antes de 2013-12-27" in salida
 
 
-# --- Entrada y metadatos ---
-
 def test_los_metadatos_del_modelo_registrado():
     info = REGISTRO["bitcoin"].info
     assert info["slug"] == "bitcoin" and info["tipo"] == "regresion" and info["unidad"] == "USD"
@@ -268,8 +260,6 @@ def test_formato_de_fechas_y_dolares():
     assert fecha_en_texto(date(2017, 8, 1)) == "1 de agosto de 2017" and fecha_en_texto(date(2018, 1, 7)) == "7 de enero de 2018"
     assert dolares(2875.34) == "2 875" and dolares(999.5) == "1 000" and dolares(68.4) == "68"
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_artefacto_guarda_lo_necesario_para_servir():
@@ -384,8 +374,6 @@ def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
     assert joblib.load(CARPETA / "modelo.joblib")["pipeline"] is not None
 
-
-# --- Entrenamiento (sin tocar el disco) ---
 
 def test_el_entrenamiento_no_usa_la_prueba_ni_para_elegir_ni_para_ajustar(reentrenado):
     """Se inflan 10 veces los cierres de la prueba: todo lo que sale del entrenamiento debe quedar idéntico."""

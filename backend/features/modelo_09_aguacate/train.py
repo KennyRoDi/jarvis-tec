@@ -28,9 +28,6 @@ SEMILLA = 42
 FRACCION_PRUEBA = 0.20  # últimas semanas: se evalúa prediciendo el futuro, no filas al azar
 SEMANAS_CV = 20
 
-# 1. Análisis del problema: estimar el precio promedio de un aguacate Hass según región, tipo (convencional u
-#    orgánico) y fecha. Regresión supervisada sobre una serie de tiempo panel. Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo. Descarta la columna de índice y los volúmenes (ver analisis.md, etapa 2)."""
@@ -128,7 +125,7 @@ def cv_por_semanas(df_train: pd.DataFrame, n_splits: int = 3) -> list[tuple[np.n
 def evaluar(pipeline: Pipeline, test: pd.DataFrame, figuras: Path | None = None) -> dict:
     """5. Evaluación sobre las últimas semanas (futuro respecto del entrenamiento)."""
     y_pred = pipeline.predict(test[VARIABLES])
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas_regresion(test[OBJETIVO], y_pred)
     plt.scatter(test[OBJETIVO], y_pred, alpha=0.3, s=10)
     limite = max(test[OBJETIVO].max(), y_pred.max())

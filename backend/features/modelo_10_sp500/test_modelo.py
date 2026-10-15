@@ -49,8 +49,6 @@ def serie_sintetica(n=120, semilla=0):
     return 100 * np.exp(np.cumsum(np.random.default_rng(semilla).normal(0.001, 0.03, n)))
 
 
-# --- Preparación de datos (no requiere el modelo entrenado) ---
-
 def test_los_datos_cargados_son_cuatro_simbolos_con_las_mismas_1259_sesiones():
     df = cargar_datos()
     assert len(df) == 5036 and sorted(df.simbolo.unique()) == sorted(SIMBOLOS) and SIMBOLOS_TRAIN == list(SIMBOLOS)
@@ -80,8 +78,6 @@ def test_el_volumen_no_es_variable_del_modelo():
     """No se puede predecir el volumen futuro, así que no podría encadenarse en la predicción recursiva."""
     assert not any("volumen" in c for c in CARACTERISTICAS)
 
-
-# --- Características y predicción recursiva (mismo cálculo que el modelo 01) ---
 
 def test_caracteristicas_calculadas_a_mano():
     c = np.array([100.0, 110.0, 99.0, 108.9, 120.0, 130.0, 125.0, 140.0] + [150.0] * 30)
@@ -128,8 +124,6 @@ def test_recursiva_compone_realimenta_y_no_modifica_los_historiales():
         assert lote[i] == pytest.approx(recursiva(Momento(), [h], 6)[0])
     assert recursiva(Momento(), historiales, 3) == pytest.approx(lote[:, :3])
 
-
-# --- Partición, validación y selección ---
 
 def test_el_objetivo_es_el_retorno_del_dia_siguiente_dentro_de_cada_simbolo():
     df = cargar_datos()
@@ -268,8 +262,6 @@ def test_las_cifras_de_exploracion_citadas_en_el_analisis():
     assert df[df.simbolo == "AAPL"].fecha.iloc[[1005, 1006, 1007, 1259 - 8]].dt.strftime("%Y-%m-%d").tolist() == ["2017-02-06", "2017-02-07", "2017-02-08", "2018-01-29"]
 
 
-# --- Entrada y metadatos ---
-
 def test_los_metadatos_del_modelo_registrado():
     info = REGISTRO["sp500"].info
     assert info["slug"] == "sp500" and info["tipo"] == "regresion" and info["unidad"] == "USD"
@@ -327,8 +319,6 @@ def test_la_fecha_destino_cuenta_dias_habiles():
     assert fecha_destino(date(2018, 2, 9), 3) == date(2018, 2, 14)
     assert all(fecha_destino(date(2018, 2, 7), d).weekday() < 5 for d in range(1, 8))
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_artefacto_guarda_lo_necesario_para_servir():
@@ -468,8 +458,6 @@ def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
     assert joblib.load(CARPETA / "modelo.joblib")["pipeline"] is not None
 
-
-# --- Entrenamiento (sin tocar el disco) ---
 
 def test_el_entrenamiento_no_usa_la_prueba_ni_para_elegir_ni_para_ajustar(reentrenado):
     """Se inflan 10 veces los cierres de la prueba: todo lo que sale del entrenamiento debe quedar idéntico."""

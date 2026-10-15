@@ -16,10 +16,10 @@
 
 - **Fuente:** https://www.kaggle.com/rajyellow46/wine-quality (`winequalityN.csv`)
 - **Archivo:** `dataset.csv` en esta carpeta (390 KB).
-- ✅ Verificado: 6497 filas. Las columnas vienen con espacios (`fixed acidity`, `free sulfur dioxide`…): renombrar a `snake_case` en `train.py`. `quality` = 3:30, 4:216, 5:2138, 6:2836, 7:1079, 8:193, 9:5.
+- Verificado: 6497 filas. Las columnas vienen con espacios (`fixed acidity`, `free sulfur dioxide`…): renombrar a `snake_case` en `train.py`. `quality` = 3:30, 4:216, 5:2138, 6:2836, 7:1079, 8:193, 9:5.
 - Variables: `type` (red/white, 1599/4898) más 11 fisicoquímicas (acidez, azúcar, cloruros, sulfitos, densidad, pH, sulfatos, alcohol).
-- Hay 38 nulos repartidos en 7 columnas (✅ verificado): imputar dentro del `Pipeline`.
-- ✅ **1 168 filas duplicadas (18 %)**: se descartan antes de dividir; no hacerlo infla la exactitud ~10 puntos (experimento en `metricas.json`).
+- Hay 38 nulos repartidos en 7 columnas (verificado): imputar dentro del `Pipeline`.
+- **1 168 filas duplicadas (18 %)**: se descartan antes de dividir; no hacerlo infla la exactitud ~10 puntos (experimento en `metricas.json`).
 - Las clases extremas son escasas: por eso se agrupan, y la partición debe ser estratificada.
 
 ## Enfoque sugerido
@@ -31,7 +31,7 @@
 ## Contrato del endpoint
 
 - `POST /api/modelos/vino/predecir` · `GET /api/modelos/vino/info`
-- **Entrada (`Entrada` en `router.py`):** ✅ 12 campos obligatorios y validados: `tipo` (`red`/`white`) y las 11 variables fisicoquímicas en `snake_case` (`fixed_acidity`, …, `ph`, `sulphates`, `alcohol`).
+- **Entrada (`Entrada` en `router.py`):** 12 campos obligatorios y validados: `tipo` (`red`/`white`) y las 11 variables fisicoquímicas en `snake_case` (`fixed_acidity`, …, `ph`, `sulphates`, `alcohol`).
 - **Salida:** `prediccion` clase (`baja`/`media`/`alta`) más `probabilidades` de las tres. `texto` avisa si ninguna supera el 50 %.
 - **¿Se ejecuta solo con la voz?** No: el comando abre el formulario.
 

@@ -95,8 +95,6 @@ def test_info_incluye_metricas_y_esquema(cliente):
     assert isinstance(cuerpo["entrada_ejemplo"]["age"], int)  # el formulario recibe un entero, no 23.0
 
 
-# --- Datos (no requieren el modelo entrenado) ---
-
 def test_los_datos_cargados_estan_en_unidades_metricas_y_sin_nulos():
     df = cargar_datos()
     assert len(df) == 252 and df.isna().sum().sum() == 0
@@ -154,8 +152,6 @@ def test_limpiar_informa_los_registros_descartados(capsys):
     assert "Registros imposibles descartados: 2 -> filas [41, 181]" in capsys.readouterr().out
 
 
-# --- Entrada estricta, límites y descripciones ---
-
 # Límites del contrato (literales, no leídos de `Entrada`: si cambian, hay que cambiarlos aquí a propósito).
 LIMITES = {"age": (18, 90), "weight_kg": (45, 180), "height_cm": (145, 205), "neck_cm": (28, 55), "chest_cm": (75, 145),
            "abdomen_cm": (65, 155), "hip_cm": (80, 150), "thigh_cm": (43, 90), "knee_cm": (30, 52), "ankle_cm": (17, 36),
@@ -207,8 +203,6 @@ def test_cada_campo_tiene_descripcion_con_unidad_y_un_ejemplo_valido(campo):
     if campo not in ("age",):
         assert "kg" in info.description or "cm" in info.description
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_modelo_elegido_y_las_metricas_publicadas():
@@ -273,8 +267,6 @@ def test_los_metadatos_del_modelo_registrado():
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
 
-
-# --- Entrenamiento (sin tocar el disco) ---
 
 def test_entrenar_devuelve_todo_lo_que_despues_se_publica(reentrenado):
     assert set(reentrenado) == {"pipeline", "metricas", "rango", "entrada_ejemplo"}

@@ -14,11 +14,11 @@
 
 ## Datos
 
-- **Fuente:** https://www.kaggle.com/fedesoriano/body-fat-prediction-dataset (`bodyfat.csv`). ⚠️ En el enunciado este enlace está intercambiado con el de hepatitis
+- **Fuente:** https://www.kaggle.com/fedesoriano/body-fat-prediction-dataset (`bodyfat.csv`). En el enunciado este enlace está intercambiado con el de hepatitis
 - **Archivo:** `dataset.csv` en esta carpeta. Si el original es grande, va en `data/` y aquí solo el recorte.
-- ✅ Verificado: 252 filas, sin nulos, correlación `Density`–`BodyFat` = −0.988 (confirma la fuga). Variables: `Density, BodyFat, Age`, `Weight` (lb), `Height` (in) y 10 circunferencias en cm.
-- ⚠️ **Excluir `Density`**: `BodyFat` se calcula a partir de ella (ecuación de Siri). Incluirla es fuga de información y daría un R² casi perfecto que no vale nada.
-- Hay valores atípicos (✅ verificado: `BodyFat` = 0 %, `Height` mínima 29.5 in, `Weight` máximo 363 lb): revisarlos en la exploración.
+- Verificado: 252 filas, sin nulos, correlación `Density`–`BodyFat` = −0.988 (confirma la fuga). Variables: `Density, BodyFat, Age`, `Weight` (lb), `Height` (in) y 10 circunferencias en cm.
+- **Excluir `Density`**: `BodyFat` se calcula a partir de ella (ecuación de Siri). Incluirla es fuga de información y daría un R² casi perfecto que no vale nada.
+- Hay valores atípicos (verificado: `BodyFat` = 0 %, `Height` mínima 29.5 in, `Weight` máximo 363 lb): revisarlos en la exploración.
 
 ## Enfoque sugerido
 
@@ -28,7 +28,7 @@
 ## Contrato del endpoint
 
 - `POST /api/modelos/grasa_corporal/predecir` · `GET /api/modelos/grasa_corporal/info`
-- **Entrada (`Entrada` en `router.py`):** ✅ 13 campos en unidades métricas: `age`, `weight_kg`, `height_cm` y 10 circunferencias `*_cm` (el dataset original trae libras y pulgadas; `train.py` las convierte).
+- **Entrada (`Entrada` en `router.py`):** 13 campos en unidades métricas: `age`, `weight_kg`, `height_cm` y 10 circunferencias `*_cm` (el dataset original trae libras y pulgadas; `train.py` las convierte).
 - **Salida:** `prediccion` número en %. Si alguna medida cae fuera del rango de entrenamiento, `texto` advierte que el resultado es poco confiable.
 - **¿Se ejecuta solo con la voz?** No: el comando abre el formulario.
 

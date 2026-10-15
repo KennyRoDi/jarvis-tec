@@ -45,9 +45,6 @@ CONJUNTOS = {
     "3 (antigüedad, mensualidad, contrato)": ["tenure", "monthly_charges", "contract"],
 }
 
-# 1. Análisis del problema: estimar la probabilidad de que un cliente abandone la compañía telefónica para
-#    poder retenerlo. Clasificación binaria supervisada desbalanceada (≈ 26 % abandona). Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo y normaliza nombres a snake_case. `total_charges` se conserva solo para el experimento."""
@@ -156,7 +153,7 @@ def evaluar(pipeline: Pipeline, X_test, y_test, umbral: float, figuras: Path | N
     frac, media = calibration_curve(y_bin, p_yes, n_bins=6, strategy="quantile")
     metricas["calibracion"] = [{"prob_media": round(float(m), 3), "tasa_real": round(float(f), 3)} for m, f in zip(media, frac)]
 
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas
     fig, ejes = plt.subplots(1, 3, figsize=(14, 4))
     fpr, tpr, _ = roc_curve(y_bin, p_yes)
@@ -219,7 +216,7 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
 
     return {
         "pipeline": pipeline, "metricas": metricas, "umbral": umbral,
-        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},  # rango visto en entrenamiento
+        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},
         "entrada_ejemplo": X_test.iloc[[0]].to_dict("records")[0],
     }
 

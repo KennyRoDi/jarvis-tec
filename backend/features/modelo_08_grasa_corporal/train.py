@@ -31,9 +31,6 @@ SEMILLA = 42
 LB_A_KG = 0.45359237
 PULGADA_A_CM = 2.54
 
-# 1. Análisis del problema: estimar el porcentaje de grasa corporal de un hombre adulto con medidas
-#    corporales simples (en lugar del pesaje hidrostático). Regresión supervisada. Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo, pasa a unidades métricas y nombres snake_case. Conserva `density` solo para el experimento."""
@@ -99,7 +96,7 @@ def candidatos() -> dict:
 def evaluar(pipeline: Pipeline, X_test, y_test, figuras: Path | None = None) -> dict:
     """5. Evaluación sobre el conjunto de prueba."""
     y_pred = pipeline.predict(X_test)
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas_regresion(y_test, y_pred)
     plt.scatter(y_test, y_pred, alpha=0.7)
     limite = max(y_test.max(), y_pred.max())

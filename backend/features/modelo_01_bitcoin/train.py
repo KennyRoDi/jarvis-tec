@@ -29,10 +29,6 @@ MAX_HORIZONTE = max(HORIZONTES)
 PLIEGUES_CV = 5
 BLOQUE_BOOTSTRAP = 14  # días por bloque al remuestrear: los errores de días vecinos están correlacionados
 
-# 1. Análisis del problema: estimar el precio de cierre del Bitcoin en los próximos días a partir de su propio historial.
-#    Regresión sobre una serie de tiempo; se predice el retorno logarítmico del día siguiente y se encadena (predicción
-#    recursiva) para ir más allá de un día. La referencia obligada es la **persistencia** (mañana = hoy). Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo (viene de la fecha más reciente a la más antigua) y lo deja ordenado y con números."""
