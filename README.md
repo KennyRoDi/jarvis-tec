@@ -22,7 +22,7 @@ Instituto Tecnológico de Costa Rica, Campus Tecnológico Local San Carlos.
 | Escritorio        | PyWebView                                                    |
 | API REST          | FastAPI + Uvicorn                                            |
 | Machine Learning  | scikit-learn, pandas, NumPy                                  |
-| Voz a texto       | Google Cloud Speech-to-Text                                  |
+| Voz a texto       | Azure AI Speech (REST de audio corto)                        |
 | Emociones         | Azure Face (detección) + Google Cloud Vision (emoción)       |
 | Interfaz          | React (Vite)                                                 |
 | Documentación     | LaTeX (Overleaf)                                             |
@@ -81,16 +81,16 @@ cd frontend && npm install
 
 | #  | Modelo                                   | Tipo           | Estado        |
 |----|------------------------------------------|----------------|---------------|
-| 01 | Precio del Bitcoin                       | Regresión      | Listo sin habilidad sobre la persistencia (honesto) |
-| 02 | Precio de un automóvil                   | Regresión      | Listo R² = 0.954 |
-| 03 | Calidad del vino                         | Clasificación  | Listo F1 = 0.59 |
-| 04 | Abandono de clientes de telefonía        | Clasificación  | Listo AUC = 0.84 |
-| 05 | Riesgo de accidente cerebrovascular      | Clasificación  | Listo AUC = 0.84 |
-| 06 | Tipo de hepatitis C                      | Clasificación  | Listo F1 macro = 0.58 |
-| 07 | Etapa de cirrosis                        | Clasificación  | Listo F1 macro = 0.47 |
-| 08 | Porcentaje de grasa corporal             | Regresión      | Listo R² = 0.56 (CV 0.70) |
-| 09 | Precio del aguacate                      | Regresión      | Listo R² = 0.42 (temporal) |
-| 10 | Precio de acciones del S&P 500           | Regresión      | Listo sin habilidad sobre la deriva (honesto) |
+| 01 | Precio del Bitcoin                       | Regresión      | Listo, sin habilidad sobre la persistencia (honesto) |
+| 02 | Precio de un automóvil                   | Regresión      | Listo, R² = 0.954 |
+| 03 | Calidad del vino                         | Clasificación  | Listo, F1 = 0.59 |
+| 04 | Abandono de clientes de telefonía        | Clasificación  | Listo, AUC = 0.84 |
+| 05 | Riesgo de accidente cerebrovascular      | Clasificación  | Listo, AUC = 0.84 |
+| 06 | Tipo de hepatitis C                      | Clasificación  | Listo, F1 macro = 0.58 |
+| 07 | Etapa de cirrosis                        | Clasificación  | Listo, F1 macro = 0.47 |
+| 08 | Porcentaje de grasa corporal             | Regresión      | Listo, R² = 0.56 (CV 0.70) |
+| 09 | Precio del aguacate                      | Regresión      | Listo, R² = 0.42 (temporal) |
+| 10 | Precio de acciones del S&P 500           | Regresión      | Listo, sin habilidad sobre la deriva (honesto) |
 
 Fuentes de datos, variables objetivo y comandos de voz de cada modelo: [`specs/modelos_spec.md`](specs/modelos_spec.md).
 

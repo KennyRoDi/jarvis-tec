@@ -19,9 +19,9 @@ Leyenda: Listo = cumplido · En curso = estructura lista, falta implementar · P
 
 | Requisito                                                                 | Cómo se cumple                                                        | Estado |
 |---------------------------------------------------------------------------|-----------------------------------------------------------------------|--------|
-| Asistente personal que responde preguntas sobre los problemas de ML       | Comandos → modelos (`/api/asistente/comando` + `/predecir`)           | En curso |
+| Asistente personal que responde preguntas sobre los problemas de ML       | Comandos → modelos (`/api/asistente/comando` + `/predecir`)           | Listo |
 | "El sistema interpretará el rostro y la voz del usuario y **tomará una decisión** con respecto a eso" | La emoción detectada viaja en `/api/asistente/comando` y modifica la respuesta → [asistente_voz](../backend/features/asistente_voz/SPEC.md) | Pendiente |
-| Sin rostro propio: animación o foto ilustrativa + animación de audio al responder | Núcleo animado + respuesta hablada (TTS) → [frontend](../frontend/SPEC.md) | Pendiente |
+| Sin rostro propio: animación o foto ilustrativa + animación de audio al responder | Núcleo animado + respuesta hablada (TTS) → [frontend](../frontend/SPEC.md) | Listo |
 | R1. Plataforma de software para comunicar usuario y máquina (Figura 1)    | App de escritorio PyWebView + interfaz React estilo Jarvis            | En curso |
 | R2. API REST con los endpoints necesarios                                 | FastAPI, contrato en [api_rest_spec.md](api_rest_spec.md)             | En curso |
 | R3. 10 modelos de la lista proporcionada                                  | [modelos_spec.md](modelos_spec.md) (todos de la lista: no requieren aprobación de dataset) | En curso 10/10 |
@@ -32,10 +32,10 @@ Leyenda: Listo = cumplido · En curso = estructura lista, falta implementar · P
 | Alcance                                                                    | Cómo se cumple                                                                 | Estado |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------------|--------|
 | A1. Agente inteligente que reconoce el sentimiento en una foto de cámara en tiempo real (frame de video) | Cámara en la interfaz → `POST /api/vision/emocion` (Azure Face + Google Vision) → [vision_facial](../backend/features/vision_facial/SPEC.md) | Pendiente |
-| A2. Agente inteligente que convierte audio a texto y **ejecuta** la instrucción | Micrófono → `POST /api/voz/transcribir` (Azure Speech) → `/api/asistente/comando` → `/predecir` | Pendiente |
+| A2. Agente inteligente que convierte audio a texto y **ejecuta** la instrucción | Micrófono → `POST /api/voz/transcribir` (Azure Speech) → `/api/asistente/comando` → `/predecir` | Listo |
 | A3. Al menos 10 algoritmos de aprendizaje automático de la lista           | `backend/features/modelo_01 … modelo_10`, cada uno con su `SPEC.md`            | En curso 10/10 |
-| A4. Conjunto de comandos asociados a los modelos (ej. JarvisTEC "tipo de cambio para mañana") | `MODELO_INFO["comandos"]` de cada modelo + catálogo en los anexos del documento | En curso |
-| A1 y A2 piden **diseñar un modelo de agente**                              | Diseño PEAS y tipo de agente en el documento → [docs_latex](../docs_latex/SPEC.md) | Pendiente |
+| A4. Conjunto de comandos asociados a los modelos (ej. JarvisTEC "tipo de cambio para mañana") | `MODELO_INFO["comandos"]` de cada modelo + catálogo en los anexos del documento | Listo |
+| A1 y A2 piden **diseñar un modelo de agente**                              | Diseño PEAS y tipo de agente en el documento → [docs_latex](../docs_latex/SPEC.md) | Listo |
 | Cámara y micrófono dentro de la app de escritorio                          | `core/escritorio.py` concede `getUserMedia` en Linux (verificado con webcam y micrófono reales). Windows: lo verifica el compañero | En curso |
 
 ## Notas para la primera entrega
@@ -43,13 +43,13 @@ Leyenda: Listo = cumplido · En curso = estructura lista, falta implementar · P
 | Nota                                                       | Cómo se cumple                                   | Estado |
 |------------------------------------------------------------|--------------------------------------------------|--------|
 | Usar Azure para reconocer rostros                          | Azure Face detecta el rostro; Google Vision da la emoción (opción 1) | En curso el profesor lo aceptó (2026-10-09) **si se justifica en el documento**; ver [SPEC](../backend/features/vision_facial/SPEC.md) |
-| Usar Speech-to-Text para pasar audio a texto               | `asistente_voz` con Azure AI Speech (Google Cloud exige prepago; 2026-10-12)  | Pendiente |
+| Usar Speech-to-Text para pasar audio a texto               | `asistente_voz` con Azure AI Speech (Google Cloud exige prepago; 2026-10-12)  | Listo |
 | Solo en esta entrega se permiten APIs de Google/Azure para sentimientos y voz | El contrato no depende del proveedor: en una etapa posterior se reemplaza la implementación sin tocar el frontend | Listo diseño |
 
 ## Documentación (componentes obligatorios)
 
 Portada · Solución planteada · Arquitecturas de ML · Justificación y explicación del modelo (basada en
-**artículos científicos**) · Análisis de resultados · Bibliografía · Anexos → [docs_latex/SPEC.md](../docs_latex/SPEC.md). Estado: En curso esqueleto.
+**artículos científicos**) · Análisis de resultados · Bibliografía · Anexos → [docs_latex/SPEC.md](../docs_latex/SPEC.md). Estado: Listo, completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas de la interfaz y del error de Azure.
 
 ## Evaluación (cómo se gana cada punto)
 

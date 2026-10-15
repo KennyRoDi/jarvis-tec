@@ -28,8 +28,8 @@ sentimientos en esta entrega, (3) el reparto de roles (Azure detecta, Google cla
 ## Flujo de trabajo
 
 1. Cada modelo redacta su `analisis.md` (tono académico, tercera persona).
-2. Convertirlo: `pandoc backend/features/modelo_XX_<slug>/analisis.md -o docs_latex/modelos/modelo_XX_<slug>.tex`
-   y agregar `\input{modelos/modelo_XX_<slug>}` en `main.tex`.
+2. Redactar una versión resumida (conserva las 6 etapas) en `docs_latex/modelos/modelo_XX_<slug>.tex` y agregar `\input{modelos/modelo_XX_<slug>}` en `main.tex`.
+   El análisis completo queda en el `analisis.md` del modelo.
 3. Copiar las figuras a `docs_latex/figuras/` con el prefijo del modelo (`modelo_02_correlacion.png`).
 
 ## Referencias base (verificadas)
@@ -40,8 +40,8 @@ sentimientos en esta entrega, (3) el reparto de roles (Azure detecta, Google cla
 
 ## Criterios de aceptación
 
-- [ ] Las 7 secciones completas: completo vale 10 pts, incompleto 3
-- [ ] 10 subsecciones de modelo con las 6 etapas cada una
-- [ ] Diseño de los agentes de emoción y de voz documentado
-- [ ] Justificación de Azure + Google Vision incluida (condición del profesor)
-- [ ] Compila en Overleaf sin errores
+- [ ] Las 7 secciones completas: completo vale 10 pts, incompleto 3 (escritas; faltan las capturas de la interfaz del anexo)
+- [x] 10 subsecciones de modelo con las 6 etapas cada una
+- [x] Diseño de los agentes de emoción y de voz documentado
+- [ ] Justificación de Azure + Google Vision incluida (condición del profesor): escrita; falta la captura del error real de Azure
+- [ ] Compila en Overleaf sin errores (pendiente de confirmar)
