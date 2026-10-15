@@ -1,138 +1,48 @@
-% Generado desde backend/features/modelo_08_grasa_corporal/analisis.md (no editar a mano: regenerar).
+% Generado desde una versión resumida de backend/features/modelo_08_grasa_corporal/analisis.md.
 \subsection{Modelo 08: Predicción del porcentaje de grasa corporal}
 \label{sec:modelo_08}
 \subsubsection{Análisis del problema}
 
-El porcentaje de grasa corporal es un indicador de salud más informativo que el peso o el índice de masa corporal, pero su medición de referencia, el pesaje hidrostático (que estima la densidad corporal), exige equipo especializado \cite{Siri1956}. Se plantea estimarlo a partir de medidas que cualquier persona puede tomar con una cinta métrica y una balanza: edad, peso, estatura y diez circunferencias corporales. Se trata de un problema de \textbf{regresión supervisada} cuya variable objetivo es \texttt{BodyFat}, expresada en porcentaje.
-
-El asistente JarvisTEC utiliza este modelo para responder consultas como ``¿qué porcentaje de grasa corporal tengo?'' a partir de los datos que el usuario proporciona en el formulario.
+El porcentaje de grasa corporal informa más sobre la salud que el peso o el IMC, pero su medición de referencia, el pesaje hidrostático (que estima la densidad corporal), exige equipo especializado \cite{Siri1956}. Se estima a partir de medidas que cualquiera toma con cinta métrica y balanza: edad, peso, estatura y diez circunferencias. Es una \textbf{regresión supervisada} con objetivo \texttt{BodyFat} (\%). JarvisTEC responde ``¿qué porcentaje de grasa corporal tengo?'' con los datos del formulario.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto de datos reúne 252 hombres adultos con mediciones antropométricas, cuyo porcentaje de grasa se estimó mediante pesaje hidrostático \cite{Penrose1985,Johnson1996}. No presenta valores nulos. Todas las variables son numéricas.
-
-\begin{center}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xll}
-\toprule
-\textbf{Variable (original)} & \textbf{Descripción} & \textbf{Unidad original} & \textbf{Unidad en el modelo} \\ \midrule
-\texttt{BodyFat} & \textbf{Objetivo}: grasa corporal & \% & \% \\
-\texttt{Density} & Densidad corporal & g/cm\textsuperscript{3} & \textbf{excluida} \\
-\texttt{Age} & Edad & años & años \\
-\texttt{Weight} & Peso & libras & kg (\texttt{weight\_\allowbreak{}kg}) \\
-\texttt{Height} & Estatura & pulgadas & cm (\texttt{height\_\allowbreak{}cm}) \\
-\texttt{Neck} \dots{} \texttt{Wrist} (10) & Circunferencias (cuello, pecho, abdomen, cadera, muslo, rodilla, tobillo, bíceps, antebrazo, muñeca) & cm & cm (\texttt{*\_\allowbreak{}cm}) \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-Se convirtieron peso y estatura al sistema métrico para que el formulario de la aplicación utilice las unidades habituales del usuario.
-
-\textbf{Exclusión de \texttt{Density} (fuga de información).} \texttt{BodyFat} no es una medición independiente: se calcula a partir de la densidad corporal mediante la ecuación de Siri \cite{Siri1956}. La correlación entre ambas es de $-$0.99. Un modelo lineal que incluye \texttt{Density} alcanza un R\textsuperscript{2} de 0.994 en el conjunto de prueba, frente a 0.557 sin ella. Esa precisión no es utilizable: medir la densidad exige el mismo pesaje hidrostático que se pretende evitar. Por ello se descartó la variable.
+El conjunto reúne 252 hombres adultos con mediciones antropométricas y grasa estimada por pesaje hidrostático \cite{Penrose1985,Johnson1996}, sin nulos y con variables numéricas. Peso (libras) y estatura (pulgadas) se convierten a kg y cm para que el formulario use unidades habituales. \textbf{Fuga de información: se excluye \texttt{Density}.} \texttt{BodyFat} se calcula a partir de la densidad con la ecuación de Siri \cite{Siri1956} (correlación $-$0.99): un modelo lineal con \texttt{Density} alcanza R\textsuperscript{2} 0.994 en la prueba, frente a 0.557 sin ella. Esa precisión no es utilizable, pues medir la densidad exige el mismo pesaje que se quiere evitar.
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
-\item Figura~\ref{fig:modelo_08_distribucion_objetivo}: la grasa corporal tiene una distribución aproximadamente simétrica con media de 19.2 \% y desviación de 8.3 puntos.
-\item Figura~\ref{fig:modelo_08_correlacion}: la variable más asociada al objetivo es la circunferencia del abdomen (r = 0.81), seguida del pecho (0.70), la cadera (0.61) y el peso (0.60). La estatura casi no se relaciona ($-$0.03). Las circunferencias están fuertemente correlacionadas entre sí (por ejemplo, peso y cadera, r = 0.94), por lo que existe multicolinealidad, un argumento para considerar regularización.
-\item Figura~\ref{fig:modelo_08_abdomen_vs_grasa}: la relación abdomen--grasa es aproximadamente lineal.
+\item Figura~\ref{fig:modelo_08_distribucion_objetivo}: distribución aproximadamente simétrica, con media de 19.2 \% y desviación de 8.3 puntos.
+\item Figura~\ref{fig:modelo_08_correlacion}: el abdomen es la variable más asociada (r = 0.81), seguida del pecho (0.70), la cadera (0.61) y el peso (0.60); la estatura casi no ($-$0.03). Hay multicolinealidad fuerte entre circunferencias, lo que justifica regularizar.
+\item Figura~\ref{fig:modelo_08_abdomen_vs_grasa}: relación aproximadamente lineal.
+\item Solo se descartaron dos registros imposibles (0 \% de grasa y una estatura de 75 cm), que la literatura señala como erróneos \cite{Johnson1996}; quedan \textbf{250 registros}. Se conservó una persona de 165 kg con abdomen de 148 cm (fila 38), cuyo efecto se analiza abajo.
 \end{itemize}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{modelo_08_distribucion_objetivo.png}
-\caption{Modelo 08: Distribución objetivo.}
-\label{fig:modelo_08_distribucion_objetivo}
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_08_distribucion_objetivo.png}\caption{Distribución objetivo}\label{fig:modelo_08_distribucion_objetivo}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_08_correlacion.png}\caption{Correlación}\label{fig:modelo_08_correlacion}\end{subfigure}
 \end{figure}
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{modelo_08_correlacion.png}
-\caption{Modelo 08: Correlación.}
-\label{fig:modelo_08_correlacion}
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_08_abdomen_vs_grasa.png}\caption{Abdomen frente a grasa}\label{fig:modelo_08_abdomen_vs_grasa}\end{subfigure}
 \end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{modelo_08_abdomen_vs_grasa.png}
-\caption{Modelo 08: Abdomen frente a grasa.}
-\label{fig:modelo_08_abdomen_vs_grasa}
-\end{figure}
-
-\textbf{Datos atípicos.} Se descartaron únicamente dos registros físicamente imposibles: uno con 0 \% de grasa (fila 181) y otro con una estatura de 75 cm y un índice de masa corporal de 165 (fila 41, probablemente un error de digitación). Ambos coinciden con casos que la literatura señala como erróneos (casos 42 y 182 en la numeración original) \cite{Johnson1996}. Se conservaron los demás extremos por ser valores posibles, incluida una persona de 165 kg con abdomen de 148 cm (fila 38), cuyo efecto se analiza en la sección 5. Quedan \textbf{250 registros}.
 
 \subsubsection{Modelo}
 
-Se dividieron los datos en 80 \% para entrenamiento (200 filas) y 20 \% para prueba (50 filas), con \texttt{random\_\allowbreak{}state = 42}. Se compararon cinco candidatos, cada uno como un \texttt{Pipeline} de scikit-learn que incluye su preprocesamiento (estandarización cuando corresponde), de modo que la API aplique exactamente el mismo tratamiento que el entrenamiento:
-
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Candidato} & \textbf{Justificación} \\ \midrule
-Media (línea base) & Referencia mínima: cualquier modelo útil debe superarla \\
-Regresión lineal & Modelo simple e interpretable; el problema es aproximadamente lineal \\
-Ridge & Penalización L2 que estabiliza los coeficientes ante la multicolinealidad \cite{Hoerl1970} \\
-Lasso & Penalización L1 que además selecciona variables al anular coeficientes \cite{Tibshirani1996} \\
-Random Forest & Captura relaciones no lineales sin supuestos sobre la forma funcional \cite{Breiman2001} \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-La selección se realizó \textbf{solo con el conjunto de entrenamiento}, mediante validación cruzada repetida (5 particiones $\times$ 3 repeticiones), tomando el menor RMSE promedio. El conjunto de prueba se utilizó una única vez, con el modelo elegido. La intensidad de la penalización de Ridge y Lasso se ajustó por validación cruzada interna.
-
-El modelo elegido es \textbf{Lasso} ($\alpha$ = 0.21). Conserva cinco variables con coeficientes distintos de cero y anula las ocho restantes. Con las variables estandarizadas, el abdomen domina con un coeficiente de +7.5, seguido de la muñeca ($-$1.4), la edad (+0.7) y la estatura ($-$0.7). Que la estatura y la muñeca tengan signo negativo es coherente con que, a igual circunferencia abdominal, una persona más alta o de mayor estructura ósea acumula proporcionalmente menos grasa.
+Partición 80/20 (200 y 50 filas, \texttt{random\_\allowbreak{}state = 42}). Candidatos en \texttt{Pipeline}: media (línea base), regresión lineal, Ridge \cite{Hoerl1970}, Lasso \cite{Tibshirani1996} y Random Forest \cite{Breiman2001}. La selección usa \textbf{solo el entrenamiento}, con validación cruzada repetida (5 $\times$ 3) sobre el RMSE; la prueba se usa una vez. Se eligió \textbf{Lasso} ($\alpha$ = 0.21), que conserva cinco variables y anula ocho; con las variables estandarizadas el abdomen domina (+7.5), seguido de la muñeca ($-$1.4), la edad (+0.7) y la estatura ($-$0.7).
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada en entrenamiento} (media $\pm$ desviación del RMSE entre particiones):
+\textbf{Validación cruzada} (RMSE en puntos de \%): media 8.43; regresión lineal 4.53; Ridge 4.54; \textbf{Lasso 4.50 $\pm$ 0.39}; Random Forest 4.78. Las diferencias entre los tres modelos lineales (0.03) son mucho menores que la variación entre particiones ($\approx$ 0.4): no son distinguibles, y Lasso se eligió por ser el más simple.
 
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xll}
-\toprule
-\textbf{Modelo} & \textbf{RMSE (puntos de \%)} & \textbf{R\textsuperscript{2}} \\ \midrule
-Media (línea base) & 8.43 $\pm$ 0.81 & $-$0.051 \\
-Regresión lineal & 4.53 $\pm$ 0.46 & 0.689 \\
-Ridge & 4.54 $\pm$ 0.43 & 0.689 \\
-\textbf{Lasso} & \textbf{4.50 $\pm$ 0.39} & 0.695 \\
-Random Forest & 4.78 $\pm$ 0.43 & 0.656 \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-Las diferencias entre regresión lineal, Ridge y Lasso (0.03 puntos de RMSE) son mucho menores que la variación entre particiones ($\approx$ 0.4): \textbf{no son estadísticamente distinguibles}. Lasso se eligió por tener el menor RMSE y por ofrecer un modelo más simple, no porque supere de forma demostrable a los otros dos. Random Forest fue ligeramente peor, lo que sugiere que con 200 filas y una relación casi lineal la flexibilidad adicional no compensa.
-
-\textbf{Conjunto de prueba (50 filas):}
-
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xlll}
-\toprule
-\textbf{Modelo} & \textbf{R\textsuperscript{2}} & \textbf{MAE (puntos de \%)} & \textbf{RMSE (puntos de \%)} \\ \midrule
-Media (línea base) & $-$0.006 & 6.50 & 7.68 \\
-Lasso & 0.557 & 3.92 & 5.09 \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-El modelo reduce el error medio absoluto de 6.5 a 3.9 puntos porcentuales respecto de la línea base. Sin embargo, el R\textsuperscript{2} de prueba (0.557) es inferior al de validación cruzada (0.695). Se identificó la causa principal en Figura~\ref{fig:modelo_08_real_vs_predicho}: la persona de 165 kg y abdomen de 148 cm (fila 38) cayó en el conjunto de prueba y el modelo estimó 55.1 \% cuando el valor real era 35.2 \% (error de casi 20 puntos). En entrenamiento el peso máximo fue 119 kg y el abdomen máximo 126 cm: el modelo lineal \textbf{extrapoló} fuera del rango que había visto. Excluyendo ese único punto, el R\textsuperscript{2} de prueba sube a 0.661, el MAE baja a 3.60 y el RMSE a 4.29, valores coherentes con la validación cruzada. Esta cifra es un análisis de sensibilidad posterior y \textbf{no} sustituye a la métrica oficial reportada arriba.
+\textbf{Prueba (50 filas)}: línea base R\textsuperscript{2} $-$0.006, MAE 6.50 y RMSE 7.68; \textbf{Lasso R\textsuperscript{2} 0.557, MAE 3.92 y RMSE 5.09}. El R\textsuperscript{2} de prueba es inferior al de validación cruzada (0.695) por un único registro: la fila 38 cayó en la prueba y el modelo estimó 55.1 \% contra 35.2 \% real (Figura~\ref{fig:modelo_08_real_vs_predicho}), porque el entrenamiento llegaba a 119 kg y 126 cm de abdomen y el modelo lineal \textbf{extrapoló}. Sin ese punto, el R\textsuperscript{2} sube a 0.661 y el RMSE baja a 4.29; es un análisis de sensibilidad que no sustituye la métrica oficial. Con 50 filas cada métrica es ruidosa.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\textwidth]{modelo_08_real_vs_predicho.png}
-\caption{Modelo 08: Real frente a predicho.}
-\label{fig:modelo_08_real_vs_predicho}
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{modelo_08_real_vs_predicho.png}\caption{Real frente a predicho}\label{fig:modelo_08_real_vs_predicho}\end{subfigure}
 \end{figure}
-
-Dado que el conjunto de prueba tiene solo 50 filas, cada métrica es ruidosa y un solo registro puede moverla de forma apreciable.
 
 \subsubsection{Conclusión}
 
-Con medidas corporales simples es posible estimar el porcentaje de grasa corporal con un error medio de aproximadamente 4 puntos porcentuales, frente a 6.5 de la predicción por la media. La circunferencia abdominal concentra casi toda la información útil: un modelo lineal regularizado que usa solo cinco variables rinde de forma comparable a uno con las trece y no peor que un Random Forest (en validación cruzada; el Random Forest no se evaluó en el conjunto de prueba).
-
-El hallazgo metodológico más importante fue la fuga de información de \texttt{Density}: incluirla produce un R\textsuperscript{2} de 0.99 que es engañoso, porque la variable ya contiene la respuesta.
-
-\textbf{Limitaciones.} (0) La literatura también señala posibles errores de un dígito en la densidad de los casos 48, 76 y 96 \cite{Johnson1996}; como \texttt{BodyFat} se deriva de la densidad, esos tres objetivos podrían estar desviados. Se conservaron porque no se sabe qué dígito es el erróneo, y no se evaluó el efecto de excluirlos. (1) El conjunto tiene solo 252 hombres adultos: el modelo \textbf{no es válido para mujeres ni para menores}, y las estimaciones son orientativas, no diagnósticas. (2) El modelo extrapola mal con medidas extremas, como mostró la fila 38; por eso la API compara cada entrada con el rango de entrenamiento y advierte que el resultado es poco confiable cuando lo excede. (3) Con personas muy delgadas el modelo puede estimar valores cercanos a 0 \%, que no son fisiológicamente creíbles; la API no avisa en ese caso porque las medidas sí están dentro del rango de entrenamiento. (4) Con 50 filas de prueba, la incertidumbre de las métricas es alta. Como trabajo futuro se propone ampliar la muestra, incluir mujeres y evaluar transformaciones que reduzcan la extrapolación.
+Con medidas simples se estima la grasa corporal con un error medio de unos 4 puntos porcentuales, frente a 6.5 de la media. La circunferencia abdominal concentra casi toda la información: un modelo lineal regularizado con cinco variables rinde como uno con trece y no peor que un Random Forest. El hallazgo metodológico principal es la \textbf{fuga de \texttt{Density}} (R\textsuperscript{2} de 0.99 engañoso). \textbf{Limitaciones}: (1) solo 252 hombres adultos, por lo que no es válido para mujeres ni menores y las estimaciones son orientativas; (2) extrapola mal con medidas extremas, por lo que la API avisa cuando la entrada excede el rango de entrenamiento; (3) con personas muy delgadas puede estimar valores cercanos a 0 \%; (4) tres objetivos podrían estar desviados por errores de densidad señalados en la literatura \cite{Johnson1996}; (5) con 50 filas de prueba la incertidumbre es alta.
