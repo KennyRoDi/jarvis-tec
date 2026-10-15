@@ -10,7 +10,7 @@ from core.modelos import REGISTRO
 
 FEATURES = Path(__file__).resolve().parents[1] / "features"
 NOTEBOOKS = sorted(FEATURES.glob("modelo_*/notebook.ipynb"))
-EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅❌️]")
+EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B50\u2B06\u2705\u274C\uFE0F]")
 SECCIONES = ("Análisis del Problema", "### Librerías", "Entendimiento de los Datos", "Exploración", "Ajuste del Modelo", "Conclusiones")
 
 

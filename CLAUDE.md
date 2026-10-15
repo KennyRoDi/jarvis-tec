@@ -116,16 +116,16 @@ De menor a mayor complejidad; se trabajan en este orden y cada uno se marca al t
 
 | Orden | Modelo | Complejidad (por qué) | Estado |
 |-------|--------|------------------------|--------|
-| —  | 02 autos           | Referencia: 301 filas, sin nulos | ✅ |
-| 1  | 08 grasa corporal  | 250 filas numéricas, sin nulos; solo excluir `Density` y 2 registros imposibles | ✅ (2026-10-09) |
-| 2  | 09 aguacate        | Sin nulos, pero 54 regiones, fechas y valores por defecto para usarlo con la voz | ✅ (2026-10-09) |
-| 3  | 03 vino            | Multiclase: agrupar `quality`, imputar 38 nulos, estratificar | ✅ (2026-10-09) |
-| 4  | 04 churn           | Binaria, muchas categóricas, `TotalCharges` sucia, formulario de 9 campos elegidos de 18 | ✅ (2026-10-09) |
-| 5  | 05 acv             | 4.9 % de positivos: métricas distintas a accuracy, umbrales, bmi faltante informativo | ✅ (2026-10-09) |
-| 6  | 06 hepatitis       | Multiclase muy desbalanceada, clase de 7 filas | ✅ (2026-10-09) |
-| 7  | 07 cirrosis        | 418 filas, 106 casi vacías, fuga de información, 4 etapas desiguales | ✅ (2026-10-09) |
-| 8  | 01 bitcoin         | Serie temporal: fechas, `-`, partición temporal, rezagos, predicción recursiva | ✅ (2026-10-10) |
-| 9  | 10 sp500           | Serie temporal multi-símbolo; interpretar el símbolo desde la voz | ✅ (2026-10-10) |
+| —  | 02 autos           | Referencia: 301 filas, sin nulos | Listo |
+| 1  | 08 grasa corporal  | 250 filas numéricas, sin nulos; solo excluir `Density` y 2 registros imposibles | Listo (2026-10-09) |
+| 2  | 09 aguacate        | Sin nulos, pero 54 regiones, fechas y valores por defecto para usarlo con la voz | Listo (2026-10-09) |
+| 3  | 03 vino            | Multiclase: agrupar `quality`, imputar 38 nulos, estratificar | Listo (2026-10-09) |
+| 4  | 04 churn           | Binaria, muchas categóricas, `TotalCharges` sucia, formulario de 9 campos elegidos de 18 | Listo (2026-10-09) |
+| 5  | 05 acv             | 4.9 % de positivos: métricas distintas a accuracy, umbrales, bmi faltante informativo | Listo (2026-10-09) |
+| 6  | 06 hepatitis       | Multiclase muy desbalanceada, clase de 7 filas | Listo (2026-10-09) |
+| 7  | 07 cirrosis        | 418 filas, 106 casi vacías, fuga de información, 4 etapas desiguales | Listo (2026-10-09) |
+| 8  | 01 bitcoin         | Serie temporal: fechas, `-`, partición temporal, rezagos, predicción recursiva | Listo (2026-10-10) |
+| 9  | 10 sp500           | Serie temporal multi-símbolo; interpretar el símbolo desde la voz | Listo (2026-10-10) |
 
 **Lecciones del modelo 08 que aplican a los demás:**
 - Seleccionar el algoritmo solo con validación cruzada sobre el entrenamiento y usar el conjunto de prueba una vez.
@@ -261,24 +261,24 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Componente                   | Estado                                                                 |
 |------------------------------|------------------------------------------------------------------------|
 | Contrato API                 | v0.1 (`specs/api_rest_spec.md`)                                        |
-| Ventana PyWebView + FastAPI  | ✅ `backend/main.py` (UI de prueba en `backend/ui_prueba/`)            |
-| Cámara/micrófono en la ventana | ✅ Linux (`core/escritorio.py`, verificado) · ⏳ Windows: lo verifica el compañero |
-| Registro automático features | ✅                                                                     |
-| Modelo 02 autos              | ✅ entrenado (RF sobre la razón reventa/agencia; R² prueba 0.954 / CV 0.971); falta interfaz |
-| Modelo 08 grasa corporal     | ✅ entrenado (Lasso, R² prueba 0.557 / CV 0.695); falta interfaz |
-| Modelo 09 aguacate           | ✅ entrenado (GB, R² prueba 0.418 temporal / CV 0.509); falta interfaz |
-| Modelo 03 vino               | ✅ entrenado (RF, F1 macro prueba 0.591 / CV 0.595); falta interfaz |
-| Modelo 04 churn              | ✅ entrenado (RF, AUC prueba 0.840 / CV 0.845, umbral 0.35); falta interfaz |
-| Modelo 05 acv                | ✅ entrenado (regresión logística, 4 variables sin bmi; AUC prueba 0.840 / CV 0.842, umbrales 0.11 y 0.045); falta interfaz |
-| Modelo 06 hepatitis          | ✅ entrenado (RF, F1 macro prueba 0.580 / CV 0.635, 11 variables con ALP y sin sexo); falta interfaz |
-| Modelo 07 cirrosis           | ✅ entrenado (RF, F1 macro prueba 0.465 / CV 0.460, solo pacientes completos); falta interfaz |
-| Modelo 01 bitcoin            | ✅ entrenado (Ridge ≈ deriva, sin mejora demostrable sobre la persistencia; intervalo 95 % con cobertura 96–97 %); falta interfaz |
-| Modelo 10 sp500              | ✅ entrenado (Ridge ≈ deriva compartido por 4 símbolos; su ventaja sobre la persistencia es solo la deriva); falta interfaz |
-| Voz a texto (Azure Speech)   | ✅ REST de audio corto, `es-CR`, webm → WAV con ffmpeg (rama `feature/asistente-voz`) |
-| Emociones                    | ⏳ responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
-| Comandos de voz → modelo     | ✅ modelo, `dias_adelante`, `simbolo` y tono según la emoción        |
-| Interfaz Jarvis (React)      | 🟡 rama `feature/ui-modelos` (PR 2): HUD fluido a pantalla completa (960×600 a 1920×1080) y **los 10 modelos usables** desde su formulario (verificado contra el backend real). Faltan núcleo animado, arranque, cámara y voz (`frontend/SPEC.md`) |
-| Documento LaTeX              | ⏳ esqueleto en `docs_latex/main.tex`                                  |
+| Ventana PyWebView + FastAPI  | Listo `backend/main.py` (UI de prueba en `backend/ui_prueba/`)            |
+| Cámara/micrófono en la ventana | Listo Linux (`core/escritorio.py`, verificado) · Pendiente Windows: lo verifica el compañero |
+| Registro automático features | Listo                                                                     |
+| Modelo 02 autos              | Listo entrenado (RF sobre la razón reventa/agencia; R² prueba 0.954 / CV 0.971); falta interfaz |
+| Modelo 08 grasa corporal     | Listo entrenado (Lasso, R² prueba 0.557 / CV 0.695); falta interfaz |
+| Modelo 09 aguacate           | Listo entrenado (GB, R² prueba 0.418 temporal / CV 0.509); falta interfaz |
+| Modelo 03 vino               | Listo entrenado (RF, F1 macro prueba 0.591 / CV 0.595); falta interfaz |
+| Modelo 04 churn              | Listo entrenado (RF, AUC prueba 0.840 / CV 0.845, umbral 0.35); falta interfaz |
+| Modelo 05 acv                | Listo entrenado (regresión logística, 4 variables sin bmi; AUC prueba 0.840 / CV 0.842, umbrales 0.11 y 0.045); falta interfaz |
+| Modelo 06 hepatitis          | Listo entrenado (RF, F1 macro prueba 0.580 / CV 0.635, 11 variables con ALP y sin sexo); falta interfaz |
+| Modelo 07 cirrosis           | Listo entrenado (RF, F1 macro prueba 0.465 / CV 0.460, solo pacientes completos); falta interfaz |
+| Modelo 01 bitcoin            | Listo entrenado (Ridge ≈ deriva, sin mejora demostrable sobre la persistencia; intervalo 95 % con cobertura 96–97 %); falta interfaz |
+| Modelo 10 sp500              | Listo entrenado (Ridge ≈ deriva compartido por 4 símbolos; su ventaja sobre la persistencia es solo la deriva); falta interfaz |
+| Voz a texto (Azure Speech)   | Listo REST de audio corto, `es-CR`, webm → WAV con ffmpeg (rama `feature/asistente-voz`) |
+| Emociones                    | Pendiente responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
+| Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo` y tono según la emoción        |
+| Interfaz Jarvis (React)      | En curso rama `feature/ui-modelos` (PR 2): HUD fluido a pantalla completa (960×600 a 1920×1080) y **los 10 modelos usables** desde su formulario (verificado contra el backend real). Faltan núcleo animado, arranque, cámara y voz (`frontend/SPEC.md`) |
+| Documento LaTeX              | Pendiente esqueleto en `docs_latex/main.tex`                                  |
 
 ## Documentación científica
 

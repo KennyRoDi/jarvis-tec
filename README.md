@@ -81,16 +81,16 @@ cd frontend && npm install
 
 | #  | Modelo                                   | Tipo           | Estado        |
 |----|------------------------------------------|----------------|---------------|
-| 01 | Precio del Bitcoin                       | Regresión      | ✅ sin habilidad sobre la persistencia (honesto) |
-| 02 | Precio de un automóvil                   | Regresión      | ✅ R² = 0.954 |
-| 03 | Calidad del vino                         | Clasificación  | ✅ F1 = 0.59 |
-| 04 | Abandono de clientes de telefonía        | Clasificación  | ✅ AUC = 0.84 |
-| 05 | Riesgo de accidente cerebrovascular      | Clasificación  | ✅ AUC = 0.84 |
-| 06 | Tipo de hepatitis C                      | Clasificación  | ✅ F1 macro = 0.58 |
-| 07 | Etapa de cirrosis                        | Clasificación  | ✅ F1 macro = 0.47 |
-| 08 | Porcentaje de grasa corporal             | Regresión      | ✅ R² = 0.56 (CV 0.70) |
-| 09 | Precio del aguacate                      | Regresión      | ✅ R² = 0.42 (temporal) |
-| 10 | Precio de acciones del S&P 500           | Regresión      | ✅ sin habilidad sobre la deriva (honesto) |
+| 01 | Precio del Bitcoin                       | Regresión      | Listo sin habilidad sobre la persistencia (honesto) |
+| 02 | Precio de un automóvil                   | Regresión      | Listo R² = 0.954 |
+| 03 | Calidad del vino                         | Clasificación  | Listo F1 = 0.59 |
+| 04 | Abandono de clientes de telefonía        | Clasificación  | Listo AUC = 0.84 |
+| 05 | Riesgo de accidente cerebrovascular      | Clasificación  | Listo AUC = 0.84 |
+| 06 | Tipo de hepatitis C                      | Clasificación  | Listo F1 macro = 0.58 |
+| 07 | Etapa de cirrosis                        | Clasificación  | Listo F1 macro = 0.47 |
+| 08 | Porcentaje de grasa corporal             | Regresión      | Listo R² = 0.56 (CV 0.70) |
+| 09 | Precio del aguacate                      | Regresión      | Listo R² = 0.42 (temporal) |
+| 10 | Precio de acciones del S&P 500           | Regresión      | Listo sin habilidad sobre la deriva (honesto) |
 
 Fuentes de datos, variables objetivo y comandos de voz de cada modelo: [`specs/modelos_spec.md`](specs/modelos_spec.md).
 
