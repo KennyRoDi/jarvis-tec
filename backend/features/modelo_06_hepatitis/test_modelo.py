@@ -34,8 +34,6 @@ def puntajes_lote(filas: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(pipeline.predict_proba(pd.DataFrame(filas)), columns=pipeline.classes_)
 
 
-# --- Preparación de datos (no requiere el modelo entrenado) ---
-
 def test_los_datos_cargados():
     df = cargar_datos()
     assert len(df) == 608 and df[OBJETIVO].value_counts().to_dict() == {"donante": 533, "cirrosis": 30, "hepatitis": 24, "fibrosis": 21}
@@ -97,8 +95,6 @@ def test_las_metricas_por_clase_y_el_f1_macro_usan_el_orden_y_las_cuatro_clases(
     assert f1_macro_de(y, pred) == pytest.approx((0.8889 + 0 + 0 + 1.0) / 4, abs=1e-3)
 
 
-# --- Validación de la entrada (no requiere el modelo entrenado) ---
-
 def test_la_entrada_acepta_a_todas_las_personas_reales_con_valores_completos():
     filas = cargar_datos().dropna(subset=VARIABLES)[VARIABLES].to_dict("records")  # todas, no una muestra
     assert len(filas) == 582
@@ -156,8 +152,6 @@ def test_los_metadatos_del_modelo_registrado():
     info = REGISTRO["hepatitis"].info
     assert info["tipo"] == "clasificacion" and info["unidad"] is None and info["slug"] == "hepatitis"
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_modelo_guardado_reproduce_las_metricas_publicadas():
@@ -352,8 +346,6 @@ def test_info_incluye_metricas_esquema_y_ejemplo_valido(cliente):
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
 
-
-# --- Robustez a la partición y edad ---
 
 def test_la_edad_de_la_entrada_de_ejemplo_es_un_entero(reentrenado):
     """La `Entrada` estricta rechazaría `32.0`: con `iloc[0]` pandas convertiría toda la fila a float."""

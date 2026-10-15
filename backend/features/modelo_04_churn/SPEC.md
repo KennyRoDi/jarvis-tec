@@ -14,12 +14,12 @@
 
 ## Datos
 
-- **Fuente:** https://github.com/IBM/telco-customer-churn-on-icp4d ✅ ya descargado
+- **Fuente:** https://github.com/IBM/telco-customer-churn-on-icp4d ya descargado
 - **Archivo:** `dataset.csv` en esta carpeta.
-- ✅ Verificado: 7043 filas, `Churn` = Yes en 26.5 %. Se descarta `customerID`.
-- `TotalCharges` es texto con 11 cadenas vacías (todas de clientes con `tenure` = 0, ✅ verificado) y es redundante (correlación 0.9996 con `tenure × MonthlyCharges`): **se descarta**.
-- ✅ Es un conjunto de ejemplo **ficticio** de IBM Cognos Analytics: documentarlo como limitación.
-- ✅ 40 filas repiten las 19 variables de otra (clientes distintos, abandono posiblemente distinto): se conservan. Sin internet, los 6 servicios adicionales valen "No internet service"; sin teléfono, `MultipleLines` vale "No phone service".
+- Verificado: 7043 filas, `Churn` = Yes en 26.5 %. Se descarta `customerID`.
+- `TotalCharges` es texto con 11 cadenas vacías (todas de clientes con `tenure` = 0, verificado) y es redundante (correlación 0.9996 con `tenure × MonthlyCharges`): **se descarta**.
+- Es un conjunto de ejemplo **ficticio** de IBM Cognos Analytics: documentarlo como limitación.
+- 40 filas repiten las 19 variables de otra (clientes distintos, abandono posiblemente distinto): se conservan. Sin internet, los 6 servicios adicionales valen "No internet service"; sin teléfono, `MultipleLines` vale "No phone service".
 - La mayoría de las columnas son categóricas (Yes/No, tipo de contrato, método de pago).
 
 ## Enfoque sugerido
@@ -32,7 +32,7 @@
 ## Contrato del endpoint
 
 - `POST /api/modelos/churn/predecir` · `GET /api/modelos/churn/info`
-- **Entrada (`Entrada` en `router.py`):** ✅ 9 campos obligatorios: `tenure`, `monthly_charges`, `contract`, `internet_service`, `payment_method`, `paperless_billing`, `tech_support`, `online_security`, `senior_citizen` (valores como en el dataset). Entrada estricta (`extra="forbid"`, `strict=True`): rechaza campos desconocidos y tipos laxos. Se rechaza la combinación incoherente internet/servicios.
+- **Entrada (`Entrada` en `router.py`):** 9 campos obligatorios: `tenure`, `monthly_charges`, `contract`, `internet_service`, `payment_method`, `paperless_billing`, `tech_support`, `online_security`, `senior_citizen` (valores como en el dataset). Entrada estricta (`extra="forbid"`, `strict=True`): rechaza campos desconocidos y tipos laxos. Se rechaza la combinación incoherente internet/servicios.
 - **Salida:** `prediccion` `"Yes"`/`"No"` según el **umbral guardado en el artefacto** (0.35, no 0.5) más `probabilidades` de ambas. `texto` dice riesgo alto o bajo (una sola vez, sin ambigüedad al oírlo) y avisa si `tenure`/`monthly_charges` están fuera del rango de entrenamiento.
 - **¿Se ejecuta solo con la voz?** No: el comando abre el formulario.
 

@@ -44,9 +44,6 @@ CONJUNTOS = {
     "solo N_Days y Status (seguimiento posterior, no se usa)": SOLO_EN_EXPERIMENTOS,
 }
 
-# 1. Análisis del problema: estimar la etapa histológica (1 a 4) de un paciente con cirrosis biliar primaria a partir de signos
-#    clínicos y análisis de laboratorio, sin biopsia. Clasificación multiclase ordinal. Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo: edad en años, nombres snake_case y descarta los 6 pacientes sin etapa. Conserva `n_days` y `status`
@@ -162,7 +159,7 @@ def evaluar(pipeline: Pipeline, X_test, y_test, figuras: Path | None = None) -> 
         "dentro_de_1_etapa": intervalo_bootstrap(np.asarray(y_test), pred, lambda y, p: float((np.abs(y - p) <= 1).mean())),
         "kappa_cuadratico": intervalo_bootstrap(np.asarray(y_test), pred, lambda y, p: float(cohen_kappa_score(y, p, weights="quadratic"))),
     }
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas
     sns.heatmap(confusion_matrix(y_test, pred, labels=ORDEN), annot=True, fmt="d", cmap="Blues", xticklabels=ORDEN, yticklabels=ORDEN)
     plt.xlabel("Etapa predicha")
@@ -251,7 +248,7 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
 
     return {
         "pipeline": pipeline, "metricas": metricas,
-        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},  # rango visto en entrenamiento
+        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},
         "entrada_ejemplo": X_test.iloc[[0]].to_dict("records")[0],
     }
 

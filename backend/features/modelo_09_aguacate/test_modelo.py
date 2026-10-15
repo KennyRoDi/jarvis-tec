@@ -54,8 +54,6 @@ def test_nombre_legible_de_la_region():
     assert nombre_region("StLouis") == "St. Louis"
 
 
-# --- Lógica anti-fuga temporal (no requiere el modelo entrenado) ---
-
 def test_la_prueba_es_posterior_a_todo_el_entrenamiento():
     train, test, corte = particion_temporal(cargar_datos())
     assert train.fecha.max() < corte <= test.fecha.min()
@@ -179,8 +177,6 @@ def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
 
 
-# --- Datos y candidatos (no requieren el modelo entrenado) ---
-
 def test_los_datos_cargados_son_semanales_ordenados_y_sin_volumenes():
     df = cargar_datos()
     assert len(df) == 18249 and list(df.columns) == ["fecha", "region", "tipo", OBJETIVO]
@@ -236,8 +232,6 @@ def test_entender_y_explorar(capsys, tmp_path):
             in salida)
 
 
-# --- Entrada estricta, valores por defecto y textos ---
-
 def test_la_entrada_es_estricta_y_todos_los_campos_tienen_valor_por_defecto():
     esquema = Entrada.model_json_schema()
     assert esquema.get("additionalProperties") is False and "required" not in esquema
@@ -272,8 +266,6 @@ def test_los_doce_meses_y_el_formato_de_fecha():
     assert MESES == ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
     assert fecha_en_texto(date(2017, 9, 15)) == "15 de septiembre de 2017" and DIAS_DE_GRACIA == 60
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_artefacto_guarda_la_ultima_fecha_las_variables_y_la_marca_de_reentrenado():
@@ -335,8 +327,6 @@ def test_los_metadatos_del_modelo_registrado():
     assert info["slug"] == "aguacate" and info["unidad"] == "USD por aguacate" and info["tipo"] == "regresion"
     assert info["comandos"] == ["precio del aguacate", "precio de aguacate", "cuanto cuesta el aguacate"] and REGISTRO["aguacate"].entrada is Entrada
 
-
-# --- Entrenamiento (sin tocar el disco) ---
 
 def test_entrenar_devuelve_todo_lo_que_despues_se_publica(reentrenado):
     assert set(reentrenado) == {"pipeline", "metricas", "fecha_max", "entrada_ejemplo"}

@@ -32,8 +32,6 @@ def p_abandona(fila: dict) -> float:
     return predecir_con_pipeline(CARPETA, "churn", fila)[1]["Yes"]
 
 
-# --- Preparación de datos (no requiere el modelo entrenado) ---
-
 def test_los_datos_cargados():
     df = cargar_datos()
     assert len(df) == 7043 and not df.isna().any().any()
@@ -81,8 +79,6 @@ def test_los_candidatos_toleran_categorias_desconocidas_al_predecir():
     nuevo = train[VARIABLES].iloc[[0]].assign(payment_method="Criptomoneda")
     assert pipeline.predict_proba(nuevo).shape == (1, 2)
 
-
-# --- Validación de la entrada (no requiere el modelo entrenado) ---
 
 def test_la_entrada_acepta_a_todos_los_clientes_reales():
     """Los límites y la coherencia internet/servicios no deben rechazar clientes reales."""
@@ -137,8 +133,6 @@ def test_cliente_sin_internet_es_una_entrada_valida():
 def test_faltan_campos_da_422(cliente, assert_error):
     assert_error(cliente.post(URL, json={k: v for k, v in ENTRADA.items() if k != "contract"}), 422, "VALIDACION")
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_modelo_guardado_reproduce_las_metricas_publicadas():

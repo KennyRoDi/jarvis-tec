@@ -47,8 +47,6 @@ def probabilidades(fila: dict) -> dict:
     return predecir_con_pipeline(CARPETA, "vino", fila)[1]
 
 
-# --- Preparación de datos (no requiere el modelo entrenado) ---
-
 @pytest.mark.parametrize("puntaje, clase", [(3, "baja"), (5, "baja"), (6, "media"), (7, "alta"), (9, "alta")])
 def test_agrupacion_de_la_calidad(puntaje, clase):
     assert agrupar_calidad(pd.Series([puntaje])).iloc[0] == clase
@@ -79,8 +77,6 @@ def test_todos_los_candidatos_imputan_con_la_mediana_dentro_del_pipeline():
         transformadores = {n: t for n, t, _ in pipeline.named_steps["pre"].transformers}
         assert transformadores["num"].named_steps["imputar"].strategy == "median", nombre
 
-
-# --- Modelo entrenado ---
 
 @entrenado
 def test_el_modelo_guardado_reproduce_las_metricas_publicadas():
@@ -151,8 +147,6 @@ def test_mas_alcohol_aumenta_la_probabilidad_de_calidad_alta():
     assert mejora >= 0.9
 
 
-# --- Validación de la entrada (no requiere el modelo entrenado) ---
-
 def test_la_entrada_acepta_todos_los_vinos_reales_del_dataset():
     """Los límites no deben rechazar vinos reales (las filas con nulos quedan fuera: la API exige los 12 datos)."""
     filas = cargar_datos(quitar_duplicados=False).dropna(subset=NUMERICAS)[VARIABLES].to_dict("records")
@@ -196,8 +190,6 @@ def test_info_incluye_metricas_matriz_y_esquema(cliente):
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
 
-
-# --- Datos y candidatos (no requieren el modelo entrenado) ---
 
 def test_los_datos_crudos_tienen_duplicados_y_nulos_documentados():
     crudo = cargar_datos(quitar_duplicados=False)
@@ -263,8 +255,6 @@ def test_entender_y_explorar(capsys, tmp_path):
     assert "alcohol" in capsys.readouterr().out
 
 
-# --- Entrada estricta, límites, descripciones y textos ---
-
 LIMITES = {"fixed_acidity": (3, 17), "volatile_acidity": (0.05, 2), "citric_acid": (0, 2), "residual_sugar": (0.3, 70), "chlorides": (0.005, 0.7),
            "free_sulfur_dioxide": (0.5, 320), "total_sulfur_dioxide": (5, 460), "density": (0.98, 1.05), "ph": (2.6, 4.2),
            "sulphates": (0.2, 2.1), "alcohol": (7.5, 15.5)}
@@ -312,8 +302,6 @@ def test_cada_campo_tiene_descripcion_y_un_ejemplo_valido(campo):
 def test_las_unidades_del_formulario(campo, unidad):
     assert unidad in Entrada.model_fields[campo].description
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_modelo_elegido_las_metricas_y_el_experimento_de_duplicados_publicados():
@@ -399,8 +387,6 @@ def test_los_metadatos_del_modelo_registrado():
     assert info["slug"] == "vino" and info["tipo"] == "clasificacion" and info["unidad"] is None
     assert info["comandos"] == ["calidad del vino", "clasificar vino", "que tan bueno es el vino"] and REGISTRO["vino"].entrada is Entrada
 
-
-# --- Entrenamiento (sin tocar el disco) ---
 
 def test_entrenar_devuelve_todo_lo_que_despues_se_publica(reentrenado):
     assert set(reentrenado) == {"pipeline", "metricas", "rango", "entrada_ejemplo"}

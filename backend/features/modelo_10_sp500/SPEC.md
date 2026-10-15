@@ -16,7 +16,7 @@
 
 - **Fuente:** https://www.kaggle.com/camnugent/sandp500 (`all_stocks_5yr.csv`)
 - **Archivo:** `dataset.csv` en esta carpeta.
-- ✅ Verificado: 619040 filas, 505 símbolos, del 2013-02-08 al 2018-02-07; 11 nulos en `open` y 8 en `high`/`low`.
+- Verificado: 619040 filas, 505 símbolos, del 2013-02-08 al 2018-02-07; 11 nulos en `open` y 8 en `high`/`low`.
 - El archivo completo pesa ≈ 30 MB: el completo está en `data/all_stocks_5yr.csv` (fuera de git; se regenera con `bash data/descargar_datasets.sh`) y `dataset.csv` ya contiene el recorte de AAPL, MSFT, AMZN y GOOGL (5036 filas, 1259 por símbolo).
 - "Mañana" significa el día siguiente al último registro del dataset (7-feb-2018).
 

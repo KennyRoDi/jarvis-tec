@@ -53,19 +53,19 @@ rd.write_text(t, encoding="utf-8")
 # 4. specs/alcance_spec.md: contador N/10
 al = R / "specs/alcance_spec.md"
 t = leer(al)
-t = re.sub(r"🟡 (\d+)/10", lambda m: f"🟡 {int(m.group(1)) + 1}/10", t)
+t = re.sub(r"En curso (\d+)/10", lambda m: f"En curso {int(m.group(1)) + 1}/10", t)
 al.write_text(t, encoding="utf-8")
 
 # 5. CLAUDE.md: tabla de orden y tabla de estado
 cl = R / "CLAUDE.md"
 t = leer(cl)
-# 5a. orden: el modelo pasa a ✅ y el siguiente a "siguiente"
+# 5a. orden: el modelo pasa a Listo y el siguiente a "siguiente"
 lineas = t.split("\n")
 for i, l in enumerate(lineas):
     if re.match(rf"\| \d+\s+\| {num} ", l):
-        lineas[i] = re.sub(r"\|[^|]*\|$", "| ✅ (2026-10-09) |", l)
+        lineas[i] = re.sub(r"\|[^|]*\|$", "| Listo (2026-10-09) |", l)
     if siguiente != "-" and re.match(rf"\| \d+\s+\| {siguiente} ", l):
-        lineas[i] = re.sub(r"\|[^|]*\|$", "| ⏳ **siguiente** |", l)
+        lineas[i] = re.sub(r"\|[^|]*\|$", "| Pendiente **siguiente** |", l)
 t = "\n".join(lineas)
 # 5b. estado: quitar el modelo de la fila de pendientes y agregar su fila propia tras la última fila de modelo terminado
 m = re.search(r"\| (Modelos [^|]*?)\s*\|", t)

@@ -656,7 +656,7 @@ Existentes:
       grabación WAV → Azure Speech → comando → `/predecir` → JARVIS lo lee; comando escrito igual). Falta repetirlo con el micrófono físico
 - [x] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno). Verificado el 2026-10-10 contra el
       backend real de la rama `feature/modelo-02-autos-seguimiento`: los 10 `POST /predecir` respondieron 200
-- [ ] Funciona con mocks y con el backend real (modelos y voz ✅; emoción real pendiente del endpoint de Azure Face)
+- [ ] Funciona con mocks y con el backend real (modelos y voz listos; emoción real pendiente del endpoint de Azure Face)
 - [ ] Cámara y micrófono verificados en Linux y en Windows dentro de PyWebView
 
 Nuevos:

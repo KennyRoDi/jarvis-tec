@@ -36,9 +36,6 @@ CATEGORICAS = ["tipo"]
 VARIABLES = NUMERICAS + CATEGORICAS
 SEMILLA = 42
 
-# 1. Análisis del problema: clasificar el vino en calidad baja, media o alta a partir de sus propiedades
-#    fisicoquímicas. Clasificación multiclase supervisada. Ver analisis.md.
-
 
 def agrupar_calidad(puntaje: pd.Series) -> pd.Series:
     """La puntuación sensorial (3-9) se agrupa: las clases extremas casi no tienen ejemplos."""
@@ -135,7 +132,7 @@ def evaluar(pipeline: Pipeline, X_test, y_test, figuras: Path | None = None) -> 
     metricas["por_clase"] = {c: {k: round(float(v), 3) for k, v in d.items()}
                              for c, d in classification_report(y_test, y_pred, labels=ORDEN, output_dict=True, zero_division=0).items()
                              if c in ORDEN}
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas
     sns.heatmap(matriz, annot=True, fmt="d", cmap="Blues", xticklabels=ORDEN, yticklabels=ORDEN)
     plt.xlabel("Predicho")

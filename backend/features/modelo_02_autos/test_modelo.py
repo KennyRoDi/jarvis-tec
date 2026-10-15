@@ -45,8 +45,6 @@ def precio(cliente, **cambios) -> float:
     return cliente.post(URL, json={**ENTRADA, **cambios}).json()["prediccion"]
 
 
-# --- Datos (no requieren el modelo entrenado) ---
-
 def test_los_datos_cargados_no_tienen_duplicados_ni_nombres_de_auto():
     df = cargar_datos()
     assert len(df) == 299 and list(df.columns) == ["year", "selling_price", "present_price", "kms_driven", "fuel_type", "seller_type", "transmission", "owner"]
@@ -76,8 +74,6 @@ def test_la_particion_es_80_20_con_la_semilla_fija():
     assert (len(X_train), len(X_test)) == (239, 60) and SEMILLA == 42 and not set(X_train.index) & set(X_test.index)
     assert list(X_train.columns) == VARIABLES and y_train.name == OBJETIVO
 
-
-# --- El regresor de razón y los candidatos ---
 
 def datos_de_razon():
     X = pd.DataFrame({"present_price": [2.0, 4.0, 10.0, 20.0], "x": [1.0, 2.0, 3.0, 4.0]})
@@ -165,8 +161,6 @@ def test_entender_y_explorar(capsys, tmp_path):
     assert "{'CNG': {'selling_price': 3.1, 'present_price': 6.42}, 'Diesel': {'selling_price': 7.6, 'present_price': 10.38}, 'Petrol': {'selling_price': 2.65, 'present_price': 4.6}}" in salida
     assert "Autos con precio de agencia mayor a 30: 9 | kms mayores a 200 000: 2" in salida
 
-
-# --- Entrada estricta, límites, descripciones y textos ---
 
 LIMITES = {"year": (1990, 2026), "present_price": (0.1, 150), "kms_driven": (0, 1_000_000), "owner": (0, 3)}
 
@@ -345,8 +339,6 @@ def test_info_incluye_metricas_y_esquema(cliente):
     assert isinstance(cuerpo["entrada_ejemplo"]["year"], int) and cliente.post(URL, json=cuerpo["entrada_ejemplo"]).status_code == 200
 
 
-# --- Modelo entrenado: lo publicado ---
-
 @entrenado
 def test_el_artefacto_guarda_el_rango_de_los_tres_campos_y_la_marca_de_reentrenado():
     a = cargar_artefacto(CARPETA, "autos")
@@ -413,8 +405,6 @@ def test_el_anio_es_la_variable_que_mas_pesa_despues_del_precio_de_agencia():
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
 
-
-# --- Entrenamiento (sin tocar el disco) ---
 
 def test_entrenar_devuelve_todo_lo_que_despues_se_publica(reentrenado):
     assert set(reentrenado) == {"pipeline", "metricas", "rango", "entrada_ejemplo"}

@@ -16,7 +16,7 @@
 
 - **Fuente:** https://www.kaggle.com/neuromusic/avocado-prices (`avocado.csv`)
 - **Archivo:** `dataset.csv` en esta carpeta. Si el original es grande, va en `data/` y aquí solo el recorte.
-- ✅ Verificado: 18249 filas, sin nulos, 54 regiones (incluye `TotalUS`), fechas 2015-01-04 a 2018-03-25. Hay una columna `Unnamed: 0` (índice): descartarla.
+- Verificado: 18249 filas, sin nulos, 54 regiones (incluye `TotalUS`), fechas 2015-01-04 a 2018-03-25. Hay una columna `Unnamed: 0` (índice): descartarla.
 - Columnas: `Date, AveragePrice, Total Volume, 4046, 4225, 4770, Total Bags, …, type, year, region`.
 - `region` mezcla ciudades con agregados (`TotalUS`, `West`, …): decidir y justificar si se usan.
 - Los volúmenes son del mismo día que el precio y el usuario no los conoce de antemano: preferir `type`, `region`, año, mes y semana.
@@ -29,7 +29,7 @@
 ## Contrato del endpoint
 
 - `POST /api/modelos/aguacate/predecir` · `GET /api/modelos/aguacate/info`
-- **Entrada (`Entrada` en `router.py`):** ✅ `region` (enum de 54), `tipo` (`conventional`/`organic`), `fecha` (cadena `AAAA-MM-DD`, 2015–2100; se rechazan enteros, horas y otros formatos). Todos con valor por defecto (`TotalUS`, `conventional`, hoy): `{}` es válido.
+- **Entrada (`Entrada` en `router.py`):** `region` (enum de 54), `tipo` (`conventional`/`organic`), `fecha` (cadena `AAAA-MM-DD`, 2015–2100; se rechazan enteros, horas y otros formatos). Todos con valor por defecto (`TotalUS`, `conventional`, hoy): `{}` es válido.
 - **Salida:** `prediccion` número en USD por aguacate. Si la fecha supera en más de 60 días el último dato (25-mar-2018), `texto` avisa que es poco confiable.
 - **¿Se ejecuta solo con la voz?** Sí: "precio del aguacate" se ejecuta con los valores por defecto.
 

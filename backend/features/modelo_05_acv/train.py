@@ -54,9 +54,6 @@ CONJUNTOS = {
     "4 + indicador de bmi faltante (artefacto, no se usa)": VARIABLES + ["bmi_faltante"],
 }
 
-# 1. Análisis del problema: estimar la probabilidad de que un paciente sufra un ACV a partir de datos clínicos básicos.
-#    Clasificación binaria supervisada muy desbalanceada (≈ 5 % positivos). Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo, normaliza nombres y valores. `bmi` conserva sus nulos (se imputan dentro del Pipeline)."""
@@ -177,7 +174,7 @@ def evaluar(pipeline: Pipeline, X_test, y_test, umbral: float, umbral_sensibilid
     }
     frac, media = calibration_curve(y_bin, p_yes, n_bins=5, strategy="quantile")
     metricas["calibracion"] = [{"prob_media": round(float(m), 3), "tasa_real": round(float(f), 3)} for m, f in zip(media, frac)]
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas
 
     fig, ejes = plt.subplots(2, 2, figsize=(11, 9))
@@ -294,7 +291,7 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
 
     return {
         "pipeline": pipeline, "metricas": metricas, "umbral": umbral, "umbral_sensibilidad": umbral_sensibilidad,
-        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},  # rango visto en entrenamiento
+        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},
         "entrada_ejemplo": X_test.iloc[[0]].to_dict("records")[0],
     }
 

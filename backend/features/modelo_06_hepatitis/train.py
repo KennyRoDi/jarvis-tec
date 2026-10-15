@@ -48,9 +48,6 @@ CONJUNTOS = {
     "11 + indicador de ALP faltante (diagnóstico, no se usa)": VARIABLES + ["alp_faltante"],
 }
 
-# 1. Análisis del problema: clasificar el estado hepático (donante sano, hepatitis, fibrosis o cirrosis) a partir de
-#    análisis de sangre. Clasificación multiclase supervisada, muy desbalanceada. Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo, descarta el índice y la clase ambigua "suspect Blood Donor" (7 filas) y normaliza nombres."""
@@ -157,7 +154,7 @@ def evaluar(pipeline: Pipeline, X_test, y_test, figuras: Path | None = None) -> 
         "f1_macro": intervalo_bootstrap(np.asarray(y_test), pred, f1_macro_de),
         "accuracy": intervalo_bootstrap(np.asarray(y_test), pred, lambda y, p: float((y == p).mean())),
     }
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas
     sns.heatmap(confusion_matrix(y_test, pred, labels=ORDEN), annot=True, fmt="d", cmap="Blues", xticklabels=ORDEN, yticklabels=ORDEN)
     plt.xlabel("Predicho")
@@ -271,7 +268,7 @@ def entrenar(df: pd.DataFrame, figuras: Path | None = None, imprimir: bool = Tru
 
     return {
         "pipeline": pipeline, "metricas": metricas,
-        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},  # rango visto en entrenamiento
+        "rango": {c: [float(X_train[c].min()), float(X_train[c].max())] for c in NUMERICAS},
         "entrada_ejemplo": X_test.iloc[[0]].to_dict("records")[0],
     }
 

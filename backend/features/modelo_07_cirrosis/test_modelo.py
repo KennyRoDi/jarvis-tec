@@ -41,8 +41,6 @@ def etapa_esperada(filas: list[dict]) -> np.ndarray:
     return sum(e * p[e] for e in ETAPAS).to_numpy()
 
 
-# --- Preparación de datos (no requiere el modelo entrenado) ---
-
 def test_los_datos_cargados():
     df = cargar_datos()
     assert len(df) == 412 and df[OBJETIVO].value_counts().sort_index().to_dict() == {1: 21, 2: 92, 3: 155, 4: 144}
@@ -109,8 +107,6 @@ def test_las_metricas_por_clase_usan_las_cuatro_etapas_en_orden():
     assert ORDEN == [1, 2, 3, 4]
 
 
-# --- Validación de la entrada (no requiere el modelo entrenado) ---
-
 def test_la_entrada_acepta_a_todos_los_pacientes_completos():
     for fila in casos_completos(cargar_datos())[VARIABLES].to_dict("records"):
         Entrada(**fila)
@@ -170,8 +166,6 @@ def test_los_metadatos_del_modelo_registrado():
     info = REGISTRO["cirrosis"].info
     assert info["tipo"] == "clasificacion" and info["unidad"] is None and info["slug"] == "cirrosis"
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_modelo_guardado_reproduce_las_metricas_publicadas():
@@ -295,8 +289,6 @@ def test_info_incluye_metricas_esquema_y_ejemplo_valido(cliente):
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
 
-
-# --- Unidades, avisos, bordes del aviso de rango y contrato OpenAPI ---
 
 @pytest.mark.parametrize("campo, unidad", [
     ("age", "años"), ("bilirubin", "mg/dL"), ("cholesterol", "mg/dL"), ("albumin", "g/dL"), ("copper", "µg/día"),

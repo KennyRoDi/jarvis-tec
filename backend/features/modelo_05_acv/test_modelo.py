@@ -38,8 +38,6 @@ def filas_reales(n=600, semilla=0):
     return cargar_datos().sample(n, random_state=semilla)[VARIABLES].to_dict("records")
 
 
-# --- Preparación de datos (no requiere el modelo entrenado) ---
-
 def test_los_datos_cargados():
     df = cargar_datos()
     assert len(df) == 5110 and df[OBJETIVO].value_counts().to_dict() == {"No": 4861, "Yes": 249}
@@ -85,8 +83,6 @@ def test_la_rejilla_del_umbral_f1_llega_por_debajo_de_0_05_porque_la_clase_es_ra
     assert umbral_optimo_f1(y, p, rejilla=REJILLA_F1) == 0.01
     assert umbral_optimo_f1(y, p) == 0.05, "la rejilla por defecto queda corta (por eso este modelo usa la suya)"
 
-
-# --- Validación de la entrada (no requiere el modelo entrenado) ---
 
 def test_la_entrada_acepta_a_todos_los_pacientes_reales():
     for fila in filas_reales(n=4000):
@@ -134,8 +130,6 @@ def test_los_metadatos_del_modelo_registrado():
     info = REGISTRO["acv"].info
     assert info["tipo"] == "clasificacion" and info["unidad"] is None and info["slug"] == "acv"
 
-
-# --- Modelo entrenado y API ---
 
 @entrenado
 def test_el_modelo_guardado_reproduce_las_metricas_publicadas():
@@ -280,8 +274,6 @@ def test_info_incluye_metricas_esquema_y_ejemplo_valido(cliente):
 def test_el_artefacto_no_es_excesivo():
     assert (CARPETA / "modelo.joblib").stat().st_size < 5_000_000
 
-
-# --- Robustez a la partición ---
 
 def test_la_robustez_a_la_particion_repite_el_procedimiento_y_es_reproducible():
     df = cargar_datos()

@@ -14,7 +14,7 @@
 
 ## Datos
 
-- **Fuente:** https://raw.githubusercontent.com/amankharwal/Website-data/master/car%20data.csv ✅ ya descargado
+- **Fuente:** https://raw.githubusercontent.com/amankharwal/Website-data/master/car%20data.csv ya descargado
 - **Archivo:** `dataset.csv` en esta carpeta. Si el original es grande, va en `data/` y aquí solo el recorte.
 - 301 filas, 9 columnas, sin nulos; **2 duplicadas** (se quitan antes de dividir: quedan 299). Solo 2 autos de gas natural y 1 con 3 dueños.
 - Se descarta `Car_Name` (≈100 valores distintos: no generaliza).
@@ -22,9 +22,9 @@
 
 ## Enfoque sugerido
 
-- ✅ `Pipeline` (StandardScaler + OneHotEncoder) y 8 candidatos comparados con validación cruzada repetida (5 × 3) solo con el entrenamiento; 2 líneas base (precio medio y regla de depreciación).
-- ✅ El modelo elegido es un **Random Forest que aprende la razón reventa / precio de agencia** (`razon.py`): reduce a casi la mitad el error de validación cruzada del bosque en niveles (1.7 a 1.9 veces), gana en 87 de 100 particiones y puede extrapolar a autos más caros.
-- ✅ Se reentrena con los 299 autos para servir; la API avisa del rango y de las categorías con casi ningún ejemplo.
+- `Pipeline` (StandardScaler + OneHotEncoder) y 8 candidatos comparados con validación cruzada repetida (5 × 3) solo con el entrenamiento; 2 líneas base (precio medio y regla de depreciación).
+- El modelo elegido es un **Random Forest que aprende la razón reventa / precio de agencia** (`razon.py`): reduce a casi la mitad el error de validación cruzada del bosque en niveles (1.7 a 1.9 veces), gana en 87 de 100 particiones y puede extrapolar a autos más caros.
+- Se reentrena con los 299 autos para servir; la API avisa del rango y de las categorías con casi ningún ejemplo.
 
 ## Contrato del endpoint
 

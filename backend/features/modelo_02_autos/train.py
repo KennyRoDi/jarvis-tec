@@ -33,9 +33,6 @@ SEMILLA = 42
 PARTICIONES = 100  # semillas del experimento de robustez a la partición
 PRECIO_ALTO = 15  # experimento de extrapolación: se entrena con present_price <= 15 y se prueba con los más caros
 
-# 1. Análisis del problema: estimar el precio de reventa (lakhs INR) a partir de las características del vehículo.
-#    Problema de regresión supervisada con pocos datos (301 filas). Ver analisis.md.
-
 
 def cargar_datos(quitar_duplicados: bool = True) -> pd.DataFrame:
     """Lee el CSV crudo, descarta `car_name` y (por defecto) las filas duplicadas antes de dividir."""
@@ -138,7 +135,7 @@ def evaluar(pipeline, X_test, y_test, figuras: Path | None = None) -> dict:
     metricas["ic95"] = {"rmse": intervalo_bootstrap(y, p, lambda a, b: float(np.sqrt(mean_squared_error(a, b)))),
                         "mae": intervalo_bootstrap(y, p, lambda a, b: float(mean_absolute_error(a, b))),
                         "r2": intervalo_bootstrap(y, p, lambda a, b: float(r2_score(a, b)))}
-    if figuras is None:  # sin efectos en disco (pruebas)
+    if figuras is None:
         return metricas
     plt.scatter(y_test, y_pred, alpha=0.7)
     limite = max(y_test.max(), y_pred.max())

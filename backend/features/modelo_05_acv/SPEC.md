@@ -16,10 +16,10 @@
 
 - **Fuente:** https://www.kaggle.com/fedesoriano/stroke-prediction-dataset (`healthcare-dataset-stroke-data.csv`)
 - **Archivo:** `dataset.csv` en esta carpeta.
-- ✅ Verificado: 5110 filas, 249 positivos (4.9 %), 201 nulos reales en `bmi` (ya viene como número, no como texto `N/A`), 1 fila con `gender = Other`.
+- Verificado: 5110 filas, 249 positivos (4.9 %), 201 nulos reales en `bmi` (ya viene como número, no como texto `N/A`), 1 fila con `gender = Other`.
 - Columnas: `id, gender, age, hypertension, heart_disease, ever_married, work_type, Residence_type, avg_glucose_level, bmi, smoking_status, stroke`.
-- Descartar `id`. ✅ **El `bmi` faltante es informativo** (19.9 % de ACV con `bmi` nulo contra 4.3 % con él): es un artefacto que **se filtraba al Random Forest por la imputación con la mediana** (AUC 0.8455 con `bmi`, 0.8347 sin él). Por eso el `bmi` se excluye del modelo.
-- ✅ El origen del conjunto está declarado como confidencial en Kaggle: documentarlo como limitación. `smoking_status = Unknown` ocurre en 80 % de los menores de 18 años (y 44 % de los `Unknown` son menores): significa "no registrado".
+- Descartar `id`. **El `bmi` faltante es informativo** (19.9 % de ACV con `bmi` nulo contra 4.3 % con él): es un artefacto que **se filtraba al Random Forest por la imputación con la mediana** (AUC 0.8455 con `bmi`, 0.8347 sin él). Por eso el `bmi` se excluye del modelo.
+- El origen del conjunto está declarado como confidencial en Kaggle: documentarlo como limitación. `smoking_status = Unknown` ocurre en 80 % de los menores de 18 años (y 44 % de los `Unknown` son menores): significa "no registrado".
 
 ## Enfoque sugerido
 
@@ -32,7 +32,7 @@
 ## Contrato del endpoint
 
 - `POST /api/modelos/acv/predecir` · `GET /api/modelos/acv/info`
-- **Entrada (`Entrada` en `router.py`):** ✅ 4 campos obligatorios: `age`, `hypertension`, `heart_disease`, `avg_glucose_level` (se excluyen `bmi`, género, estado civil, trabajo, residencia y tabaquismo: no aportan). Estricta (`extra="forbid"`, `strict=True`).
+- **Entrada (`Entrada` en `router.py`):** 4 campos obligatorios: `age`, `hypertension`, `heart_disease`, `avg_glucose_level` (se excluyen `bmi`, género, estado civil, trabajo, residencia y tabaquismo: no aportan). Estricta (`extra="forbid"`, `strict=True`).
 - **Salida:** `prediccion` `"Yes"`/`"No"` (Yes = riesgo alto, umbral F1 0.11) más `probabilidades`. El `texto` indica el nivel (bajo < 0.045 ≤ moderado < 0.11 ≤ alto), advierte que no es un diagnóstico ni reemplaza a un profesional de la salud, y avisa si `age` o `avg_glucose_level` salen del rango de entrenamiento. La comparación con los umbrales usa la probabilidad redondeada a 4 decimales (la que se muestra).
 - **¿Se ejecuta solo con la voz?** No: el comando abre el formulario.
 

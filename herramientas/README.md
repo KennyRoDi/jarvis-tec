@@ -9,7 +9,7 @@ Marca los criterios de `SPEC.md` (excepto "Aplicación"), agrega la sección "Re
 
 ```bash
 python3 herramientas/cerrar_modelo.py . <num> <slug> <siguiente_num|-> "<resultado>" "<estado modelos_spec>" "<readme>" "<fila CLAUDE.md>"
-# ejemplo: python3 herramientas/cerrar_modelo.py . 06 hepatitis 07 "texto del resultado" "✅ entrenado (falta interfaz)" "✅ F1 = 0.xx" "✅ entrenado (...); falta interfaz"
+# ejemplo: python3 herramientas/cerrar_modelo.py . 06 hepatitis 07 "texto del resultado" "Listo entrenado (falta interfaz)" "Listo F1 = 0.xx" "Listo entrenado (...); falta interfaz"
 ```
 Revisar siempre el `git diff` después (las expresiones regulares asumen el formato actual de las tablas).
 

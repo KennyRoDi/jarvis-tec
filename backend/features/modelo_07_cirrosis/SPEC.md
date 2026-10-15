@@ -16,10 +16,10 @@
 
 - **Fuente:** https://www.kaggle.com/fedesoriano/cirrhosis-prediction-dataset (`cirrhosis.csv`). Proviene del ensayo de la Clínica Mayo sobre cirrosis biliar primaria
 - **Archivo:** `dataset.csv` en esta carpeta.
-- ✅ Verificado: 418 pacientes (`Stage` 1:21, 2:92, 3:155, 4:144, 6 nulos que se descartan → 412). 312 participaron en el ensayo aleatorizado y 106 no (sin ascitis, hepatomegalia, angiomas, cobre, fosfatasa alcalina ni SGOT: 100 de ellos con etapa).
-- ✅ Los vacíos **no dependen de la etapa** (distribución de etapas casi idéntica en el bloque y fuera de él) y los pacientes incompletos **no mejoran el modelo**: se entrena solo con los **276 completos** (etapas 12, 59, 111 y 94).
+- Verificado: 418 pacientes (`Stage` 1:21, 2:92, 3:155, 4:144, 6 nulos que se descartan → 412). 312 participaron en el ensayo aleatorizado y 106 no (sin ascitis, hepatomegalia, angiomas, cobre, fosfatasa alcalina ni SGOT: 100 de ellos con etapa).
+- Los vacíos **no dependen de la etapa** (distribución de etapas casi idéntica en el bloque y fuera de él) y los pacientes incompletos **no mejoran el modelo**: se entrena solo con los **276 completos** (etapas 12, 59, 111 y 94).
 - `Age` viene en días (9598–28650): convertir a años. `Edema` toma `Y`/`N`/`S`; `Status` toma `C`/`D`/`CL`.
-- `N_Days` y `Status` describen el seguimiento posterior, no el estado del paciente al consultar: **se excluyen** (por principio). ✅ Medido: **no inflan** la métrica (con ellas 0.395, sin ellas 0.398 con la regresión logística; solas, 0.228 y 0.29–0.33 con el Random Forest): no afirmar una fuga que no se observó. `Drug` e `ID` también se excluyen.
+- `N_Days` y `Status` describen el seguimiento posterior, no el estado del paciente al consultar: **se excluyen** (por principio). Medido: **no inflan** la métrica (con ellas 0.395, sin ellas 0.398 con la regresión logística; solas, 0.228 y 0.29–0.33 con el Random Forest): no afirmar una fuga que no se observó. `Drug` e `ID` también se excluyen.
 
 ## Enfoque sugerido
 
@@ -29,7 +29,7 @@
 ## Contrato del endpoint
 
 - `POST /api/modelos/cirrosis/predecir` · `GET /api/modelos/cirrosis/info`
-- **Entrada (`Entrada` en `router.py`):** ✅ 15 campos obligatorios: `age` (años), `sex` (F/M), `ascites`/`hepatomegaly`/`spiders` (Y/N), `edema` (N/S/Y) y 9 análisis (`bilirubin`, `cholesterol`, `albumin`, `copper`, `alk_phos`, `sgot`, `tryglicerides`, `platelets`, `prothrombin`). Estricta (`extra="forbid"`, `strict=True`): rechaza `n_days`, `status`, `drug` e `id`.
+- **Entrada (`Entrada` en `router.py`):** 15 campos obligatorios: `age` (años), `sex` (F/M), `ascites`/`hepatomegaly`/`spiders` (Y/N), `edema` (N/S/Y) y 9 análisis (`bilirubin`, `cholesterol`, `albumin`, `copper`, `alk_phos`, `sgot`, `tryglicerides`, `platelets`, `prothrombin`). Estricta (`extra="forbid"`, `strict=True`): rechaza `n_days`, `status`, `drug` e `id`.
 - **Salida:** `prediccion` etapa entera 1–4 más los puntajes de las 4 etapas (`probabilidades` con claves "1"…"4"). El `texto` aclara que no es un diagnóstico (la etapa se determina por biopsia) y que los puntajes no son probabilidades calibradas, y avisa si un valor sale del rango de entrenamiento.
 - **¿Se ejecuta solo con la voz?** No: el comando abre el formulario.
 

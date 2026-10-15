@@ -33,10 +33,6 @@ MAX_HORIZONTE = max(HORIZONTES)
 PLIEGUES_CV = 5
 BLOQUE_BOOTSTRAP = 14  # días por bloque al remuestrear: los errores de días vecinos están correlacionados
 
-# 1. Análisis del problema: estimar el precio de cierre de una acción del S&P 500 (AAPL, MSFT, AMZN o GOOGL) en los próximos días
-#    hábiles. Regresión sobre series de tiempo (una por símbolo) con un modelo compartido que predice el retorno logarítmico del día
-#    siguiente y se encadena (predicción recursiva). La referencia obligada es la persistencia (mañana = hoy). Ver analisis.md.
-
 
 def cargar_datos() -> pd.DataFrame:
     """Lee el CSV crudo y lo deja ordenado por símbolo y fecha."""
@@ -234,7 +230,7 @@ def evaluar(pipeline: Pipeline, persistencia: Pipeline, deriva: Pipeline, df: pd
         entrada["por_simbolo_usd"] = {s: {"rmse_modelo": round(float(np.sqrt(np.mean((y[s] - pred["modelo"][s][:, columna]) ** 2))), 3),
                                           "rmse_persistencia": round(float(np.sqrt(np.mean((y[s] - pred["persistencia"][s][:, columna]) ** 2))), 3)}
                                       for s in simbolos}
-        entrada["n_origenes"] = len(origenes_prueba)  # por símbolo
+        entrada["n_origenes"] = len(origenes_prueba)
         metricas["horizontes"][str(h)] = entrada
 
     if figuras is not None:
