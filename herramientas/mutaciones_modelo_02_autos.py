@@ -1,13 +1,11 @@
 R, T, Z = "router.py", "train.py", "razon.py"
 # Mutante equivalente (se declara): "selección con R2" (el bosque de razón también gana por R2 con estos datos: 0.971 contra 0.970, casi empate). El recorte a cero se prueba con un caso real (la razón predicha nunca es negativa), no con una mutación.
 M = [
- # --- razon.py ---
  (Z, "razón multiplicada en el ajuste", 'razon = np.asarray(y, dtype=float) / X["present_price"].to_numpy(dtype=float)', 'razon = np.asarray(y, dtype=float) * X["present_price"].to_numpy(dtype=float)'),
  (Z, "predicción sin multiplicar por el precio de agencia", ' * X["present_price"].to_numpy(dtype=float)\n', "\n"),
  (Z, "logaritmo ignorado al predecir", "(np.exp(razon) if self.log else razon)", "razon"),
  (Z, "logaritmo ignorado al ajustar", "np.log(razon) if self.log else razon", "razon"),
  (Z, "el modelo no se clona", "clone(self.modelo).fit(X,", "self.modelo.fit(X,"),
- # --- router ---
  (R, "campos extra permitidos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="ignore", strict=True)'),
  (R, "tipos laxos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="forbid")'),
  (R, "año mínimo 1900", "year: int = Field(ge=1990,", "year: int = Field(ge=1900,"),
@@ -41,7 +39,6 @@ M = [
  (R, "formato sin separador", 'return f"{numero:,.0f}".replace(",", " ")', 'return f"{numero:.0f}"'),
  (R, "unidad distinta", '"unidad": "lakhs INR"', '"unidad": "INR"'),
  (R, "comandos vacíos", '"comandos": ["precio de un auto", "precio de un carro", "cuanto vale mi carro"],', '"comandos": [],'),
- # --- train ---
  (T, "no se quitan duplicados", "return df.drop_duplicates().reset_index(drop=True) if quitar_duplicados else df", "return df"),
  (T, "car_name entra", 'df = df.drop(columns=["car_name"])', "df = df.drop(columns=[])"),
  (T, "semilla distinta", "SEMILLA = 42", "SEMILLA = 7"),
@@ -74,7 +71,6 @@ M = [
  (T, "entender cuenta mal", "Filas crudas: {n_crudo}  Filas sin duplicados: {len(df)}", "Filas crudas: {len(df)}  Filas sin duplicados: {n_crudo}"),
  (T, "razón con otra mediana", "razon.median():.2f", "razon.mean():.2f"),
  (T, "pureza: entrenar escribe las figuras", "metricas = evaluar(modelo, X_test, y_test, figuras)", 'metricas = evaluar(modelo, X_test, y_test, figuras or CARPETA / "figuras")'),
- # --- añadidas tras la verificación independiente ---
  (R, "precio de agencia desde cero", "present_price: float = Field(ge=0.1,", "present_price: float = Field(gt=0,"),
  (R, "el aviso de rango reemplaza el precio", 'texto += " Atención: el año, el kilometraje', 'texto = " Atención: el año, el kilometraje'),
  (R, "el aviso de gas natural reemplaza el precio", 'texto += " Atención: hay muy pocos', 'texto = " Atención: hay muy pocos'),

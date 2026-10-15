@@ -3,7 +3,6 @@ R, T, P = "router.py", "train.py", "preprocesamiento.py"
 # rechazan lo que no sea texto y la fecha tiene su propio validador) "sin recorte a cero" (ver test_ninguna_prediccion_cruda_es_negativa) y "selección con la prueba" (el entrenamiento es un prefijo
 # de las filas ordenadas por fecha: los mismos índices dan los mismos datos).
 M = [
- # --- router ---
  (R, "campos extra permitidos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="ignore", strict=True)'),
  (R, "tipos laxos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="forbid")'),
  (R, "fecha laxa (acepta enteros)", 'if not isinstance(valor, (str, date)) or isinstance(valor, bool):', "if False:"),
@@ -31,7 +30,6 @@ M = [
  (R, "unidad distinta", '"unidad": "USD por aguacate"', '"unidad": "USD"'),
  (R, "comandos vacíos", '"comandos": ["precio del aguacate", "precio de aguacate", "cuanto cuesta el aguacate"],', '"comandos": [],'),
  (R, "fecha enviada al modelo desplazada", 'pd.Timestamp(entrada.fecha)', "pd.Timestamp(entrada.fecha) + pd.Timedelta(days=30)"),
- # --- preprocesamiento ---
  (P, "semana ISO en lugar del día del año", '"semana": np.minimum((fechas.dt.dayofyear - 1) // 7 + 1, 52).to_numpy(),', '"semana": fechas.dt.isocalendar().week.to_numpy(),'),
  (P, "la semana puede llegar a 53", "np.minimum((fechas.dt.dayofyear - 1) // 7 + 1, 52)", "((fechas.dt.dayofyear - 1) // 7 + 1)"),
  (P, "t sin truncar", 'np.minimum(self._anios(fechas).to_numpy(), self.t_max_)', "self._anios(fechas).to_numpy()"),
@@ -39,7 +37,6 @@ M = [
  (P, "inicio distinto", 'INICIO = pd.Timestamp("2015-01-04")', 'INICIO = pd.Timestamp("2015-06-04")'),
  (P, "mes sin extraer", '"mes": fechas.dt.month.to_numpy(),', '"mes": fechas.dt.dayofweek.to_numpy(),'),
  (P, "t_max con el mínimo", "self.t_max_ = float(self._anios(pd.to_datetime(X[\"fecha\"])).max())", "self.t_max_ = float(self._anios(pd.to_datetime(X[\"fecha\"])).min())"),
- # --- train ---
  (T, "fracción de prueba 30 %", "FRACCION_PRUEBA = 0.20", "FRACCION_PRUEBA = 0.30"),
  (T, "pliegues de 10 semanas", "SEMANAS_CV = 20", "SEMANAS_CV = 10"),
  (T, "partición incluye el corte en el entrenamiento", "df[df.fecha < corte].reset_index(drop=True)", "df[df.fecha <= corte].reset_index(drop=True)"),
@@ -60,7 +57,6 @@ M = [
  (T, "artefacto sin marca de reentrenado", "reentrenado_con_todo=True", "reentrenado_con_todo=False"),
  (T, "main sin entender", "    entender(df)\n    train, test, corte", "    train, test, corte"),
  (T, "entender cuenta mal", "Semanas: {df.fecha.nunique()}", "Semanas: {df.region.nunique()}"),
- # --- añadidas tras la verificación independiente del PR de seguimiento ---
  (T, "entrenar escribe las figuras", "metricas = evaluar(pipeline, test, figuras)", 'metricas = evaluar(pipeline, test, figuras or CARPETA / "figuras")'),
  (T, "explorar agrupa por año", "df.groupby(df.fecha.dt.month)[OBJETIVO].mean().round(2).to_dict()", "df.groupby(df.fecha.dt.year)[OBJETIVO].mean().round(2).to_dict()"),
 ]

@@ -47,7 +47,6 @@ M = [
  (T, "kNN con pesos uniformes", 'weights="distance"', 'weights="uniform"'),
  (T, "Random Forest más profundo", "min_samples_leaf=2, max_depth=8,", "min_samples_leaf=2, max_depth=12,"),
  (T, "el experimento del ALP sin relleno al azar", 'azar.loc[vacios, "alp"] = np.random.default_rng(SEMILLA).choice(train["alp"].dropna().to_numpy(), int(vacios.sum()))', 'azar.loc[vacios, "alp"] = train["alp"].median()'),
- # --- añadidas tras la re-verificación independiente ---
  (R, "leyenda sin mirar el puntaje", "if puntajes[clase] >= UMBRAL_SEGURO and not extrapola:", "if not extrapola:"),
  (R, "leyenda sin mirar el rango", "if puntajes[clase] >= UMBRAL_SEGURO and not extrapola:", "if puntajes[clase] >= UMBRAL_SEGURO:"),
  (R, "leyenda siempre", "if puntajes[clase] >= UMBRAL_SEGURO and not extrapola:", "if True:"),

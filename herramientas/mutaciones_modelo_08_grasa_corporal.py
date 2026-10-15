@@ -2,7 +2,6 @@
 # y "selección con R2" (Lasso gana también por R2).
 R, T = "router.py", "train.py"
 M = [
- # --- router ---
  (R, "campos extra permitidos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="ignore", strict=True)'),
  (R, "tipos laxos", 'ConfigDict(extra="forbid", strict=True)', 'ConfigDict(extra="forbid")'),
  (R, "edad como número decimal", "age: int = Field(", "age: float = Field("),
@@ -28,7 +27,6 @@ M = [
  (R, "sin texto de poco confiable", "el resultado es poco confiable.", "el resultado es bueno."),
  (R, "el router altera la edad", "datos = entrada.model_dump()", 'datos = {**entrada.model_dump(), "age": entrada.age + 1}'),
  (R, "el slug cambia", '"slug": "grasa_corporal"', '"slug": "grasa"'),
- # --- train ---
  (T, "libras a kg incorrecto", "LB_A_KG = 0.45359237", "LB_A_KG = 0.5"),
  (T, "pulgadas a cm incorrecto", "PULGADA_A_CM = 2.54", "PULGADA_A_CM = 2.5"),
  (T, "no se descarta la grasa 0 %", "(df[OBJETIVO] <= 0) | (df[\"height_cm\"] < 120)", "(df[OBJETIVO] < 0) | (df[\"height_cm\"] < 120)"),
@@ -58,7 +56,6 @@ M = [
  (T, "artefacto sin variables", "variables=VARIABLES, rango=r[\"rango\"])", "rango=r[\"rango\"])"),
  (T, "limpiar no informa", 'print(f"Registros imposibles descartados', 'print(f"Descartados'),
  (T, "entender cuenta mal", 'print(f"Filas: {len(df)}  Columnas: {df.shape[1]}")', 'print(f"Filas: {len(df)}  Columnas: {df.shape[0]}")'),
- # --- añadidas tras la verificación independiente del PR de seguimiento ---
  (T, "entrenar escribe las figuras", "metricas = evaluar(pipeline, X_test, y_test, figuras)", 'metricas = evaluar(pipeline, X_test, y_test, figuras or CARPETA / "figuras")'),
  (R, "margen del aviso 0", 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos)', 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos, margen=0.0)'),
  (R, "margen del aviso 15 %", 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos)', 'fuera_de_rango(CARPETA, MODELO_INFO["slug"], datos, margen=0.15)'),
