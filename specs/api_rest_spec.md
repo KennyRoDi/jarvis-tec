@@ -213,7 +213,8 @@ Interpreta un texto (transcrito o escrito) y lo asocia a un modelo de ML.
 
 ### `POST /api/vision/emocion`
 
-Detecta rostros en un frame de la cámara (Azure Face) y estima la emoción de cada uno (Google Cloud Vision).
+Detecta rostros en un frame de la cámara (**Azure Face**) y estima la emoción de cada uno con la **API de Gemini**
+sobre el recorte del rostro (Google Cloud Vision exige un prepago). El proveedor no forma parte del contrato.
 
 **Cuerpo:** `multipart/form-data`
 
@@ -238,10 +239,14 @@ Detecta rostros en un frame de la cámara (Azure Face) y estima la emoción de c
 }
 ```
 
-- Las claves de `puntajes` son fijas (las 8 de arriba); si el proveedor no entrega alguna, su valor es `0.0`.
+- Las claves de `puntajes` son fijas (las 8 de arriba), cada una en [0, 1]; si el proveedor no entrega alguna,
+  su valor es `0.0`, y si todas son 0, `neutral` es `1.0`.
+- `rostros` va de izquierda a derecha de la imagen. Solo los 3 primeros se clasifican; del 4.º en adelante,
+  `neutral` = 1.0.
 - Si no hay rostros: `cantidad = 0`, `rostros = []` (no es error).
 
-**Errores:** 400 (imagen vacía), 415 (formato), 502 (falla del proveedor).
+**Errores:** 400 (imagen vacía), 415 (formato), 501 (sin credenciales de Azure Face o de Gemini), 502 (falla del
+proveedor). Si se agotó la cuota gratuita de Gemini, el 502 trae `detalle: {"motivo": "cuota"}`.
 
 ---
 
@@ -253,7 +258,8 @@ Detecta rostros en un frame de la cámara (Azure Face) y estima la emoción de c
 | `AZURE_FACE_KEY`                  | Clave del recurso Azure AI Face             |
 | `AZURE_SPEECH_KEY`                | Clave del recurso Azure AI Speech (voz a texto, §4) |
 | `AZURE_SPEECH_REGION`             | Región del recurso Azure AI Speech (p. ej. `centralus`) |
-| `GOOGLE_APPLICATION_CREDENTIALS`  | Ruta al JSON de la cuenta de servicio de GCP (Vision) |
+| `GEMINI_API_KEY`                  | Clave de la API de Gemini (Google AI Studio, plan gratuito; emoción, §5) |
+| `GEMINI_MODELO`                   | Modelo de Gemini para la emoción (p. ej. `gemini-3.5-flash-lite`) |
 | `CORS_ORIGENES`                   | Orígenes permitidos, separados por coma     |
 
 Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
@@ -268,3 +274,4 @@ Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 | 2026-10-03 | —     | Modo escritorio (PyWebView, mismo origen) y regla de mocks |
 | 2026-10-03 | —     | `esquema_entrada` en `/info`; `emocion` en `/api/asistente/comando` (decisión según la emoción) |
 | 2026-10-12 | Dev B | §4: voz a texto con Azure AI Speech (Google exige prepago); `texto: ""` si no se entiende; 501 sin credenciales. §6: `AZURE_SPEECH_*` |
+| 2026-10-12 | Dev B | §5: emoción con Gemini sobre el recorte del rostro (Cloud Vision exige prepago); orden y límite de 3 rostros; 501; 502 con `motivo: "cuota"`. §6: `GEMINI_*` en lugar de `GOOGLE_APPLICATION_CREDENTIALS` |

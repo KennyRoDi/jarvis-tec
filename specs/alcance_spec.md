@@ -31,7 +31,7 @@ Leyenda: Listo = cumplido · En curso = estructura lista, falta implementar · P
 
 | Alcance                                                                    | Cómo se cumple                                                                 | Estado |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------------|--------|
-| A1. Agente inteligente que reconoce el sentimiento en una foto de cámara en tiempo real (frame de video) | Cámara en la interfaz → `POST /api/vision/emocion` (Azure Face + Google Vision) → [vision_facial](../backend/features/vision_facial/SPEC.md) | Pendiente |
+| A1. Agente inteligente que reconoce el sentimiento en una foto de cámara en tiempo real (frame de video) | Cámara en la interfaz → `POST /api/vision/emocion` (Azure Face + Gemini) → [vision_facial](../backend/features/vision_facial/SPEC.md) | Listo |
 | A2. Agente inteligente que convierte audio a texto y **ejecuta** la instrucción | Micrófono → `POST /api/voz/transcribir` (Azure Speech) → `/api/asistente/comando` → `/predecir` | Listo |
 | A3. Al menos 10 algoritmos de aprendizaje automático de la lista           | `backend/features/modelo_01 … modelo_10`, cada uno con su `SPEC.md`            | En curso 10/10 |
 | A4. Conjunto de comandos asociados a los modelos (ej. JarvisTEC "tipo de cambio para mañana") | `MODELO_INFO["comandos"]` de cada modelo + catálogo en los anexos del documento | Listo |
@@ -42,7 +42,7 @@ Leyenda: Listo = cumplido · En curso = estructura lista, falta implementar · P
 
 | Nota                                                       | Cómo se cumple                                   | Estado |
 |------------------------------------------------------------|--------------------------------------------------|--------|
-| Usar Azure para reconocer rostros                          | Azure Face detecta el rostro; Google Vision da la emoción (opción 1) | En curso el profesor lo aceptó (2026-10-09) **si se justifica en el documento**; ver [SPEC](../backend/features/vision_facial/SPEC.md) |
+| Usar Azure para reconocer rostros                          | Azure Face detecta el rostro; Gemini (Google) da la emoción sobre el recorte (Cloud Vision exige prepago; 2026-10-12) | En curso el profesor lo aceptó (2026-10-09) **si se justifica en el documento**; ver [SPEC](../backend/features/vision_facial/SPEC.md) |
 | Usar Speech-to-Text para pasar audio a texto               | `asistente_voz` con Azure AI Speech (Google Cloud exige prepago; 2026-10-12)  | Listo |
 | Solo en esta entrega se permiten APIs de Google/Azure para sentimientos y voz | El contrato no depende del proveedor: en una etapa posterior se reemplaza la implementación sin tocar el frontend | Listo diseño |
 
