@@ -42,7 +42,7 @@ Leyenda: Listo = cumplido · En curso = estructura lista, falta implementar · P
 
 | Nota                                                       | Cómo se cumple                                   | Estado |
 |------------------------------------------------------------|--------------------------------------------------|--------|
-| Usar Azure para reconocer rostros                          | Azure Face detecta el rostro; Gemini (Google) da la emoción sobre el recorte (Cloud Vision exige prepago; 2026-10-12) | En curso el profesor lo aceptó (2026-10-09) **si se justifica en el documento**; ver [SPEC](../backend/features/vision_facial/SPEC.md) |
+| Usar Azure para reconocer rostros                          | Azure Face detecta el rostro; Gemini (Google) da la emoción sobre el recorte (Cloud Vision exige prepago; 2026-10-12) | En curso se tomó la decisión de usar una solución con Gemini; ver [SPEC](../backend/features/vision_facial/SPEC.md) |
 | Usar Speech-to-Text para pasar audio a texto               | `asistente_voz` con Azure AI Speech (Google Cloud exige prepago; 2026-10-12)  | Listo |
 | Solo en esta entrega se permiten APIs de Google/Azure para sentimientos y voz | El contrato no depende del proveedor: en una etapa posterior se reemplaza la implementación sin tocar el frontend | Listo diseño |
 

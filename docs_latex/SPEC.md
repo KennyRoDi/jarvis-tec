@@ -17,12 +17,12 @@ repositorio: se sube a Overleaf (o se sincroniza con su integración de GitHub).
 | 6 | Bibliografía                              | `referencias.bib`, al menos una referencia científica por modelo, más scikit-learn y Russell & Norvig |
 | 7 | Anexos                                    | Catálogo de comandos de voz, contrato de la API (resumen) y capturas de la interfaz |
 
-## Justificación obligatoria: Azure + Google Vision
+## Justificación obligatoria: Azure + Gemini
 
-El profesor aceptó el uso de Google Vision para la emoción **siempre que se justifique**. Debe quedar en la
+Se tomó la decisión de usar una solución con Gemini para la emoción. Debe quedar en la
 sección 3 (agente de emociones) con: (1) evidencia del retiro de `emotion` en Azure Face (referencia a la
 documentación de Microsoft y captura del error real), (2) la cita del enunciado que permite APIs de Google para
-sentimientos en esta entrega, (3) el reparto de roles (Azure detecta, Google clasifica) y sus límites
+sentimientos en esta entrega, (3) el reparto de roles (Azure detecta, Gemini clasifica) y sus límites
 (4 de las 8 emociones del contrato, probabilidades en 5 niveles).
 
 ## Flujo de trabajo
@@ -43,5 +43,5 @@ sentimientos en esta entrega, (3) el reparto de roles (Azure detecta, Google cla
 - [ ] Las 7 secciones completas: completo vale 10 pts, incompleto 3 (escritas; faltan las capturas de la interfaz del anexo)
 - [x] 10 subsecciones de modelo con las 6 etapas cada una
 - [x] Diseño de los agentes de emoción y de voz documentado
-- [ ] Justificación de Azure + Google Vision incluida (condición del profesor): escrita; falta la captura del error real de Azure
+- [ ] Justificación de Azure + Gemini incluida: escrita; falta la captura del error real de Azure
 - [ ] Compila en Overleaf sin errores (pendiente de confirmar)

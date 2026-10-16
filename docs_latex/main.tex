@@ -165,7 +165,7 @@ Sensores & Cámara web (fotograma JPEG o PNG) \\ \bottomrule
 
 \textbf{Procesamiento.} (1) Azure Face detecta el rostro y devuelve su rectángulo, sin pedir atributos de emoción. (2) Gemini analiza solo el recorte de cada rostro (hasta tres, con 15 \% de margen) y devuelve, por rostro, el puntaje de cada emoción. (3) Los rostros se emparejan por posición y se completan las ocho emociones (felicidad, tristeza, enojo, sorpresa, miedo, desprecio, disgusto y neutral); lo que Gemini no entrega vale 0.0 y neutral es uno menos el máximo. Sin rostros, la respuesta indica cero rostros (no es un error).
 
-\textbf{Justificación de Azure + Gemini.} El enunciado ordena usar Azure para reconocer rostros y permite, solo en esta entrega, APIs de Google o Azure para sentimientos y voz. El profesor aceptó la solución con la condición de justificarla:
+\textbf{Justificación de Azure + Gemini.} El enunciado ordena usar Azure para reconocer rostros y permite, solo en esta entrega, APIs de Google o Azure para sentimientos y voz. Se tomó la decisión de usar una solución con Gemini, que se justifica así:
 \begin{enumerate}
 \item Azure Face ya no ofrece el atributo de emoción. Microsoft anunció en 2022 el retiro de los atributos que predicen emoción, género, edad, sonrisa, vello facial, cabello y maquillaje, con fecha límite del 30 de junio de 2023 \cite{Microsoft2022face}, por la falta de consenso sobre la definición de las emociones, la dificultad de generalizar el vínculo entre expresión y estado emocional, y la privacidad. La detección del rostro sí sigue disponible.
 \item El enunciado permite APIs de Google para sentimientos en esta entrega.
