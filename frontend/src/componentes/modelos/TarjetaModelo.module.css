@@ -32,11 +32,6 @@
   font-size: var(--texto-l);
   line-height: 1.25;
   color: var(--color-texto-tarjeta);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
   overflow-wrap: anywhere;
 }
 

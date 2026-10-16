@@ -3,6 +3,7 @@
 }
 
 .origen {
+  overflow-wrap: anywhere;
   flex: none;
   margin: var(--espacio-8) 0 0;
   font-family: var(--fuente-titulo);
