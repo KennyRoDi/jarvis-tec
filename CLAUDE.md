@@ -65,7 +65,7 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
    desde el mismo servidor FastAPI (mismo origen, sin CORS). El frontend usa rutas relativas `/api/...`.
 3. **API = FastAPI.** Respuestas JSON limpias. Los errores se lanzan con `core.errores.ApiError(status, codigo, mensaje)`
    y siempre salen con el formato `{"error": {"codigo", "mensaje", "detalle"}}` de la spec (§1.1).
-4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: Google Cloud Vision (Azure retiró `emotion`). No inventar modelos locales.
+4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: Gemini (Azure retiró `emotion`; Cloud Vision exige prepago). No inventar modelos locales.
    Voz a texto: Azure AI Speech (Google Cloud exige un prepago; decidido el 2026-10-12, ver `asistente_voz/SPEC.md`).
    Credenciales solo en `backend/.env` (ver `backend/.env.example`).
 5. **Paralelismo (2 devs).** No tocar archivos fuera de la feature asignada.
@@ -276,7 +276,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Modelo 01 bitcoin            | Listo entrenado (Ridge ≈ deriva, sin mejora demostrable sobre la persistencia; intervalo 95 % con cobertura 96–97 %); usable desde la interfaz |
 | Modelo 10 sp500              | Listo entrenado (Ridge ≈ deriva compartido por 4 símbolos; su ventaja sobre la persistencia es solo la deriva); usable desde la interfaz |
 | Voz a texto (Azure Speech)   | Listo REST de audio corto, `es-CR`, webm → WAV con ffmpeg (fusionado en `main`, PR #22) |
-| Emociones                    | Listo Azure Face detecta el rostro y Gemini clasifica la emoción del recorte (Cloud Vision exige prepago, 2026-10-12); sin `AZURE_FACE_*` o `GEMINI_API_KEY` responde 501. Avisado al profesor (2026-10-09) con Google Vision; falta avisar el cambio a Gemini. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
+| Emociones                    | Listo Azure Face detecta el rostro y Gemini clasifica la emoción del recorte (Cloud Vision exige prepago, 2026-10-12); sin `AZURE_FACE_*` o `GEMINI_API_KEY` responde 501. Se tomó la decisión de usar una solución con Gemini; la justificación está en el documento (`docs_latex/SPEC.md`) |
 | Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
 | Interfaz Jarvis (React)      | En curso: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Pendiente probar la emoción con credenciales reales y verificar en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |

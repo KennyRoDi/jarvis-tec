@@ -23,7 +23,7 @@ Instituto Tecnológico de Costa Rica, Campus Tecnológico Local San Carlos.
 | API REST          | FastAPI + Uvicorn                                            |
 | Machine Learning  | scikit-learn, pandas, NumPy                                  |
 | Voz a texto       | Azure AI Speech (REST de audio corto)                        |
-| Emociones         | Azure Face (detección) + Google Cloud Vision (emoción)       |
+| Emociones         | Azure Face (detección) + Gemini (emoción)               |
 | Interfaz          | React (Vite)                                                 |
 | Documentación     | LaTeX (Overleaf)                                             |
 
@@ -58,7 +58,7 @@ Requisitos: **Python 3.12+** (NumPy 2.5 no corre en 3.10 ni 3.11) y Node.js 20.1
 python -m venv venv                      # Linux: agregar --system-site-packages (GTK/WebKit2 para PyWebView)
 source venv/bin/activate                 # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp backend/.env.example backend/.env     # completar credenciales de Azure y Google Cloud
+cp backend/.env.example backend/.env     # completar credenciales de Azure y Gemini
 
 # Frontend
 cd frontend && npm install

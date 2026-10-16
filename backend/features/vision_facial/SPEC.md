@@ -13,8 +13,8 @@ real** (alcance A1). La emoción dominante alimenta la decisión del asistente (
 El enunciado exige Azure para reconocer rostros, pero **Microsoft retiró el atributo `emotion` de Face API**
 en 2022. La primera decisión (2026-10-08) fue completar la emoción con Google Cloud Vision, pero Cloud Vision
 exige activar la facturación con un prepago que el equipo no puede pagar. Se reemplaza por la **API de Gemini**
-(plan gratuito de Google AI Studio), que también es de Google, así que se mantiene el reparto que aceptó el
-profesor: Azure detecta, un servicio de Google clasifica la emoción.
+(plan gratuito de Google AI Studio). Se tomó la decisión de usar una solución con Gemini: Azure detecta y
+Gemini clasifica la emoción.
 
 | Paso | Servicio | Archivo | Aporta |
 |------|----------|---------|--------|
@@ -55,8 +55,7 @@ Tipo: agente reflejo simple (percepción → clasificación), cuyo resultado usa
 ## Criterios de aceptación
 
 - [x] Decisión del proveedor tomada y registrada en `specs/alcance_spec.md` y en `CLAUDE.md`
-- [x] Decisión informada al profesor (aceptada con la condición de justificarla)
-- [ ] Avisar al profesor del cambio de Google Vision a Gemini (mismo reparto Azure detecta / Google clasifica)
+- [x] Decisión tomada: usar una solución con Gemini
 - [ ] Evidencia para la justificación guardada: captura del error de Azure al pedir `emotion` en `docs_latex/figuras/` y la referencia al aviso de retiro de Microsoft en `referencias.bib`
 - [ ] Una foto real con un rostro devuelve `cantidad ≥ 1` y las 8 claves (prueba de integración con una
       imagen de muestra en `muestras/`, marcada con `skip` si no hay credenciales)

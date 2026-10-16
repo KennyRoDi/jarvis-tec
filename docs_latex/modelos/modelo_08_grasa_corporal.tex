@@ -29,7 +29,7 @@ El conjunto reúne 252 hombres adultos con mediciones antropométricas y grasa e
 
 \subsubsection{Modelo}
 
-Partición 80/20 (200 y 50 filas, \texttt{random\_\allowbreak{}state = 42}). Candidatos en \texttt{Pipeline}: media (línea base), regresión lineal, Ridge \cite{Hoerl1970}, Lasso \cite{Tibshirani1996} y Random Forest \cite{Breiman2001}. La selección usa solo el entrenamiento, con validación cruzada repetida (5 $\times$ 3) sobre el RMSE; la prueba se usa una vez. Se eligió Lasso ($\alpha$ = 0.21), que conserva cinco variables y anula ocho; con las variables estandarizadas el abdomen domina (+7.5), seguido de la muñeca ($-$1.4), la edad (+0.7) y la estatura ($-$0.7).
+Partición 80/20 (200 y 50 filas, semilla 42). Candidatos en pipeline: media (línea base), regresión lineal, Ridge \cite{Hoerl1970}, Lasso \cite{Tibshirani1996} y Random Forest \cite{Breiman2001}. La selección usa solo el entrenamiento, con validación cruzada repetida (5 $\times$ 3) sobre el RMSE; la prueba se usa una vez. Se eligió Lasso ($\alpha$ = 0.21), que conserva cinco variables y anula ocho; con las variables estandarizadas el abdomen domina (+7.5), seguido de la muñeca ($-$1.4), la edad (+0.7) y la estatura ($-$0.7).
 
 \subsubsection{Evaluación}
 

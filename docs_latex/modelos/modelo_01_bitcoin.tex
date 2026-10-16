@@ -2,7 +2,7 @@
 \label{sec:modelo_01}
 \subsubsection{Análisis del problema}
 
-Se estima el precio de cierre del Bitcoin en USD para el día siguiente y hasta siete días adelante. Es una regresión sobre una serie de tiempo (columna \texttt{Close}) cuyo objetivo es el retorno logarítmico del día siguiente. La referencia obligada es la persistencia (``mañana = hoy''): la hipótesis de eficiencia débil de los mercados \cite{Fama1970} y la evidencia sobre tipos de cambio \cite{Meese1983} indican que los precios pasados no predicen los futuros, aunque hay estudios que hallan ineficiencias en el Bitcoin \cite{Urquhart2016,McNally2018}. La pregunta es entonces si el modelo mejora de forma demostrable a repetir el último precio. Los datos terminan el 31 de julio de 2017, y la API lo declara en cada respuesta.
+Se estima el precio de cierre del Bitcoin en USD para el día siguiente y hasta siete días adelante. Es una regresión sobre una serie de tiempo (columna \texttt{Close}) cuyo objetivo es el retorno logarítmico del día siguiente. La referencia obligada es la persistencia (``mañana = hoy''): la hipótesis de eficiencia débil de los mercados \cite{Fama1970} indica que los precios pasados no predicen los futuros, aunque hay estudios que hallan ineficiencias en el Bitcoin \cite{Urquhart2016}. La pregunta es entonces si el modelo mejora de forma demostrable a repetir el último precio. Los datos terminan el 31 de julio de 2017, y la API lo declara en cada respuesta.
 
 \subsubsection{Entendimiento de los datos}
 
@@ -30,7 +30,7 @@ El conjunto \cite{TeamAI2017bitcoin} tiene 1 556 filas diarias (28-abr-2013 a 31
 
 \subsubsection{Modelo}
 
-Partición temporal \cite{Hyndman2021}: la prueba son los últimos 312 días (desde el 23-sep-2016) y el entrenamiento, 1 213 orígenes previos; una prueba automática verifica que no hay fuga. Candidatos: dos líneas base que no pueden elegirse (persistencia, retorno 0; deriva, retorno medio de 0.126 \% diario) y tres modelos: Ridge con penalización L2 \cite{Hoerl1970}, Random Forest de 200 árboles \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente de 5 pliegues \cite{Bergmeir2012}. La predicción a varios días se encadena de forma recursiva (máximo 7) y el intervalo del 95 \% es cierre $\times$ exp($\pm$1.96\textperiodcentered{}$\sigma$\textperiodcentered{}$\surd$días).
+Partición temporal: la prueba son los últimos 312 días (desde el 23-sep-2016) y el entrenamiento, 1 213 orígenes previos; una prueba automática verifica que no hay fuga. Candidatos: dos líneas base que no pueden elegirse (persistencia, retorno 0; deriva, retorno medio de 0.126 \% diario) y tres modelos: Ridge con penalización L2 \cite{Hoerl1970}, Random Forest de 200 árboles \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente de 5 pliegues \cite{Bergmeir2012}. La predicción a varios días se encadena de forma recursiva (máximo 7) y el intervalo del 95 \% es cierre $\times$ exp($\pm$1.96\textperiodcentered{}$\sigma$\textperiodcentered{}$\surd$días).
 
 \subsubsection{Evaluación}
 

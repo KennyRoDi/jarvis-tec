@@ -6,7 +6,7 @@ La calidad de un vino se decide por cata sensorial, un proceso lento, costoso y 
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto de vinho verde portugués \cite{Cortez2009} tiene 6 497 filas (1 599 tintos y 4 898 blancos): el tipo de vino, 11 propiedades fisicoquímicas y la puntuación. Hay 1 168 filas duplicadas (18 \%); si no se eliminan, la misma muestra cae en entrenamiento y en prueba y la métrica mide memoria: al dividir con duplicados la exactitud sube a 0.695, frente a 0.594 sin ellos. Se descartan antes de dividir (quedan 5 329 filas). Los 38 nulos (0.6 \% de las filas) se imputan con la mediana dentro del \texttt{Pipeline}. Las clases son baja 37.4 \%, media 43.7 \% y alta 19.0 \%, por lo que el criterio es el F1 macro.
+El conjunto de vinho verde portugués \cite{Cortez2009} tiene 6 497 filas (1 599 tintos y 4 898 blancos): el tipo de vino, 11 propiedades fisicoquímicas y la puntuación. Hay 1 168 filas duplicadas (18 \%); si no se eliminan, la misma muestra cae en entrenamiento y en prueba y la métrica mide memoria: al dividir con duplicados la exactitud sube a 0.695, frente a 0.594 sin ellos. Se descartan antes de dividir (quedan 5 329 filas). Los 38 nulos (0.6 \% de las filas) se imputan con la mediana dentro del pipeline. Las clases son baja 37.4 \%, media 43.7 \% y alta 19.0 \%, por lo que el criterio es el F1 macro.
 
 \subsubsection{Exploración de los datos}
 
@@ -29,7 +29,7 @@ El conjunto de vinho verde portugués \cite{Cortez2009} tiene 6 497 filas (1 599
 
 \subsubsection{Modelo}
 
-Partición estratificada 80/20 (4 263 y 1 066 filas, \texttt{random\_\allowbreak{}state = 42}). Cada candidato es un \texttt{Pipeline} con imputación, escalado y codificación del tipo: clase mayoritaria (base), regresión logística \cite{Hastie2009}, SVM con núcleo RBF \cite{Cortes1995}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La SVM se compara pero no es elegible, pues no entrega probabilidades. La selección usa solo el entrenamiento, con validación cruzada estratificada repetida y F1 macro \cite{Sokolova2009}; la prueba se usa una vez. Se eligió Random Forest (100 árboles, \texttt{min\_\allowbreak{}samples\_\allowbreak{}leaf = 5}); un bosque mayor rendía 0.004 más en F1 pero ocupaba 5.4 MB frente a 2.9 MB, y se prefirió el compacto.
+Partición estratificada 80/20 (4 263 y 1 066 filas, semilla 42). Cada candidato es un pipeline con imputación, escalado y codificación del tipo: clase mayoritaria (base), regresión logística \cite{Hastie2009}, SVM con núcleo RBF, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La SVM se compara pero no es elegible, pues no entrega probabilidades. La selección usa solo el entrenamiento, con validación cruzada estratificada repetida y F1 macro; la prueba se usa una vez. Se eligió Random Forest (100 árboles, mínimo de 5 muestras por hoja); un bosque mayor rendía 0.004 más en F1 pero ocupaba 5.4 MB frente a 2.9 MB, y se prefirió el compacto.
 
 \subsubsection{Evaluación}
 

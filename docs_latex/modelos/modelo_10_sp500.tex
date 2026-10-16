@@ -6,7 +6,7 @@ Se estima el precio de cierre de una acción del S\&P 500 (Apple, Microsoft, Ama
 
 \subsubsection{Entendimiento de los datos}
 
-Se usa un recorte de cuatro símbolos de all\_stocks\_5yr.csv \cite{Nugent2018sp500} (el archivo completo tiene 505 símbolos): 5 036 filas, 1 259 sesiones por símbolo (8-feb-2013 a 7-feb-2018), sin nulos ni duplicados y con registro por día hábil. Se excluyen \texttt{open}, \texttt{high}, \texttt{low} y \texttt{volume}, que no se pueden predecir para encadenar la predicción recursiva. Se construyen las mismas variables que en el modelo 01 (\texttt{core/serie.py}: retornos de 1 a 5, 7 y 30 días, distancia a medias móviles y desviaciones), solo con cierres pasados de cada símbolo. Como son retornos, un único modelo se comparte entre los cuatro símbolos; el símbolo solo fija el precio de partida y la volatilidad del intervalo.
+Se usa un recorte de cuatro símbolos del conjunto del S\&P 500 \cite{Nugent2018sp500} (el conjunto completo tiene 505 símbolos): 5 036 filas, 1 259 sesiones por símbolo (8-feb-2013 a 7-feb-2018), sin nulos ni duplicados y con registro por día hábil. Se excluyen \texttt{open}, \texttt{high}, \texttt{low} y \texttt{volume}, que no se pueden predecir para encadenar la predicción recursiva. Se construyen las mismas variables que en el modelo 01 (retornos de 1 a 5, 7 y 30 días, distancia a medias móviles y desviaciones), solo con cierres pasados de cada símbolo. Como son retornos, un único modelo se comparte entre los cuatro símbolos; el símbolo solo fija el precio de partida y la volatilidad del intervalo.
 
 \subsubsection{Exploración de los datos}
 
@@ -30,7 +30,7 @@ Se usa un recorte de cuatro símbolos de all\_stocks\_5yr.csv \cite{Nugent2018sp
 
 \subsubsection{Modelo}
 
-Partición temporal \cite{Hyndman2021}: la prueba son las últimas 252 sesiones (desde el 8-feb-2017) y el entrenamiento 3 904 filas previas, con una prueba automática que verifica que no hay fuga. Candidatos: dos líneas base que no pueden elegirse (persistencia y deriva, con retorno medio de 0.086 \% diario) y tres modelos: Ridge \cite{Hoerl1970}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente por fechas (5 pliegues) \cite{Bergmeir2012}. La predicción a varias sesiones es recursiva (máximo 7, contando días hábiles) y el intervalo del 95 \% es cierre $\times$ exp($\pm$1.96\textperiodcentered{}$\sigma$\textperiodcentered{}$\surd$sesiones) con la $\sigma$ de cada símbolo.
+Partición temporal: la prueba son las últimas 252 sesiones (desde el 8-feb-2017) y el entrenamiento 3 904 filas previas, con una prueba automática que verifica que no hay fuga. Candidatos: dos líneas base que no pueden elegirse (persistencia y deriva, con retorno medio de 0.086 \% diario) y tres modelos: Ridge \cite{Hoerl1970}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente por fechas (5 pliegues) \cite{Bergmeir2012}. La predicción a varias sesiones es recursiva (máximo 7, contando días hábiles) y el intervalo del 95 \% es cierre $\times$ exp($\pm$1.96\textperiodcentered{}$\sigma$\textperiodcentered{}$\surd$sesiones) con la $\sigma$ de cada símbolo.
 
 \subsubsection{Evaluación}
 
