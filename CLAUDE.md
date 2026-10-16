@@ -65,7 +65,7 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
    desde el mismo servidor FastAPI (mismo origen, sin CORS). El frontend usa rutas relativas `/api/...`.
 3. **API = FastAPI.** Respuestas JSON limpias. Los errores se lanzan con `core.errores.ApiError(status, codigo, mensaje)`
    y siempre salen con el formato `{"error": {"codigo", "mensaje", "detalle"}}` de la spec (§1.1).
-4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: Google Cloud Vision (Azure retiró `emotion`). No inventar modelos locales.
+4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: Gemini (Azure retiró `emotion`; Cloud Vision exige prepago). No inventar modelos locales.
    Voz a texto: Azure AI Speech (Google Cloud exige un prepago; decidido el 2026-10-12, ver `asistente_voz/SPEC.md`).
    Credenciales solo en `backend/.env` (ver `backend/.env.example`).
 5. **Paralelismo (2 devs).** No tocar archivos fuera de la feature asignada.
