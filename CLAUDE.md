@@ -20,8 +20,8 @@ Los 10 modelos están terminados y fusionados en `main`. **Antes de seguir, leer
 3. **PR de seguimiento #10** (`feature/seguimiento-08-09-03`, base `feature/modelo-10-sp500`): lleva a los modelos 08, 09 y 03 lo aprendido
    después (`entrenar()` pura + prueba `reproduce`, `Entrada` estricta, `core.fuera_de_rango` y control de mutaciones; en el 03 se quitó
    `SVC(probability=True)`). `serie.py` (antes copiado en los modelos 01 y 10) vive ahora en `core/serie.py` (PR #16, `feature/cierre-pendientes-modelos`).
-4. La voz (PR #22), la interfaz (PR #21) y el documento LaTeX (PR #24) están fusionados en `main`. Pendiente: integrar Azure Face y Google Vision en el servidor (hoy `/api/vision/emocion` responde 501),
-   verificar cámara y micrófono en Windows, compilar el documento en Overleaf y agregar las capturas de la interfaz y del error de Azure al pedir `emotion`; ver `specs/alcance_spec.md`.
+4. La voz (PR #22), la interfaz (PR #21) y el documento LaTeX (PR #24) están fusionados en `main`. La emoción (Azure Face + Gemini, PR #23) se fusionó sobre una rama ya
+   fusionada y no llegó a `main`; se trajo en `fix/traer-vision-facial`. Pendiente: probar la emoción con credenciales reales, verificar cámara y micrófono en Windows, compilar el documento en Overleaf y agregar las capturas de la interfaz y del error de Azure al pedir `emotion`; ver `specs/alcance_spec.md`.
 
 **Procedimiento por modelo** (el que se siguió en 08–05):
 1. Explorar los datos: duplicados, nulos, fuga de información, si faltan valores que predicen el objetivo.
@@ -242,11 +242,11 @@ De menor a mayor complejidad; se trabajan en este orden y cada uno se marca al t
   `N_Days`/`Status` en cirrosis son fuga de información): leerlas antes de elegir variables.
 - **Un modelo está terminado** solo si cumple las tres cosas de la rúbrica: entrenado y documentado
   (`analisis.md`), endpoint con prueba, y usable desde la interfaz. Ver `specs/alcance_spec.md`.
-- **Credenciales:** nunca en el repo ni en el chat. `backend/.env` y el JSON de Google viven en la máquina de
+- **Credenciales:** nunca en el repo ni en el chat. `backend/.env` vive en la máquina de
   cada desarrollador. Sin ellas, voz y emoción responden 501; todo lo demás funciona.
-- **Cuotas gratuitas:** Azure Face F0, Azure Speech F0 y Google Vision son limitadas (Vision, del orden de 1000 imágenes
-  al mes; verificar la cuota vigente en cada consola). Para no agotarlas: un frame cada 15 s (`INTERVALO_EMOCION_MS` en `frontend/src/configuracion.js`),
-  llamar a Vision solo si Azure detectó un rostro, y desarrollar la interfaz con `VITE_USAR_MOCKS=true`.
+- **Cuotas gratuitas:** Azure Face F0, Azure Speech F0 y el plan gratuito de Gemini son limitados (Gemini, por minuto y por día:
+  verificar la cuota vigente en cada consola). Para no agotarlas: un frame cada 15 s (`INTERVALO_EMOCION_MS` en `frontend/src/configuracion.js`),
+  llamar a Gemini solo si Azure detectó un rostro, y desarrollar la interfaz con `VITE_USAR_MOCKS=true`.
 - **SDK de Azure:** `azure-cognitiveservices-vision-face` está deprecado, pero es el exigido por el equipo y
   la detección de rostros funciona con él. No intentar obtener `emotion` de Azure.
 - **Git:** commits con Conventional Commits. `CONTRIBUTING.md` pide ramas `feature/...` y PR; hasta ahora
@@ -276,9 +276,9 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Modelo 01 bitcoin            | Listo entrenado (Ridge ≈ deriva, sin mejora demostrable sobre la persistencia; intervalo 95 % con cobertura 96–97 %); usable desde la interfaz |
 | Modelo 10 sp500              | Listo entrenado (Ridge ≈ deriva compartido por 4 símbolos; su ventaja sobre la persistencia es solo la deriva); usable desde la interfaz |
 | Voz a texto (Azure Speech)   | Listo REST de audio corto, `es-CR`, webm → WAV con ffmpeg (fusionado en `main`, PR #22) |
-| Emociones                    | Pendiente responde 501. Decidido y avisado al profesor (2026-10-09): Azure detecta el rostro, Google Vision da la emoción. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
+| Emociones                    | Listo Azure Face detecta el rostro y Gemini clasifica la emoción del recorte (Cloud Vision exige prepago, 2026-10-12); sin `AZURE_FACE_*` o `GEMINI_API_KEY` responde 501. Avisado al profesor (2026-10-09) con Google Vision; falta avisar el cambio a Gemini. **Condición del profesor: poder justificarlo en el documento** (`docs_latex/SPEC.md`) |
 | Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
-| Interfaz Jarvis (React)      | En curso: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Pendiente la emoción real (depende del servidor) y verificar en Windows (`frontend/SPEC.md`) |
+| Interfaz Jarvis (React)      | En curso: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Pendiente probar la emoción con credenciales reales y verificar en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
 
 ## Documentación científica
