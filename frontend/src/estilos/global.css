@@ -58,16 +58,6 @@ input::placeholder {
   outline-offset: 2px;
 }
 
-/* Textos que pueden ocupar hasta 2 líneas (SPEC, «Ningún texto importante cortado»); el title lleva el completo. */
-.dos-lineas {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
 ::-webkit-scrollbar {
   width: 4px;
 }

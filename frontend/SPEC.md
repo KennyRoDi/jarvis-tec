@@ -47,11 +47,11 @@ El usuario siempre puede leer el texto completo:
 
 | Texto | Regla |
 |-------|-------|
-| Nombre del modelo (tarjeta, título del formulario, cabecera de la respuesta) | Hasta 2 líneas (`line-clamp: 2`) y `title` con el texto completo; nunca «…» en 1 línea |
-| Etiqueta del campo (`description`) | Hasta 2 líneas + `title`; el nombre técnico en gris va en 1 línea (con `title`) |
+| Nombre del modelo (tarjeta, título del formulario, cabecera de la respuesta) | Completo, en las líneas que necesite; nunca «…» |
+| Etiqueta del campo (`description`) | Completa, en las líneas que necesite; el nombre técnico en gris va en 1 línea (con `title`) |
 | Texto de la respuesta | Completo, con scroll interno en el panel |
 | Historial | El comando en 1 línea con «…» y `title`; el resultado (p. ej. «89.72 USD», «baja · 53 %») nunca se corta |
-| Cabecera del panel de respuesta | Solo la hora; el número y el nombre del modelo van debajo del título con la regla de 2 líneas |
+| Cabecera del panel de respuesta | Solo la hora; el número y el nombre del modelo van debajo del título, completos |
 | Lo que dice JARVIS bajo el núcleo | Completo, con scroll interno si pasa de 3 líneas |
 
 ```

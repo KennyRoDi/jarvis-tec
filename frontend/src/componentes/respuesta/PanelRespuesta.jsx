@@ -39,7 +39,7 @@ export function PanelRespuesta() {
   return (
     <Panel corte="a" titulo="RESPUESTA" meta={respuesta?.hora} interiorClassName={ESTILOS.interior} data-despliegue="8">
       {respuesta && (
-        <p className={`${ESTILOS.origen} dos-lineas`} title={origen}>
+        <p className={ESTILOS.origen} title={origen}>
           {origen}
         </p>
       )}
