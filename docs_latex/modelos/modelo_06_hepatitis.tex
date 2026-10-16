@@ -6,7 +6,7 @@
 
 \subsubsection{Análisis del problema}
 
-La infección crónica por hepatitis C puede evolucionar de hepatitis a fibrosis y cirrosis \cite{Manns2017}. Se clasifica el estado hepático en cuatro clases ordenadas (donante, hepatitis, fibrosis y cirrosis) con la edad y diez análisis de laboratorio, cuya interpretación clínica es conocida \cite{Giannini2005}. Es una clasificación multiclase muy desbalanceada: 88 \% son donantes y cada clase de enfermedad tiene solo 21 a 30 casos. JarvisTEC devuelve la clase más probable y los puntajes de cada clase.
+La infección crónica por hepatitis C puede evolucionar de hepatitis a fibrosis y cirrosis. Se clasifica el estado hepático en cuatro clases ordenadas (donante, hepatitis, fibrosis y cirrosis) con la edad y diez análisis de laboratorio, cuya interpretación clínica es conocida. Es una clasificación multiclase muy desbalanceada: 88 \% son donantes y cada clase de enfermedad tiene solo 21 a 30 casos. JarvisTEC devuelve la clase más probable y los puntajes de cada clase.
 
 \subsubsection{Entendimiento de los datos}
 
@@ -18,7 +18,7 @@ ALP faltante: ¿artefacto o señal? Los 18 vacíos de ALP están solo en pacient
 
 \begin{itemize}
 \item Figura~\ref{fig:modelo_06_clases}: desbalance extremo (533 contra 21--30).
-\item Figura~\ref{fig:modelo_06_laboratorio_por_clase}: AST y GGT suben con la gravedad (AST mediana 24.8 en donantes, 47.2, 70.0 y 92.9 en cirrosis); en la cirrosis bajan la albúmina (33.0 contra 42.2 g/L), la colinesterasa y el colesterol, y sube la bilirrubina (34.0 contra 6.9 $\mu$mol/L), de acuerdo con la fisiología hepática \cite{Giannini2005}. La hepatitis es la clase más difícil de separar del donante.
+\item Figura~\ref{fig:modelo_06_laboratorio_por_clase}: AST y GGT suben con la gravedad (AST mediana 24.8 en donantes, 47.2, 70.0 y 92.9 en cirrosis); en la cirrosis bajan la albúmina (33.0 contra 42.2 g/L), la colinesterasa y el colesterol, y sube la bilirrubina (34.0 contra 6.9 $\mu$mol/L), de acuerdo con la fisiología hepática. La hepatitis es la clase más difícil de separar del donante.
 \item Figura~\ref{fig:modelo_06_faltantes_por_clase}: el ALP vacío (0 \% en donantes, 12--43 \% en pacientes) es informativo.
 \item Figura~\ref{fig:modelo_06_correlacion}: AST, ALT y GGT están correlacionadas. Los valores extremos (creatinina de 1 079 $\mu$mol/L, bilirrubina sobre 100) son posibles en enfermedad grave y se conservaron.
 \end{itemize}
@@ -36,7 +36,7 @@ ALP faltante: ¿artefacto o señal? Los 18 vacíos de ALP están solo en pacient
 
 \subsubsection{Modelo}
 
-Partición estratificada 80/20 (486 y 122 personas); en la prueba hay solo 4 a 6 casos por clase de enfermedad, por lo que sus métricas son muy ruidosas. Qué variables hacen falta (regresión logística, F1 macro de validación cruzada): 12 variables 0.582; 11 (edad + 10 análisis, con ALP) 0.595; solo laboratorio 0.531; solo edad y sexo 0.210 (bajo la línea base 0.234). El sexo no aporta y se excluye. La edad parece mejorar el laboratorio, pero al entrenar solo con personas de 32 años o más no aporta nada (0.665 con edad, 0.666 sin ella): la mejora aparente es la diferencia de población, no una señal clínica. Candidatos: clase mayoritaria, regresión logística, k vecinos \cite{Cover1967} y Random Forest \cite{Breiman2001}, con imputación por la mediana y pesos de clase balanceados, por lo que los puntajes no son probabilidades calibradas. Selección con validación cruzada estratificada repetida y F1 macro \cite{Sokolova2009}; se eligió el Random Forest, que ganó también en 8 particiones alternativas.
+Partición estratificada 80/20 (486 y 122 personas); en la prueba hay solo 4 a 6 casos por clase de enfermedad, por lo que sus métricas son muy ruidosas. Qué variables hacen falta (regresión logística, F1 macro de validación cruzada): 12 variables 0.582; 11 (edad + 10 análisis, con ALP) 0.595; solo laboratorio 0.531; solo edad y sexo 0.210 (bajo la línea base 0.234). El sexo no aporta y se excluye. La edad parece mejorar el laboratorio, pero al entrenar solo con personas de 32 años o más no aporta nada (0.665 con edad, 0.666 sin ella): la mejora aparente es la diferencia de población, no una señal clínica. Candidatos: clase mayoritaria, regresión logística, k vecinos y Random Forest \cite{Breiman2001}, con imputación por la mediana y pesos de clase balanceados, por lo que los puntajes no son probabilidades calibradas. Selección con validación cruzada estratificada repetida y F1 macro; se eligió el Random Forest, que ganó también en 8 particiones alternativas.
 
 \subsubsection{Evaluación}
 

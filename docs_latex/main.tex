@@ -72,10 +72,10 @@ El enunciado plantea un asistente personal, inspirado en la interfaz de Iron Man
 \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l}
 \toprule
 \textbf{Alcance} & \textbf{Requisito del enunciado} & \textbf{Componente} & \textbf{Sección} \\ \midrule
-1 & Agente que reconoce el sentimiento a partir de una foto de cámara en tiempo real & Azure Face + Gemini (\texttt{POST /api/vision/emocion}) & \ref{sec:agente-emocion} \\
-2 & Agente que convierte audio a texto y ejecuta la instrucción & Azure Speech Service + intérprete de comandos (\texttt{/api/voz/transcribir}, \texttt{/api/asistente/comando}) & \ref{sec:agente-voz} \\
-3 & Al menos 10 algoritmos de aprendizaje automático de la lista & \texttt{modelo\_01} a \texttt{modelo\_10} & \ref{sec:modelos} \\
-4 & Conjunto de comandos asociados a los algoritmos & Frases de activación por modelo (\texttt{MODELO\_INFO}) & Anexo~\ref{anx:comandos} \\ \bottomrule
+1 & Agente que reconoce el sentimiento a partir de una foto de cámara en tiempo real & Azure Face + Gemini & \ref{sec:agente-emocion} \\
+2 & Agente que convierte audio a texto y ejecuta la instrucción & Azure Speech Service + intérprete de comandos & \ref{sec:agente-voz} \\
+3 & Al menos 10 algoritmos de aprendizaje automático de la lista & Diez modelos de aprendizaje automático & \ref{sec:modelos} \\
+4 & Conjunto de comandos asociados a los algoritmos & Frases de activación por modelo & Anexo~\ref{anx:comandos} \\ \bottomrule
 \end{tabularx}
 \caption{Trazabilidad entre los alcances del enunciado y la solución.}
 \label{tab:alcances}
@@ -83,7 +83,7 @@ El enunciado plantea un asistente personal, inspirado en la interfaz de Iron Man
 
 \subsection{Arquitectura general}
 
-La Figura~\ref{fig:arquitectura} muestra la arquitectura. Una ventana nativa de PyWebView carga la interfaz web (React con Vite) desde el mismo servidor FastAPI, que corre en un hilo en segundo plano (mismo origen, sin CORS). Cada modelo o servicio es una carpeta aislada (feature) con su propio enrutador; el servidor las descubre al arrancar y publica los modelos en \texttt{GET /api/modelos}. Los modelos se construyen con scikit-learn y pandas, y los errores salen con un formato uniforme (\texttt{\{"error": \{"codigo", "mensaje", "detalle"\}\}}).
+La Figura~\ref{fig:arquitectura} muestra la arquitectura. Una ventana nativa de PyWebView carga la interfaz web (React con Vite) desde el mismo servidor FastAPI, que corre en un hilo en segundo plano (mismo origen, sin CORS). Cada modelo o servicio es un módulo aislado con su propio enrutador; el servidor los descubre al arrancar y publica los modelos disponibles. Los modelos se construyen con scikit-learn y pandas, y los errores se devuelven con un formato uniforme.
 
 \begin{figure}[htbp]
 \centering
@@ -96,7 +96,7 @@ La Figura~\ref{fig:arquitectura} muestra la arquitectura. Una ventana nativa de 
 \node[caja] (stt) at (10.0,0) {Azure Speech Service\\(voz a texto)};
 \node[caja] (vis) at (10.0,-1.6) {Azure Face (rostro)\\Gemini (emoción)};
 \node[draw, dashed, rounded corners, fit=(ui)(api), inner sep=10pt, label={[font=\small]above:Aplicación de escritorio (PyWebView)}] {};
-\draw[flecha, <->] (ui) -- node[above, font=\scriptsize]{\texttt{/api/*}} (api);
+\draw[flecha, <->] (ui) -- (api);
 \draw[flecha] (api.east) -- (ml.west);
 \draw[flecha] (api.east) -- (stt.west);
 \draw[flecha] (api.east) -- (vis.west);
@@ -105,18 +105,14 @@ La Figura~\ref{fig:arquitectura} muestra la arquitectura. Una ventana nativa de 
 \label{fig:arquitectura}
 \end{figure}
 
-\subsection{Metodología de desarrollo}
-
-SDD (guiado por especificaciones): el documento de especificación de la API REST es la única fuente de verdad del contrato entre servidor e interfaz, y sus ejemplos son los mocks de la interfaz. FDD (guiado por funcionalidades): cada modelo o servicio es una rebanada vertical independiente con sus datos, entrenamiento, enrutador, pruebas, análisis y notebook de Colab. ADD (guiado por agentes): un archivo de memoria conserva reglas y lecciones para los agentes de IA que asisten el desarrollo; cada modelo se entrega en su rama con una solicitud de integración y un verificador independiente de solo lectura.
-
 \subsection{Flujo de la voz al comando y al modelo}
 \label{sec:flujo}
 
 \begin{enumerate}
-\item La interfaz envía un fotograma de la cámara cada 15 segundos a \texttt{POST /api/vision/emocion} y conserva la última \texttt{emocion\_dominante}.
-\item El usuario dice una orden (por ejemplo, ``JarvisTEC, precio del bitcoin para mañana''); la interfaz graba el audio y lo envía a \texttt{POST /api/voz/transcribir}, que devuelve texto y confianza.
-\item El texto y la emoción van a \texttt{POST /api/asistente/comando}: se normaliza el texto, se quita la palabra de activación y se elige el modelo cuya frase más larga esté contenida en él; se devuelven el modelo, los parámetros deducidos y una respuesta adaptada a la emoción.
-\item Si los parámetros completan el esquema de entrada, se ejecuta \texttt{POST /api/modelos/\{slug\}/predecir}; si no, se abre el formulario del modelo (generado desde su JSON Schema).
+\item La interfaz envía un fotograma de la cámara cada 15 segundos al servicio de emociones, conserva la última emoción dominante y la muestra en pantalla.
+\item El usuario dice una orden (por ejemplo, ``JarvisTEC, precio del bitcoin para mañana''); la interfaz graba el audio y lo envía al servicio de voz, que devuelve texto y confianza.
+\item El texto pasa al intérprete de comandos: se normaliza, se quita la palabra de activación y se elige el modelo cuya frase más larga esté contenida en él; se devuelven el modelo, los parámetros deducidos y la respuesta.
+\item Si los parámetros completan el esquema de entrada, se ejecuta la predicción; si no, se abre el formulario del modelo (generado desde su esquema).
 \item La respuesta se muestra y se sintetiza con voz, con el núcleo animado en estado ``hablando''.
 \end{enumerate}
 
@@ -133,10 +129,10 @@ La Tabla~\ref{tab:estado} distingue lo construido y verificado de lo pendiente a
 \toprule
 \textbf{Componente} & \textbf{Estado} \\ \midrule
 Diez modelos de ML (entrenamiento, evaluación, análisis, notebook) y su API & Terminados y probados (790 pruebas sin las de reproducibilidad; 800 con ellas) \\
-Agente de voz: Azure Speech Service, comandos, parámetros y tono según la emoción & Implementado y probado; verificado con un audio de muestra real \\
-Detección de emociones (Azure Face + Gemini) & Implementado: Azure Face detecta el rostro y Gemini clasifica la emoción del recorte; probado con Azure y Gemini simulados (sin prueba de integración registrada con credenciales reales) \\
+Agente de voz: Azure Speech Service, comandos y parámetros & Implementado y probado con credenciales válidas \\
+Detección de emociones (Azure Face + Gemini) & Implementado y probado con credenciales válidas: Azure Face detecta el rostro y Gemini clasifica la emoción del recorte \\
 Interfaz React estilo HUD & Núcleo animado, arranque, cámara, voz, emoción y los 10 modelos usables \\
-Cámara y micrófono en la ventana de escritorio & Verificado en Linux; pendiente en Windows \\ \bottomrule
+Cámara y micrófono en la ventana de escritorio & Verificados en Windows, único sistema en el que se probó el proyecto \\ \bottomrule
 \end{tabularx}
 \caption{Estado de los componentes de JarvisTEC.}
 \label{tab:estado}
@@ -159,7 +155,7 @@ Se documenta el diseño de los dos agentes inteligentes (alcances 1 y 2) con la 
 \textbf{Elemento PEAS} & \textbf{Descripción} \\ \midrule
 Medida de rendimiento & Emoción dominante correcta y a tiempo (un fotograma cada 15 s), sin exceder las cuotas gratuitas \\
 Entorno & Usuario frente a la cámara web, iluminación variable; parcialmente observable y estocástico \\
-Actuadores & Reporte de la emoción dominante al agente de voz y visualización en pantalla \\
+Actuadores & Visualización de la emoción dominante en pantalla \\
 Sensores & Cámara web (fotograma JPEG o PNG) \\ \bottomrule
 \end{tabularx}
 \caption{PEAS del agente de emociones.}
@@ -167,16 +163,16 @@ Sensores & Cámara web (fotograma JPEG o PNG) \\ \bottomrule
 
 \textbf{Tipo de agente.} Es un agente reflejo simple: cada percepción (el fotograma) se transforma en una clasificación mediante una regla condición--acción, sin estado interno propio.
 
-\textbf{Procesamiento.} (1) Azure Face detecta el rostro y devuelve su rectángulo, sin pedir atributos de emoción. (2) Gemini \cite{GeminiAPI} analiza solo el recorte de cada rostro (hasta tres, con 15 \% de margen) y devuelve, por rostro, el puntaje de cada emoción. (3) Los rostros se emparejan por posición y se completan las ocho claves del contrato (\texttt{felicidad}, \texttt{tristeza}, \texttt{enojo}, \texttt{sorpresa}, \texttt{miedo}, \texttt{desprecio}, \texttt{disgusto} y \texttt{neutral}); lo que Gemini no entrega vale 0.0 y \texttt{neutral} es uno menos el máximo. Sin rostros, la respuesta es \texttt{cantidad = 0} (no es un error).
+\textbf{Procesamiento.} (1) Azure Face detecta el rostro y devuelve su rectángulo, sin pedir atributos de emoción. (2) Gemini analiza solo el recorte de cada rostro (hasta tres, con 15 \% de margen) y devuelve, por rostro, el puntaje de cada emoción. (3) Los rostros se emparejan por posición y se completan las ocho emociones (felicidad, tristeza, enojo, sorpresa, miedo, desprecio, disgusto y neutral); lo que Gemini no entrega vale 0.0 y neutral es uno menos el máximo. Sin rostros, la respuesta indica cero rostros (no es un error).
 
 \textbf{Justificación de Azure + Gemini.} El enunciado ordena usar Azure para reconocer rostros y permite, solo en esta entrega, APIs de Google o Azure para sentimientos y voz. El profesor aceptó la solución con la condición de justificarla:
 \begin{enumerate}
 \item Azure Face ya no ofrece el atributo de emoción. Microsoft anunció en 2022 el retiro de los atributos que predicen emoción, género, edad, sonrisa, vello facial, cabello y maquillaje, con fecha límite del 30 de junio de 2023 \cite{Microsoft2022face}, por la falta de consenso sobre la definición de las emociones, la dificultad de generalizar el vínculo entre expresión y estado emocional, y la privacidad. La detección del rostro sí sigue disponible.
 \item El enunciado permite APIs de Google para sentimientos en esta entrega.
-\item Reparto de roles. Azure detecta el rostro (requisito del enunciado) y Gemini clasifica la emoción. El contrato no depende del proveedor, así que luego se puede reemplazar sin tocar la interfaz.
+\item Reparto de roles. Azure detecta el rostro (requisito del enunciado) y Gemini clasifica la emoción. El diseño no depende del proveedor, así que luego se puede reemplazar sin tocar la interfaz.
 \end{enumerate}
 
-\textbf{Límites.} Como inferir emociones desde la expresión facial no generaliza por igual a todas las personas, la emoción solo modula el tono de la respuesta y nunca la predicción de un modelo. Por las cuotas del plan gratuito de Gemini, limitado por minuto y por día, se analiza un fotograma cada 15 s (más uno al pulsar el micrófono) y solo se consulta a Gemini si Azure detectó un rostro.
+\textbf{Límites.} Como inferir emociones desde la expresión facial no generaliza por igual a todas las personas, la emoción solo se muestra en pantalla: no modifica la respuesta del asistente ni la predicción de ningún modelo. Por las cuotas del plan gratuito de Gemini, limitado por minuto y por día, se analiza un fotograma cada 15 s y solo se consulta a Gemini si Azure detectó un rostro.
 
 \subsection{Agente de voz a texto y ejecución de comandos}
 \label{sec:agente-voz}
@@ -189,44 +185,26 @@ Sensores & Cámara web (fotograma JPEG o PNG) \\ \bottomrule
 \toprule
 \textbf{Elemento PEAS} & \textbf{Descripción} \\ \midrule
 Medida de rendimiento & Órdenes correctamente transcritas, interpretadas y ejecutadas; tiempo de respuesta \\
-Entorno & Usuario hablando frente al computador, con ruido y acento costarricense (\texttt{es-CR}); parcialmente observable y secuencial \\
+Entorno & Usuario hablando frente al computador, con ruido y acento costarricense (es-CR); parcialmente observable y secuencial \\
 Actuadores & Respuesta en pantalla y voz sintetizada; ejecución del modelo de ML \\
-Sensores & Micrófono y la última emoción reportada por el agente de emociones \\ \bottomrule
+Sensores & Micrófono \\ \bottomrule
 \end{tabularx}
 \caption{PEAS del agente de voz.}
 \end{table}
 
-\textbf{Tipo de agente.} Es un agente reflejo basado en modelo: sus reglas asocian un comando con una acción, y su elección depende de un estado interno (la emoción actual del usuario):
+\textbf{Tipo de agente.} Es un agente reflejo simple: sus reglas asocian un comando con una acción, sin ajustar la respuesta a la emoción del usuario:
 \[
-  \text{acción} = \text{regla}\bigl(\text{interpretar}(\text{transcribir}(\text{audio})),\ \text{emoción}\bigr).
+  \text{acción} = \text{regla}\bigl(\text{interpretar}(\text{transcribir}(\text{audio}))\bigr).
 \]
 
 \textbf{Componentes.}
 \begin{enumerate}
-\item Transcripción con Azure Speech Service, API REST de audio corto \cite{AzureSpeech}. La interfaz graba WAV PCM de 16 kHz mono (corte a los 15 s); el servidor acepta además \texttt{webm} y \texttt{ogg} y convierte cuando hace falta. Usa \texttt{es-CR} y devuelve la mejor alternativa con su confianza; si no se entiende nada, devuelve texto vacío (no es error). El enunciado exige Speech-to-Text y permite Google o Azure; se eligió Azure porque Google Cloud exige un prepago, mientras Azure ofrece un plan gratuito y el contrato ya admitía Azure Speech.
-\item Interpretación. Cada modelo declara frases de activación; se elige la más larga contenida en el texto normalizado (sin tildes ni signos y sin la palabra de activación). Si ninguna coincide, responde \texttt{reconocido = false}. Una prueba verifica que cada comando se asocia a su propio modelo.
-\item Extracción de parámetros, solo de los campos del esquema del modelo: ``mañana'', ``pasado mañana'' y ``en $N$ días'' (en cifras o palabras) fijan \texttt{dias\_adelante} (modelos 01 y 10); el nombre de una empresa fija \texttt{simbolo} (modelo 10).
-\item Regla de decisión según la emoción, determinista (Tabla~\ref{tab:tono}): la emoción elige una frase de apertura y el resto de la respuesta no cambia. Sin emoción o con \texttt{neutral}, la respuesta es neutral.
+\item Transcripción con Azure Speech Service, API REST de audio corto. La interfaz graba WAV PCM de 16 kHz mono (corte a los 15 s); el servidor acepta además webm y ogg y convierte cuando hace falta. Usa es-CR y devuelve la mejor alternativa con su confianza; si no se entiende nada, devuelve texto vacío (no es error). El enunciado exige Speech-to-Text y permite Google o Azure; se eligió Azure porque Google Cloud exige un prepago, mientras Azure ofrece un plan gratuito.
+\item Interpretación. Cada modelo declara frases de activación; se elige la más larga contenida en el texto normalizado (sin tildes ni signos y sin la palabra de activación). Si ninguna coincide, indica que no reconoció el comando. Una prueba verifica que cada comando se asocia a su propio modelo.
+\item Extracción de parámetros, solo de los campos del esquema del modelo: ``mañana'', ``pasado mañana'' y ``en $N$ días'' (en cifras o palabras) fijan los días hacia adelante (modelos 01 y 10); el nombre de una empresa fija el símbolo bursátil (modelo 10).
 \end{enumerate}
 
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Emoción} & \textbf{Tono y frase de apertura} \\ \midrule
-\texttt{felicidad} & Entusiasta: ``¡Qué buena energía! Con gusto.'' \\
-\texttt{tristeza} & Empático: ``Te noto algo decaído; vamos a ver si te traigo una buena noticia.'' \\
-\texttt{enojo} & Breve y calmado: ``Entendido.'' \\
-\texttt{sorpresa}, \texttt{miedo}, \texttt{desprecio}, \texttt{disgusto} & Curioso, tranquilizador, sobrio y directo (una frase corta cada uno) \\
-\texttt{neutral} o ausencia & Neutral (sin apertura) \\ \bottomrule
-\end{tabularx}
-\caption{Regla de decisión del agente de voz.}
-\label{tab:tono}
-\end{table}
-
-\textbf{Verificación.} ``JarvisTEC precio del bitcoin para mañana'' produce \texttt{modelo = bitcoin} y \texttt{dias\_adelante = 1}; la misma orden con \texttt{tristeza} y \texttt{felicidad} da respuestas distintas; formato inválido, audio vacío y emoción desconocida dan 415, 400 y 422. Las pruebas incluyen Azure Speech simulado y una prueba de integración con un audio sintético que se omite sin credenciales.
+\textbf{Verificación.} ``JarvisTEC precio del bitcoin para mañana'' se interpreta como el modelo de bitcoin a un día. El agente responde únicamente con la información que conoce, sin ajustar su respuesta a la emoción del usuario. Un formato de audio inválido y un audio vacío se rechazan con errores distintos. La transcripción y la detección de emociones se probaron con credenciales válidas de Azure y Gemini, además de pruebas con los servicios simulados.
 
 \subsection{Pipeline común de los modelos de aprendizaje automático}
 \label{sec:pipeline}
@@ -234,12 +212,12 @@ Sensores & Micrófono y la última emoción reportada por el agente de emociones
 Los diez modelos siguen las seis etapas de la rúbrica (análisis, entendimiento, exploración, modelo, evaluación y conclusión) con estas decisiones comunes:
 
 \begin{itemize}
-\item Preprocesamiento dentro del \texttt{Pipeline} (escalado, one-hot e imputación cuando corresponde), para que la API aplique el mismo tratamiento que el entrenamiento \cite{Pedregosa2011}.
+\item Preprocesamiento dentro del pipeline de scikit-learn (escalado, one-hot e imputación cuando corresponde), para que la API aplique el mismo tratamiento que el entrenamiento \cite{Pedregosa2011}.
 \item Revisión de los datos antes de dividir: duplicados, nulos, extremos y fuga de información (en el vino, las filas repetidas inflaban la exactitud unos 10 puntos; en la grasa corporal, \texttt{Density} llevaba el $R^2$ a 0.99).
 \item Partición y selección: 80/20 con semilla fija (estratificada en clasificación, temporal en series); el algoritmo se elige solo con validación cruzada sobre el entrenamiento y la prueba se usa una vez. Cada comparación incluye una línea base que no puede elegirse.
 \item Métricas: $R^2$, MAE y RMSE en regresión; exactitud, precisión, recall, $F_1$ macro y matriz de confusión en clasificación, con AUC y umbral propio si hay desbalance \cite{Saito2015}. Con pocos datos se agregan intervalos bootstrap \cite{Efron1993} y repeticiones con 30 a 100 particiones.
 \item Honestidad científica: si ningún modelo supera a la línea base (series de precios), se declara; antes de afirmar una fuga o la importancia de una variable, se mide.
-\item Reproducibilidad: \texttt{entrenar()} es pura y una prueba la reejecuta y exige igualdad exacta con \texttt{metricas.json}; el artefacto (\texttt{.joblib}) pesa menos de 5 MB y la API avisa si la entrada sale del rango de entrenamiento.
+\item Reproducibilidad: el entrenamiento es determinista y una prueba automática lo reejecuta y exige las mismas métricas guardadas; el modelo guardado pesa menos de 5 MB y la API avisa si la entrada sale del rango de entrenamiento.
 \end{itemize}
 
 \begin{table}[htbp]
@@ -268,7 +246,7 @@ Los diez modelos siguen las seis etapas de la rúbrica (análisis, entendimiento
 \section{Justificación y explicación de los modelos}
 \label{sec:modelos}
 
-Cada subsección presenta un modelo con sus seis etapas, justificadas con artículos científicos y con experimentos propios cuyas cifras provienen de su \texttt{metricas.json}.
+Cada subsección presenta un modelo con sus seis etapas, justificadas con artículos científicos y con experimentos propios cuyas cifras provienen de los resultados guardados de cada entrenamiento.
 
 \begingroup
 \small
@@ -321,7 +299,7 @@ Cada subsección presenta un modelo con sus seis etapas, justificadas con artíc
 \label{tab:clasificacion}
 \end{table}
 
-\textbf{Regresión.} El modelo 02 es el mejor, por modelar la razón reventa/agencia; con 100 particiones se vio que el $R^2$ de una sola prueba es poco fiable (el bosque en niveles iba de 0.50 a 0.97). El modelo 08 pierde unos 14 puntos de $R^2$ entre validación cruzada y prueba por un registro extremo en 50 filas, y se reporta tal cual. El 09 mejora 19 \% el error frente al promedio de cada serie, pero no anticipa choques de oferta. En los modelos 01 y 10 el $R^2$ cercano a uno es engañoso: lo explica el nivel del precio y el modelo no supera a la persistencia (habilidad de 0.17 \% en el 01, IC de $-0.23$ \% a 0.67 \%, y de 0.59 \% en el 10, IC de $-0.10$ \% a 1.32 \%), lo que concuerda con la eficiencia débil de los mercados \cite{Fama1970,Meese1983}; sí aportan intervalos del 95 \% con cobertura de 96.4 \% y 98.8 \%.
+\textbf{Regresión.} El modelo 02 es el mejor, por modelar la razón reventa/agencia; con 100 particiones se vio que el $R^2$ de una sola prueba es poco fiable (el bosque en niveles iba de 0.50 a 0.97). El modelo 08 pierde unos 14 puntos de $R^2$ entre validación cruzada y prueba por un registro extremo en 50 filas, y se reporta tal cual. El 09 mejora 19 \% el error frente al promedio de cada serie, pero no anticipa choques de oferta. En los modelos 01 y 10 el $R^2$ cercano a uno es engañoso: lo explica el nivel del precio y el modelo no supera a la persistencia (habilidad de 0.17 \% en el 01, IC de $-0.23$ \% a 0.67 \%, y de 0.59 \% en el 10, IC de $-0.10$ \% a 1.32 \%), lo que concuerda con la eficiencia débil de los mercados \cite{Fama1970}; sí aportan intervalos del 95 \% con cobertura de 96.4 \% y 98.8 \%.
 
 \textbf{Clasificación.} Los cinco modelos superan a su línea base, con magnitudes modestas por los datos pequeños, las etiquetas subjetivas o clínicas y el desbalance. En el 03 la calidad sensorial es subjetiva y fija un techo; el 04 ordena bien por riesgo y está calibrado, aunque sus datos son una muestra ficticia de IBM \cite{IBM2018}; en el 05 la exactitud engaña y la edad explica casi todo (AUC 0.834 sola); en el 06 y el 07 las clases raras hacen depender el resultado de la partición, por lo que se reportan medianas e intervalos. Los tres modelos médicos no son herramientas de diagnóstico.
 
@@ -346,7 +324,7 @@ Cada subsección presenta un modelo con sus seis etapas, justificadas con artíc
 \subsection{Catálogo de comandos de voz}
 \label{anx:comandos}
 
-El intérprete normaliza el texto (sin tildes ni signos) y elimina la palabra de activación: ``JarvisTEC, ¿cuánto vale mi carro?'' equivale a \texttt{cuanto vale mi carro}.
+El intérprete normaliza el texto (sin tildes ni signos) y elimina la palabra de activación: ``JarvisTEC, ¿cuánto vale mi carro?'' equivale a ``cuanto vale mi carro''.
 
 \begin{table}[htbp]
 \centering
@@ -354,54 +332,31 @@ El intérprete normaliza el texto (sin tildes ni signos) y elimina la palabra de
 \renewcommand{\arraystretch}{1.1}
 \begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X l}
 \toprule
-\textbf{N.º} & \textbf{Slug} & \textbf{Frases de activación} & \textbf{¿Solo con voz?} \\ \midrule
-01 & \texttt{bitcoin} & \texttt{precio del bitcoin}, \texttt{bitcoin manana}, \texttt{tipo de cambio del bitcoin} & Sí \\
-02 & \texttt{autos} & \texttt{precio de un auto}, \texttt{precio de un carro}, \texttt{cuanto vale mi carro} & No \\
-03 & \texttt{vino} & \texttt{calidad del vino}, \texttt{clasificar vino}, \texttt{que tan bueno es el vino} & No \\
-04 & \texttt{churn} & \texttt{cliente se va}, \texttt{abandono de cliente}, \texttt{churn}, \texttt{se va a pasar de compania} & No \\
-05 & \texttt{acv} & \texttt{riesgo de derrame}, \texttt{accidente cerebrovascular}, \texttt{riesgo de acv} & No \\
-06 & \texttt{hepatitis} & \texttt{tipo de hepatitis}, \texttt{diagnostico de hepatitis}, \texttt{estado del higado} & No \\
-07 & \texttt{cirrosis} & \texttt{etapa de cirrosis}, \texttt{tipo de cirrosis}, \texttt{estadio de la cirrosis} & No \\
-08 & \texttt{grasa\_corporal} & \texttt{grasa corporal}, \texttt{masa corporal}, \texttt{porcentaje de grasa} & No \\
-09 & \texttt{aguacate} & \texttt{precio del aguacate}, \texttt{precio de aguacate}, \texttt{cuanto cuesta el aguacate} & Sí (valores por defecto) \\
-10 & \texttt{sp500} & \texttt{precio de la accion}, \texttt{bolsa}, \texttt{sp500} & Sí \\ \bottomrule
+\textbf{N.º} & \textbf{Modelo} & \textbf{Frases de activación} & \textbf{¿Solo con voz?} \\ \midrule
+01 & Bitcoin & ``precio del bitcoin'', ``bitcoin manana'', ``tipo de cambio del bitcoin'' & Sí \\
+02 & Autos & ``precio de un auto'', ``precio de un carro'', ``cuanto vale mi carro'' & No \\
+03 & Vino & ``calidad del vino'', ``clasificar vino'', ``que tan bueno es el vino'' & No \\
+04 & Abandono de clientes & ``cliente se va'', ``abandono de cliente'', ``churn'', ``se va a pasar de compania'' & No \\
+05 & ACV & ``riesgo de derrame'', ``accidente cerebrovascular'', ``riesgo de acv'' & No \\
+06 & Hepatitis & ``tipo de hepatitis'', ``diagnostico de hepatitis'', ``estado del higado'' & No \\
+07 & Cirrosis & ``etapa de cirrosis'', ``tipo de cirrosis'', ``estadio de la cirrosis'' & No \\
+08 & Grasa corporal & ``grasa corporal'', ``masa corporal'', ``porcentaje de grasa'' & No \\
+09 & Aguacate & ``precio del aguacate'', ``precio de aguacate'', ``cuanto cuesta el aguacate'' & Sí (valores por defecto) \\
+10 & S\&P 500 & ``precio de la accion'', ``bolsa'', ``sp500'' & Sí \\ \bottomrule
 \end{tabularx}
-\caption{Frases de activación de los diez modelos (\texttt{GET /api/modelos}).}
+\caption{Frases de activación de los diez modelos.}
 \end{table}
 
 \textbf{Ejemplos.} ``JarvisTEC, precio del bitcoin para mañana'' (modelo 01, un día adelante); ``JarvisTEC, precio de la acción de Apple en tres días'' (modelo 10, símbolo AAPL); ``JarvisTEC, riesgo de derrame'' (modelo 05, abre el formulario de cuatro datos).
 
-\subsection{Contrato de la API (resumen)}
-\label{anx:api}
-
-El contrato completo de la API está en la documentación interactiva en \texttt{GET /docs}. Los errores usan el código HTTP y un cuerpo \texttt{\{"error": \{"codigo", "mensaje", "detalle"\}\}}: 400 \texttt{SOLICITUD\_INVALIDA}, 404 \texttt{NO\_ENCONTRADO}, 415 \texttt{TIPO\_NO\_SOPORTADO}, 422 \texttt{VALIDACION}, 500 \texttt{ERROR\_INTERNO}, 501 \texttt{NO\_IMPLEMENTADO}, 502 \texttt{SERVICIO\_EXTERNO} y 503 \texttt{MODELO\_NO\_ENTRENADO}.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Método} & \textbf{Ruta} & \textbf{Función} \\ \midrule
-GET & \texttt{/api/salud} & Verifica que el servidor está activo \\
-GET & \texttt{/api/modelos} & Lista los modelos con identificador, nombre, tipo, comandos y si están entrenados \\
-GET & \texttt{/api/modelos/\{slug\}/info} & Metadatos, métricas, ejemplo de entrada y JSON Schema del cuerpo de \texttt{/predecir} \\
-POST & \texttt{/api/modelos/\{slug\}/predecir} & \texttt{prediccion}, \texttt{unidad}, \texttt{probabilidades} y \texttt{texto} para leer en voz alta \\
-POST & \texttt{/api/voz/transcribir} & Audio (\texttt{wav}, \texttt{webm} u \texttt{ogg}) a texto con su confianza \\
-POST & \texttt{/api/asistente/comando} & Texto y emoción opcional a modelo, parámetros y respuesta adaptada \\
-POST & \texttt{/api/vision/emocion} & Fotograma (\texttt{jpeg} o \texttt{png}) a rostros con emoción dominante y ocho puntajes \\ \bottomrule
-\end{tabularx}
-\caption{Endpoints del API REST.}
-\end{table}
-
 \subsection{Conjuntos de datos e interfaz}
 
-Los diez conjuntos provienen de la lista del enunciado: Kaggle (\texttt{team-ai/bitcoin-price-prediction}, \texttt{rajyellow46/wine-quality}, \texttt{fedesoriano/stroke-prediction-dataset}, \texttt{hepatitis-c-dataset}, \texttt{cirrhosis-prediction-dataset}, \texttt{body-fat-prediction-dataset}, \texttt{neuromusic/avocado-prices} y \texttt{camnugent/sandp500}) y GitHub (\texttt{car data.csv} y el \texttt{Telco-Customer-Churn} de IBM). En el enunciado los enlaces de hepatitis y masa corporal están intercambiados; se usaron los correctos.
+Los diez conjuntos provienen de la lista del enunciado: Kaggle (precio del bitcoin, calidad del vino, ACV, hepatitis C, cirrosis, grasa corporal, precio del aguacate y S\&P 500) y GitHub (datos de autos usados y Telco Customer Churn de IBM). En el enunciado los enlaces de hepatitis y masa corporal están intercambiados; se usaron los correctos.
 
 La interfaz sigue la estética de la Figura~1 del enunciado (panel oscuro con acentos cian): barra superior con indicadores de API, cámara y micrófono, núcleo animado de cuatro estados, cámara con la emoción dominante, barra de comando (voz y texto), diez tarjetas de modelos, formulario generado desde el JSON Schema y panel de respuesta. Las capturas de pantalla no se incluyen en esta versión.
 
-\subsection{Reproducibilidad}
+\subsection{Requisitos y reproducibilidad}
 
-Requisitos: Python 3.12 o superior y Node.js 20.19 o superior. Instalación: \texttt{pip install -r requirements.txt}. Aplicación de escritorio: \texttt{python backend/main.py}. Solo la API: \texttt{cd backend \&\& uvicorn main:app --reload}. Entrenar un modelo: \texttt{cd backend \&\& python -m features.modelo\_XX\_<slug>.train}. Pruebas: \texttt{cd backend \&\& pytest}. Cada modelo incluye un notebook de Google Colab autocontenido. Las credenciales de Azure (Face y Speech) y Gemini viven solo en \texttt{backend/.env}.
+El sistema requiere Python 3.12 o superior y Node.js 20.19 o superior, y se probó únicamente en Windows. Cada modelo incluye un notebook de Google Colab autocontenido. Las credenciales de Azure y Gemini se guardan fuera del código fuente.
 
 \end{document}

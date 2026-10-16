@@ -2,7 +2,7 @@
 \label{sec:modelo_04}
 \subsubsection{Análisis del problema}
 
-Retener a un cliente cuesta menos que conseguir uno nuevo, pero solo si se sabe a quién ofrecerle algo antes de que se vaya. Se estima la probabilidad de que un cliente abandone la compañía a partir de su contrato, servicios y facturación. Es una clasificación binaria desbalanceada (\texttt{Churn} = ``Yes'' en 26.5 \%), en la que los dos errores no cuestan lo mismo \cite{Verbeke2012}. JarvisTEC responde con la probabilidad y un riesgo alto o bajo.
+Retener a un cliente cuesta menos que conseguir uno nuevo, pero solo si se sabe a quién ofrecerle algo antes de que se vaya. Se estima la probabilidad de que un cliente abandone la compañía a partir de su contrato, servicios y facturación. Es una clasificación binaria desbalanceada (\texttt{Churn} = ``Yes'' en 26.5 \%), en la que los dos errores no cuestan lo mismo. JarvisTEC responde con la probabilidad y un riesgo alto o bajo.
 
 \subsubsection{Entendimiento de los datos}
 
@@ -23,7 +23,7 @@ El conjunto de IBM tiene 7 043 clientes y 19 variables predictoras \cite{IBM2018
 
 \subsubsection{Modelo}
 
-Partición estratificada 80/20 (5 634 y 1 409 clientes, \texttt{random\_\allowbreak{}state = 42}); variables, modelo y umbral se eligieron solo con el entrenamiento. Cuántas variables hacen falta: con regresión logística y validación cruzada, el AUC es 0.845 con 18 variables, 0.843 con 9 (la pérdida es cinco veces menor que la desviación entre pliegues), 0.839 con 6 y 0.828 con 3; se adoptan 9 (\texttt{tenure}, \texttt{monthly\_\allowbreak{}charges}, \texttt{contract}, \texttt{internet\_\allowbreak{}service}, \texttt{payment\_\allowbreak{}method}, \texttt{paperless\_\allowbreak{}billing}, \texttt{tech\_\allowbreak{}support}, \texttt{online\_\allowbreak{}security}, \texttt{senior\_\allowbreak{}citizen}). Candidatos: tasa base, regresión logística, Random Forest (150 árboles) y Gradient Boosting, en \texttt{Pipeline}. Sin pesos de clase, porque distorsionan las probabilidades que se muestran al usuario \cite{NiculescuMizil2005}; el desbalance se trata con el umbral. Selección con validación cruzada estratificada repetida y AUC ROC \cite{Fawcett2006}. El umbral maximiza el F1 con predicciones fuera de muestra del entrenamiento: 0.35.
+Partición estratificada 80/20 (5 634 y 1 409 clientes, semilla 42); variables, modelo y umbral se eligieron solo con el entrenamiento. Cuántas variables hacen falta: con regresión logística y validación cruzada, el AUC es 0.845 con 18 variables, 0.843 con 9 (la pérdida es cinco veces menor que la desviación entre pliegues), 0.839 con 6 y 0.828 con 3; se adoptan 9 (\texttt{tenure}, \texttt{monthly\_\allowbreak{}charges}, \texttt{contract}, \texttt{internet\_\allowbreak{}service}, \texttt{payment\_\allowbreak{}method}, \texttt{paperless\_\allowbreak{}billing}, \texttt{tech\_\allowbreak{}support}, \texttt{online\_\allowbreak{}security}, \texttt{senior\_\allowbreak{}citizen}). Candidatos: tasa base, regresión logística, Random Forest (150 árboles) y Gradient Boosting, en pipeline. Sin pesos de clase, porque distorsionan las probabilidades que se muestran al usuario \cite{NiculescuMizil2005}; el desbalance se trata con el umbral. Selección con validación cruzada estratificada repetida y AUC ROC. El umbral maximiza el F1 con predicciones fuera de muestra del entrenamiento: 0.35.
 
 \subsubsection{Evaluación}
 

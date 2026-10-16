@@ -31,7 +31,7 @@ El conjunto del Hass Avocado Board \cite{Kiggins2018} tiene 18 249 filas semanal
 
 \subsubsection{Modelo}
 
-Partición temporal \cite{Hyndman2021}: la prueba son las últimas 34 semanas (6-ago-2017 a 25-mar-2018; 3 672 filas) y el entrenamiento las 135 anteriores (14 577 filas). Un transformador propio dentro del \texttt{Pipeline} deriva de la fecha el mes, la semana del año y una tendencia truncada al último valor visto, para no extrapolarla al futuro. Candidatos, con y sin tendencia: línea base de efecto región y tipo, Ridge estacional \cite{Hoerl1970}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001,Pedregosa2011}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente por semanas (3 pliegues) \cite{Bergmeir2012}. Se eligió Gradient Boosting con tendencia.
+Partición temporal: la prueba son las últimas 34 semanas (6-ago-2017 a 25-mar-2018; 3 672 filas) y el entrenamiento las 135 anteriores (14 577 filas). Un transformador propio dentro del pipeline deriva de la fecha el mes, la semana del año y una tendencia truncada al último valor visto, para no extrapolarla al futuro. Candidatos, con y sin tendencia: línea base de efecto región y tipo, Ridge estacional \cite{Hoerl1970}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001,Pedregosa2011}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente por semanas (3 pliegues) \cite{Bergmeir2012}. Se eligió Gradient Boosting con tendencia.
 
 \subsubsection{Evaluación}
 
