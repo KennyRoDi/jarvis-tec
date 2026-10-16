@@ -1,22 +1,21 @@
-% Generado desde una versión resumida de backend/features/modelo_05_acv/analisis.md.
 \subsection{Modelo 05: Clasificación del riesgo de accidente cerebrovascular (ACV)}
 \label{sec:modelo_05}
 \begin{quote}
-\textbf{Aviso.} Este modelo estima un riesgo estadístico con fines educativos. \textbf{No es una herramienta de diagnóstico} ni reemplaza la valoración de un profesional de la salud.
+\textbf{Aviso.} Este modelo estima un riesgo estadístico con fines educativos. No es una herramienta de diagnóstico ni reemplaza la valoración de un profesional de la salud.
 \end{quote}
 
 \subsubsection{Análisis del problema}
 
-El ACV es una de las principales causas de muerte y discapacidad, y sus factores de riesgo (edad, hipertensión, enfermedad cardíaca, diabetes) son medibles \cite{Boehme2017}. Se estima la \textbf{probabilidad de que un paciente sufra un ACV} con datos clínicos básicos. Es una \textbf{clasificación binaria muy desbalanceada}: solo 4.9 \% tuvo un ACV, así que responder siempre ``no'' da 95 \% de exactitud sin detectar a nadie. Por eso se evalúa con AUC ROC, AUC de precisión-recall, calibración y recall de la clase positiva \cite{Saito2015}. JarvisTEC responde con una probabilidad y un nivel de riesgo (bajo, moderado o alto).
+El ACV es una de las principales causas de muerte y discapacidad, y sus factores de riesgo (edad, hipertensión, enfermedad cardíaca, diabetes) son medibles \cite{Boehme2017}. Se estima la probabilidad de que un paciente sufra un ACV con datos clínicos básicos. Es una clasificación binaria muy desbalanceada: solo 4.9 \% tuvo un ACV, así que responder siempre ``no'' da 95 \% de exactitud sin detectar a nadie. Por eso se evalúa con AUC ROC, AUC de precisión-recall, calibración y recall de la clase positiva \cite{Saito2015}. JarvisTEC responde con una probabilidad y un nivel de riesgo (bajo, moderado o alto).
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto de Kaggle \cite{Soriano2021} tiene 5 110 pacientes y 12 columnas (249 positivos), sin duplicados. \textbf{Su origen es confidencial}: se desconocen la población y la definición del ACV. \textbf{Valores faltantes informativos}: 201 nulos en \texttt{bmi}, y 19.9 \% de los pacientes sin \texttt{bmi} tuvo un ACV contra 4.3 \% de quienes sí lo tienen \cite{Little2019}. \textbf{Hallazgo de la verificación}: con un Random Forest que imputaba el \texttt{bmi} con la mediana, el AUC de validación cruzada era 0.8455 y sin \texttt{bmi} bajaba a 0.8347; el árbol aislaba el pico de valores imputados y ``descubría'' el faltante sin que nadie lo incluyera. Todo el aporte del \texttt{bmi} era ese artefacto, por lo que \textbf{se excluye}. Además, \texttt{smoking\_\allowbreak{}status = Unknown} es ``no registrado'' (80 \% de los menores de 18) y \texttt{ever\_\allowbreak{}married} y \texttt{work\_\allowbreak{}type} son sustitutos de la edad.
+El conjunto de Kaggle \cite{Soriano2021} tiene 5 110 pacientes y 12 columnas (249 positivos), sin duplicados. Su origen es confidencial: se desconocen la población y la definición del ACV. Valores faltantes informativos: 201 nulos en \texttt{bmi}, y 19.9 \% de los pacientes sin \texttt{bmi} tuvo un ACV contra 4.3 \% de quienes sí lo tienen \cite{Little2019}. Hallazgo de la verificación: con un Random Forest que imputaba el \texttt{bmi} con la mediana, el AUC de validación cruzada era 0.8455 y sin \texttt{bmi} bajaba a 0.8347; el árbol aislaba el pico de valores imputados y ``descubría'' el faltante sin que nadie lo incluyera. Todo el aporte del \texttt{bmi} era ese artefacto, por lo que se excluye. Además, \texttt{smoking\_\allowbreak{}status = Unknown} es ``no registrado'' (80 \% de los menores de 18) y \texttt{ever\_\allowbreak{}married} y \texttt{work\_\allowbreak{}type} son sustitutos de la edad.
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
-\item Figura~\ref{fig:modelo_05_tasa_por_edad}: \textbf{la edad domina}; la tasa de ACV va de 0.2 \% en menores de 18 a 19.8 \% sobre 80 años (mediana de edad 71 con ACV y 43 sin él).
+\item Figura~\ref{fig:modelo_05_tasa_por_edad}: la edad domina; la tasa de ACV va de 0.2 \% en menores de 18 a 19.8 \% sobre 80 años (mediana de edad 71 con ACV y 43 sin él).
 \item Figura~\ref{fig:modelo_05_numericas_por_clase}: la glucosa (105.2 contra 91.5 mg/dL) y el IMC son algo mayores con ACV, con diferencias pequeñas frente a la edad.
 \item Figura~\ref{fig:modelo_05_tasa_por_categoria}: la hipertensión (13.3 \% contra 4.0 \%) y la enfermedad cardíaca (17.0 \% contra 4.2 \%) multiplican la tasa; el estado civil solo refleja la edad.
 \end{itemize}
@@ -33,13 +32,13 @@ El conjunto de Kaggle \cite{Soriano2021} tiene 5 110 pacientes y 12 columnas (24
 
 \subsubsection{Modelo}
 
-Partición estratificada 80/20 (4 088 pacientes con 199 ACV, y 1 022 con 50); elecciones solo con el entrenamiento. \textbf{Qué variables hacen falta} (regresión logística, validación cruzada): AUC 0.837 con 10 variables, \textbf{0.842 con las 4 elegidas} (edad, hipertensión, enfermedad cardíaca, glucosa) y 0.834 con la edad sola; las otras tres aportan menos que la desviación entre pliegues (0.02). Candidatos: tasa base, regresión logística, Random Forest (árboles poco profundos) y Gradient Boosting, sin pesos de clase para conservar probabilidades calibradas \cite{VanCalster2019}. Selección con validación cruzada estratificada repetida y AUC ROC \cite{Fawcett2006}; se eligió la \textbf{regresión logística}, cuyo coeficiente de la edad es 6 a 10 veces mayor que el de las demás. \textbf{Dos umbrales}, con predicciones fuera de muestra: \textbf{0.11} maximiza el F1 (riesgo alto) y \textbf{0.045} detecta al menos 80 \% de los casos (por debajo, riesgo bajo; entre ambos, moderado), criterio habitual de tamizaje.
+Partición estratificada 80/20 (4 088 pacientes con 199 ACV, y 1 022 con 50); elecciones solo con el entrenamiento. Qué variables hacen falta (regresión logística, validación cruzada): AUC 0.837 con 10 variables, 0.842 con las 4 elegidas (edad, hipertensión, enfermedad cardíaca, glucosa) y 0.834 con la edad sola; las otras tres aportan menos que la desviación entre pliegues (0.02). Candidatos: tasa base, regresión logística, Random Forest (árboles poco profundos) y Gradient Boosting, sin pesos de clase para conservar probabilidades calibradas \cite{VanCalster2019}. Selección con validación cruzada estratificada repetida y AUC ROC \cite{Fawcett2006}; se eligió la regresión logística, cuyo coeficiente de la edad es 6 a 10 veces mayor que el de las demás. Dos umbrales, con predicciones fuera de muestra: 0.11 maximiza el F1 (riesgo alto) y 0.045 detecta al menos 80 \% de los casos (por debajo, riesgo bajo; entre ambos, moderado), criterio habitual de tamizaje.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada} (AUC ROC): tasa base 0.500; \textbf{regresión logística 0.842 $\pm$ 0.020}; Random Forest 0.835; Gradient Boosting 0.830 (diferencias menores que la desviación: no concluyentes).
+Validación cruzada (AUC ROC): tasa base 0.500; regresión logística 0.842 $\pm$ 0.020; Random Forest 0.835; Gradient Boosting 0.830 (diferencias menores que la desviación: no concluyentes).
 
-\textbf{Prueba (1 022 pacientes, 50 con ACV)}, con IC 95 \% por bootstrap \cite{Efron1993}: AUC ROC 0.840 (0.780--0.895); AUC PR 0.262 (0.174--0.370; azar 0.049); Brier 0.041 (base 0.047).
+Prueba (1 022 pacientes, 50 con ACV), con IC 95 \% por bootstrap \cite{Efron1993}: AUC ROC 0.840 (0.780--0.895); AUC PR 0.262 (0.174--0.370; azar 0.049); Brier 0.041 (base 0.047).
 
 \begin{center}
 \small
@@ -47,14 +46,14 @@ Partición estratificada 80/20 (4 088 pacientes con 199 ACV, y 1 022 con 50); el
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Umbral} & \textbf{Exactitud} & \textbf{Precisión} & \textbf{Recall (IC 95 \%)} & \textbf{F1} \\ \midrule
-0.50 & 0.951 & 0.000 & \textbf{0.000} & 0.000 \\
-\textbf{0.11 (F1, riesgo alto)} & 0.861 & 0.205 & 0.640 (0.500--0.769) & 0.311 \\
-0.045 (sensibilidad) & 0.725 & 0.131 & \textbf{0.820} (0.708--0.926) & 0.226 \\
+0.50 & 0.951 & 0.000 & 0.000 & 0.000 \\
+0.11 (F1, riesgo alto) & 0.861 & 0.205 & 0.640 (0.500--0.769) & 0.311 \\
+0.045 (sensibilidad) & 0.725 & 0.131 & 0.820 (0.708--0.926) & 0.226 \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-Con 0.5 la \textbf{exactitud (95.1 \%) iguala la de predecir siempre ``no''} sin detectar ningún caso. Los niveles de riesgo ordenan bien a los pacientes: tasa real de ACV de 1.3 \% en riesgo bajo, 5.7 \% en moderado y 20.5 \% en alto. \textbf{El 0.64 publicado es de los más favorables}: repitiendo todo el procedimiento con 30 semillas, el recall con el umbral F1 varió de 0.28 a 0.68 (mediana \textbf{0.48}; solo 5 de 30 particiones igualan 0.64), y con el umbral de sensibilidad de 0.66 a 0.92 (mediana 0.84). Las probabilidades están razonablemente calibradas (Figura~\ref{fig:modelo_05_evaluacion}).
+Con 0.5 la exactitud (95.1 \%) iguala la de predecir siempre ``no'' sin detectar ningún caso. Los niveles de riesgo ordenan bien a los pacientes: tasa real de ACV de 1.3 \% en riesgo bajo, 5.7 \% en moderado y 20.5 \% en alto. El 0.64 publicado es de los más favorables: repitiendo todo el procedimiento con 30 semillas, el recall con el umbral F1 varió de 0.28 a 0.68 (mediana 0.48; solo 5 de 30 particiones igualan 0.64), y con el umbral de sensibilidad de 0.66 a 0.92 (mediana 0.84). Las probabilidades están razonablemente calibradas (Figura~\ref{fig:modelo_05_evaluacion}).
 
 \begin{figure}[htbp]
 \centering
@@ -63,4 +62,4 @@ Con 0.5 la \textbf{exactitud (95.1 \%) iguala la de predecir siempre ``no''} sin
 
 \subsubsection{Conclusión}
 
-Con cuatro datos clínicos se ordena a los pacientes por riesgo de ACV con AUC 0.84 (IC 95 \% 0.78--0.90), y el riesgo es una probabilidad calibrada. La \textbf{edad explica casi todo el poder predictivo} (AUC 0.834 sola). El umbral de sensibilidad detecta alrededor de 8 de cada 10 casos, y el de F1 solo la mitad. Hallazgos metodológicos: la exactitud engaña; el \texttt{bmi} faltante era un artefacto que \textbf{se filtraba por la imputación}; y con 50 positivos los intervalos son amplios y los umbrales dependen del azar. \textbf{Limitaciones}: (1) \textbf{no es un diagnóstico}; (2) origen confidencial, sin validación externa y sin horizonte temporal (debería reportarse según TRIPOD \cite{Collins2015}); (3) solo 50 positivos en la prueba; (4) las asociaciones no son causales; (5) el umbral de 80 \% es una elección razonable, no un criterio clínico validado.
+Con cuatro datos clínicos se ordena a los pacientes por riesgo de ACV con AUC 0.84 (IC 95 \% 0.78--0.90), y el riesgo es una probabilidad calibrada. La edad explica casi todo el poder predictivo (AUC 0.834 sola). El umbral de sensibilidad detecta alrededor de 8 de cada 10 casos, y el de F1 solo la mitad. Hallazgos metodológicos: la exactitud engaña; el \texttt{bmi} faltante era un artefacto que se filtraba por la imputación; y con 50 positivos los intervalos son amplios y los umbrales dependen del azar. Limitaciones: (1) no es un diagnóstico; (2) origen confidencial, sin validación externa y sin horizonte temporal (debería reportarse según TRIPOD \cite{Collins2015}); (3) solo 50 positivos en la prueba; (4) las asociaciones no son causales; (5) el umbral de 80 \% es una elección razonable, no un criterio clínico validado.

@@ -1,19 +1,18 @@
-% Generado desde una versión resumida de backend/features/modelo_03_vino/analisis.md.
 \subsection{Modelo 03: Clasificación de la calidad del vino}
 \label{sec:modelo_03}
 \subsubsection{Análisis del problema}
 
-La calidad de un vino se decide por cata sensorial, un proceso lento, costoso y subjetivo. Se estima a partir de propiedades fisicoquímicas medibles en laboratorio \cite{Cortez2009}. Es una \textbf{clasificación multiclase supervisada}: la puntuación (\texttt{quality}, de 3 a 9) se agrupa en \textbf{baja} ($\leq$ 5), \textbf{media} (6) y \textbf{alta} ($\geq$ 7), porque los extremos casi no tienen ejemplos. JarvisTEC lo usa para ``¿qué calidad tiene este vino?'' con 12 variables ingresadas en un formulario.
+La calidad de un vino se decide por cata sensorial, un proceso lento, costoso y subjetivo. Se estima a partir de propiedades fisicoquímicas medibles en laboratorio \cite{Cortez2009}. Es una clasificación multiclase supervisada: la puntuación (\texttt{quality}, de 3 a 9) se agrupa en baja ($\leq$ 5), media (6) y alta ($\geq$ 7), porque los extremos casi no tienen ejemplos. JarvisTEC lo usa para ``¿qué calidad tiene este vino?'' con 12 variables ingresadas en un formulario.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto de vinho verde portugués \cite{Cortez2009} tiene 6 497 filas (1 599 tintos y 4 898 blancos): el tipo de vino, 11 propiedades fisicoquímicas y la puntuación. Hay \textbf{1 168 filas duplicadas (18 \%)}; si no se eliminan, la misma muestra cae en entrenamiento y en prueba y la métrica mide memoria: al dividir con duplicados la exactitud sube a \textbf{0.695}, frente a \textbf{0.594} sin ellos. Se descartan antes de dividir (quedan 5 329 filas). Los 38 nulos (0.6 \% de las filas) se imputan con la mediana dentro del \texttt{Pipeline}. Las clases son baja 37.4 \%, media 43.7 \% y alta 19.0 \%, por lo que el criterio es el F1 macro.
+El conjunto de vinho verde portugués \cite{Cortez2009} tiene 6 497 filas (1 599 tintos y 4 898 blancos): el tipo de vino, 11 propiedades fisicoquímicas y la puntuación. Hay 1 168 filas duplicadas (18 \%); si no se eliminan, la misma muestra cae en entrenamiento y en prueba y la métrica mide memoria: al dividir con duplicados la exactitud sube a 0.695, frente a 0.594 sin ellos. Se descartan antes de dividir (quedan 5 329 filas). Los 38 nulos (0.6 \% de las filas) se imputan con la mediana dentro del \texttt{Pipeline}. Las clases son baja 37.4 \%, media 43.7 \% y alta 19.0 \%, por lo que el criterio es el F1 macro.
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
 \item Figura~\ref{fig:modelo_03_clases}: los tintos concentran más calidad baja (47 \%) que los blancos (34 \%).
-\item Figura~\ref{fig:modelo_03_variables_por_clase}: el \textbf{alcohol} separa mejor las clases (mediana 9.7 \%, 10.5 \% y 11.6 \% de baja a alta); la acidez volátil es mayor en la calidad baja y la densidad baja al subir la calidad.
+\item Figura~\ref{fig:modelo_03_variables_por_clase}: el alcohol separa mejor las clases (mediana 9.7 \%, 10.5 \% y 11.6 \% de baja a alta); la acidez volátil es mayor en la calidad baja y la densidad baja al subir la calidad.
 \item Figura~\ref{fig:modelo_03_correlacion}: las mayores correlaciones con la puntuación son alcohol (0.47), densidad ($-$0.33) y acidez volátil ($-$0.26); alcohol y densidad están muy relacionados ($-$0.67).
 \item Los valores extremos (azúcar residual hasta 65.8 g/dm\textsuperscript{3}) son posibles y se conservaron.
 \end{itemize}
@@ -30,13 +29,13 @@ El conjunto de vinho verde portugués \cite{Cortez2009} tiene 6 497 filas (1 599
 
 \subsubsection{Modelo}
 
-Partición \textbf{estratificada} 80/20 (4 263 y 1 066 filas, \texttt{random\_\allowbreak{}state = 42}). Cada candidato es un \texttt{Pipeline} con imputación, escalado y codificación del tipo: clase mayoritaria (base), regresión logística \cite{Hastie2009}, SVM con núcleo RBF \cite{Cortes1995}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La SVM se compara pero \textbf{no es elegible}, pues no entrega probabilidades. La selección usa solo el entrenamiento, con validación cruzada estratificada repetida y F1 macro \cite{Sokolova2009}; la prueba se usa una vez. Se eligió \textbf{Random Forest} (100 árboles, \texttt{min\_\allowbreak{}samples\_\allowbreak{}leaf = 5}); un bosque mayor rendía 0.004 más en F1 pero ocupaba 5.4 MB frente a 2.9 MB, y se prefirió el compacto.
+Partición estratificada 80/20 (4 263 y 1 066 filas, \texttt{random\_\allowbreak{}state = 42}). Cada candidato es un \texttt{Pipeline} con imputación, escalado y codificación del tipo: clase mayoritaria (base), regresión logística \cite{Hastie2009}, SVM con núcleo RBF \cite{Cortes1995}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La SVM se compara pero no es elegible, pues no entrega probabilidades. La selección usa solo el entrenamiento, con validación cruzada estratificada repetida y F1 macro \cite{Sokolova2009}; la prueba se usa una vez. Se eligió Random Forest (100 árboles, \texttt{min\_\allowbreak{}samples\_\allowbreak{}leaf = 5}); un bosque mayor rendía 0.004 más en F1 pero ocupaba 5.4 MB frente a 2.9 MB, y se prefirió el compacto.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada} (F1 macro): clase mayoritaria 0.203; regresión logística 0.554; SVM 0.567; \textbf{Random Forest 0.595 $\pm$ 0.012}; Gradient Boosting 0.586 $\pm$ 0.016 (no se distingue claramente del bosque).
+Validación cruzada (F1 macro): clase mayoritaria 0.203; regresión logística 0.554; SVM 0.567; Random Forest 0.595 $\pm$ 0.012; Gradient Boosting 0.586 $\pm$ 0.016 (no se distingue claramente del bosque).
 
-\textbf{Prueba (1 066 filas)}: exactitud 0.594, F1 macro 0.591 (línea base 0.437 y 0.203), precisión macro 0.583. Por clase: baja F1 0.680 (recall 0.701), media 0.525 (0.485) y alta 0.569 (0.634). Matriz de confusión (filas: real; columnas: predicho; Figura~\ref{fig:modelo_03_matriz_confusion}):
+Prueba (1 066 filas): exactitud 0.594, F1 macro 0.591 (línea base 0.437 y 0.203), precisión macro 0.583. Por clase: baja F1 0.680 (recall 0.701), media 0.525 (0.485) y alta 0.569 (0.634). Matriz de confusión (filas: real; columnas: predicho; Figura~\ref{fig:modelo_03_matriz_confusion}):
 
 \begin{center}
 \small
@@ -44,9 +43,9 @@ Partición \textbf{estratificada} 80/20 (4 263 y 1 066 filas, \texttt{random\_\a
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xlll}
 \toprule
 \textbf{} & \textbf{baja} & \textbf{media} & \textbf{alta} \\ \midrule
-\textbf{baja} & 279 & 105 & 14 \\
-\textbf{media} & 134 & 226 & 106 \\
-\textbf{alta} & 10 & 64 & 128 \\
+baja & 279 & 105 & 14 \\
+media & 134 & 226 & 106 \\
+alta & 10 & 64 & 128 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -60,4 +59,4 @@ El F1 de prueba coincide con el de validación cruzada (sin sobreajuste a la sel
 
 \subsubsection{Conclusión}
 
-Con las propiedades fisicoquímicas se clasifica la calidad con exactitud 0.59 y F1 macro 0.59, frente a 0.44 y 0.20 de la clase mayoritaria; sirve como orientación, no reemplaza la cata. El alcohol, la acidez volátil y la densidad son las variables más informativas. El hallazgo metodológico es la \textbf{fuga por filas duplicadas} (unos 10 puntos de exactitud). La API devuelve probabilidades por clase, avisa si ninguna supera 50 \% o si una medida sale del rango de entrenamiento y rechaza combinaciones imposibles. \textbf{Limitaciones}: la puntuación sensorial es subjetiva y fija un techo; solo hay vinos verdes portugueses; los hiperparámetros no se optimizaron exhaustivamente; la prueba es una sola partición.
+Con las propiedades fisicoquímicas se clasifica la calidad con exactitud 0.59 y F1 macro 0.59, frente a 0.44 y 0.20 de la clase mayoritaria; sirve como orientación, no reemplaza la cata. El alcohol, la acidez volátil y la densidad son las variables más informativas. El hallazgo metodológico es la fuga por filas duplicadas (unos 10 puntos de exactitud). La API devuelve probabilidades por clase, avisa si ninguna supera 50 \% o si una medida sale del rango de entrenamiento y rechaza combinaciones imposibles. Limitaciones: la puntuación sensorial es subjetiva y fija un techo; solo hay vinos verdes portugueses; los hiperparámetros no se optimizaron exhaustivamente; la prueba es una sola partición.

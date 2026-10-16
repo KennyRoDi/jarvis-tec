@@ -1,19 +1,18 @@
-% Generado desde una versión resumida de backend/features/modelo_04_churn/analisis.md.
 \subsection{Modelo 04: Clasificación de abandono de clientes de telefonía (churn)}
 \label{sec:modelo_04}
 \subsubsection{Análisis del problema}
 
-Retener a un cliente cuesta menos que conseguir uno nuevo, pero solo si se sabe a quién ofrecerle algo antes de que se vaya. Se estima la \textbf{probabilidad de que un cliente abandone la compañía} a partir de su contrato, servicios y facturación. Es una \textbf{clasificación binaria desbalanceada} (\texttt{Churn} = ``Yes'' en 26.5 \%), en la que los dos errores no cuestan lo mismo \cite{Verbeke2012}. JarvisTEC responde con la probabilidad y un riesgo alto o bajo.
+Retener a un cliente cuesta menos que conseguir uno nuevo, pero solo si se sabe a quién ofrecerle algo antes de que se vaya. Se estima la probabilidad de que un cliente abandone la compañía a partir de su contrato, servicios y facturación. Es una clasificación binaria desbalanceada (\texttt{Churn} = ``Yes'' en 26.5 \%), en la que los dos errores no cuestan lo mismo \cite{Verbeke2012}. JarvisTEC responde con la probabilidad y un riesgo alto o bajo.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto de IBM tiene 7 043 clientes y 19 variables predictoras \cite{IBM2018}; \textbf{es una muestra ficticia} (IBM Cognos Analytics), lo que limita las conclusiones. \texttt{TotalCharges} viene como texto, tiene 11 vacíos (clientes con 0 meses) y es redundante (correlación 0.9996 con \texttt{tenure $\times$ MonthlyCharges}): se descarta. Sin internet, los seis servicios adicionales valen ``No internet service''; la API valida esa coherencia. Las 40 filas repetidas son clientes distintos y se conservan.
+El conjunto de IBM tiene 7 043 clientes y 19 variables predictoras \cite{IBM2018}; es una muestra ficticia (IBM Cognos Analytics), lo que limita las conclusiones. \texttt{TotalCharges} viene como texto, tiene 11 vacíos (clientes con 0 meses) y es redundante (correlación 0.9996 con \texttt{tenure $\times$ MonthlyCharges}): se descarta. Sin internet, los seis servicios adicionales valen ``No internet service''; la API valida esa coherencia. Las 40 filas repetidas son clientes distintos y se conservan.
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
-\item Figura~\ref{fig:modelo_04_abandono_por_categoria}: el \textbf{contrato} es la señal más fuerte (abandonan 42.7 \% mes a mes, 11.3 \% a un año y 2.8 \% a dos años); también la fibra óptica (41.9 \%), el cheque electrónico (45.3 \%) y no tener soporte técnico (41.6 \%) ni seguridad en línea (41.8 \%).
-\item Figura~\ref{fig:modelo_04_antiguedad_y_mensualidad}: quienes abandonan tienen \textbf{poca antigüedad} (mediana 10 meses contra 38) y mensualidades más altas (79.7 contra 64.4 USD).
+\item Figura~\ref{fig:modelo_04_abandono_por_categoria}: el contrato es la señal más fuerte (abandonan 42.7 \% mes a mes, 11.3 \% a un año y 2.8 \% a dos años); también la fibra óptica (41.9 \%), el cheque electrónico (45.3 \%) y no tener soporte técnico (41.6 \%) ni seguridad en línea (41.8 \%).
+\item Figura~\ref{fig:modelo_04_antiguedad_y_mensualidad}: quienes abandonan tienen poca antigüedad (mediana 10 meses contra 38) y mensualidades más altas (79.7 contra 64.4 USD).
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -24,13 +23,13 @@ El conjunto de IBM tiene 7 043 clientes y 19 variables predictoras \cite{IBM2018
 
 \subsubsection{Modelo}
 
-Partición estratificada 80/20 (5 634 y 1 409 clientes, \texttt{random\_\allowbreak{}state = 42}); variables, modelo y umbral se eligieron solo con el entrenamiento. \textbf{Cuántas variables hacen falta}: con regresión logística y validación cruzada, el AUC es 0.845 con 18 variables, \textbf{0.843 con 9} (la pérdida es cinco veces menor que la desviación entre pliegues), 0.839 con 6 y 0.828 con 3; se adoptan 9 (\texttt{tenure}, \texttt{monthly\_\allowbreak{}charges}, \texttt{contract}, \texttt{internet\_\allowbreak{}service}, \texttt{payment\_\allowbreak{}method}, \texttt{paperless\_\allowbreak{}billing}, \texttt{tech\_\allowbreak{}support}, \texttt{online\_\allowbreak{}security}, \texttt{senior\_\allowbreak{}citizen}). Candidatos: tasa base, regresión logística, Random Forest (150 árboles) y Gradient Boosting, en \texttt{Pipeline}. \textbf{Sin pesos de clase}, porque distorsionan las probabilidades que se muestran al usuario \cite{NiculescuMizil2005}; el desbalance se trata con el \textbf{umbral}. Selección con validación cruzada estratificada repetida y AUC ROC \cite{Fawcett2006}. El umbral maximiza el F1 con predicciones fuera de muestra del entrenamiento: \textbf{0.35}.
+Partición estratificada 80/20 (5 634 y 1 409 clientes, \texttt{random\_\allowbreak{}state = 42}); variables, modelo y umbral se eligieron solo con el entrenamiento. Cuántas variables hacen falta: con regresión logística y validación cruzada, el AUC es 0.845 con 18 variables, 0.843 con 9 (la pérdida es cinco veces menor que la desviación entre pliegues), 0.839 con 6 y 0.828 con 3; se adoptan 9 (\texttt{tenure}, \texttt{monthly\_\allowbreak{}charges}, \texttt{contract}, \texttt{internet\_\allowbreak{}service}, \texttt{payment\_\allowbreak{}method}, \texttt{paperless\_\allowbreak{}billing}, \texttt{tech\_\allowbreak{}support}, \texttt{online\_\allowbreak{}security}, \texttt{senior\_\allowbreak{}citizen}). Candidatos: tasa base, regresión logística, Random Forest (150 árboles) y Gradient Boosting, en \texttt{Pipeline}. Sin pesos de clase, porque distorsionan las probabilidades que se muestran al usuario \cite{NiculescuMizil2005}; el desbalance se trata con el umbral. Selección con validación cruzada estratificada repetida y AUC ROC \cite{Fawcett2006}. El umbral maximiza el F1 con predicciones fuera de muestra del entrenamiento: 0.35.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada} (AUC ROC): tasa base 0.500; regresión logística 0.843; \textbf{Random Forest 0.845}; Gradient Boosting 0.839. Los tres modelos reales no se distinguen (diferencias menores que la desviación de 0.011).
+Validación cruzada (AUC ROC): tasa base 0.500; regresión logística 0.843; Random Forest 0.845; Gradient Boosting 0.839. Los tres modelos reales no se distinguen (diferencias menores que la desviación de 0.011).
 
-\textbf{Prueba (1 409 clientes, 374 abandonos)}: AUC ROC 0.840, AUC PR 0.649 (base 0.265) y Brier 0.138 (base 0.195) \cite{Saito2015}. Efecto del umbral:
+Prueba (1 409 clientes, 374 abandonos): AUC ROC 0.840, AUC PR 0.649 (base 0.265) y Brier 0.138 (base 0.195) \cite{Saito2015}. Efecto del umbral:
 
 \begin{center}
 \small
@@ -38,14 +37,14 @@ Partición estratificada 80/20 (5 634 y 1 409 clientes, \texttt{random\_\allowbr
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Umbral} & \textbf{Exactitud} & \textbf{Precisión} & \textbf{Recall} & \textbf{F1} \\ \midrule
-\textbf{0.35 (elegido)} & 0.769 & 0.553 & 0.690 & 0.614 \\
+0.35 (elegido) & 0.769 & 0.553 & 0.690 & 0.614 \\
 0.50 & 0.801 & 0.656 & 0.529 & 0.586 \\
 Siempre ``No'' & 0.735 & --- & 0.000 & --- \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-Con 0.35 se detectan 258 de los 374 clientes que se van (69 \%), a costa de contactar a 209 que se habrían quedado. \textbf{El umbral óptimo depende del costo de la campaña}; aquí se usó F1. Las probabilidades están bien calibradas (Figura~\ref{fig:modelo_04_evaluacion}), por lo que pueden mostrarse como tales.
+Con 0.35 se detectan 258 de los 374 clientes que se van (69 \%), a costa de contactar a 209 que se habrían quedado. El umbral óptimo depende del costo de la campaña; aquí se usó F1. Las probabilidades están bien calibradas (Figura~\ref{fig:modelo_04_evaluacion}), por lo que pueden mostrarse como tales.
 
 \begin{figure}[htbp]
 \centering
@@ -54,4 +53,4 @@ Con 0.35 se detectan 258 de los 374 clientes que se van (69 \%), a costa de cont
 
 \subsubsection{Conclusión}
 
-Con 9 datos se ordena a los clientes por riesgo de abandono con AUC 0.84 y se detecta a siete de cada diez que se irán. Los factores asociados son el \textbf{contrato mes a mes, la poca antigüedad, la fibra óptica, el cheque electrónico y la falta de soporte y seguridad}; son asociaciones, no causas. Hallazgos metodológicos: 9 variables rinden como 18, y con 26.5 \% de abandono el umbral de 0.5 desaprovecha el modelo (recall de 0.53 a 0.69 con 0.35). \textbf{Limitaciones}: muestra ficticia de IBM; instantánea sin dimensión temporal; umbral elegido sin conocer los costos reales; una sola partición de prueba; la elección del bosque no es concluyente frente a la regresión logística.
+Con 9 datos se ordena a los clientes por riesgo de abandono con AUC 0.84 y se detecta a siete de cada diez que se irán. Los factores asociados son el contrato mes a mes, la poca antigüedad, la fibra óptica, el cheque electrónico y la falta de soporte y seguridad; son asociaciones, no causas. Hallazgos metodológicos: 9 variables rinden como 18, y con 26.5 \% de abandono el umbral de 0.5 desaprovecha el modelo (recall de 0.53 a 0.69 con 0.35). Limitaciones: muestra ficticia de IBM; instantánea sin dimensión temporal; umbral elegido sin conocer los costos reales; una sola partición de prueba; la elección del bosque no es concluyente frente a la regresión logística.
