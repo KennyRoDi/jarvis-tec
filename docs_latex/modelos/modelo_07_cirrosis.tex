@@ -1,23 +1,22 @@
-% Generado desde una versión resumida de backend/features/modelo_07_cirrosis/analisis.md.
 \subsection{Modelo 07: Clasificación de la etapa de cirrosis}
 \label{sec:modelo_07}
 \begin{quote}
-\textbf{Aviso.} Este modelo estima un riesgo estadístico con fines educativos. \textbf{No es una herramienta de diagnóstico} ni reemplaza la valoración de un profesional de la salud.
+\textbf{Aviso.} Este modelo estima un riesgo estadístico con fines educativos. No es una herramienta de diagnóstico ni reemplaza la valoración de un profesional de la salud.
 \end{quote}
 
 \subsubsection{Análisis del problema}
 
-La cirrosis biliar primaria es una enfermedad hepática crónica cuya gravedad se clasifica por biopsia en cuatro \textbf{etapas histológicas}, de la 1 (lesión temprana) a la 4 (cirrosis) \cite{Ludwig1978,Lindor2019}. Como la biopsia es invasiva, se \textbf{estima la etapa con signos clínicos y laboratorio} de la consulta inicial. Es una \textbf{clasificación multiclase ordinal}: equivocarse por tres etapas es peor que por una, por lo que, además de las métricas habituales, se usan el error medio en etapas, los aciertos a $\pm$1 etapa y el kappa cuadrático \cite{Cohen1968}. JarvisTEC devuelve la etapa estimada y los puntajes con 15 datos del formulario.
+La cirrosis biliar primaria es una enfermedad hepática crónica cuya gravedad se clasifica por biopsia en cuatro etapas histológicas, de la 1 (lesión temprana) a la 4 (cirrosis) \cite{Ludwig1978,Lindor2019}. Como la biopsia es invasiva, se estima la etapa con signos clínicos y laboratorio de la consulta inicial. Es una clasificación multiclase ordinal: equivocarse por tres etapas es peor que por una, por lo que, además de las métricas habituales, se usan el error medio en etapas, los aciertos a $\pm$1 etapa y el kappa cuadrático \cite{Cohen1968}. JarvisTEC devuelve la etapa estimada y los puntajes con 15 datos del formulario.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto proviene del ensayo de la Clínica Mayo (1974--1984) \cite{Dickson1989,Therneau2000pbc}: 418 pacientes, de los cuales 312 participaron en el ensayo y tienen datos casi completos y 106 solo tienen las mediciones básicas. Sin etapa quedan fuera 6 pacientes (412 con las etapas 1 a 4 en 21, 92, 155 y 144). Se excluyen \texttt{N\_\allowbreak{}Days} y \texttt{Status} (\textbf{seguimiento posterior} que no existe en la consulta inicial), \texttt{Drug} e \texttt{ID}; la edad se convierte de días a años. Se \textbf{midió} si \texttt{N\_\allowbreak{}Days} y \texttt{Status} filtraban información: solos dan un F1 macro de 0.228 y, agregados a las 15 variables, \textbf{no mejoran} el resultado (0.395 contra 0.398), así que se excluyen por principio y no se afirma una fuga que no se observó. Los vacíos \textbf{no dependen de la etapa}, y los pacientes incompletos no ayudan, por lo que se entrena solo con los \textbf{276 pacientes completos} (etapas 1 a 4: 12, 59, 111 y 94).
+El conjunto proviene del ensayo de la Clínica Mayo (1974--1984) \cite{Dickson1989,Therneau2000pbc}: 418 pacientes, de los cuales 312 participaron en el ensayo y tienen datos casi completos y 106 solo tienen las mediciones básicas. Sin etapa quedan fuera 6 pacientes (412 con las etapas 1 a 4 en 21, 92, 155 y 144). Se excluyen \texttt{N\_\allowbreak{}Days} y \texttt{Status} (seguimiento posterior que no existe en la consulta inicial), \texttt{Drug} e \texttt{ID}; la edad se convierte de días a años. Se midió si \texttt{N\_\allowbreak{}Days} y \texttt{Status} filtraban información: solos dan un F1 macro de 0.228 y, agregados a las 15 variables, no mejoran el resultado (0.395 contra 0.398), así que se excluyen por principio y no se afirma una fuga que no se observó. Los vacíos no dependen de la etapa, y los pacientes incompletos no ayudan, por lo que se entrena solo con los 276 pacientes completos (etapas 1 a 4: 12, 59, 111 y 94).
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
 \item Figura~\ref{fig:modelo_07_etapas}: la etapa 1 es muy rara (12 pacientes completos).
-\item Figura~\ref{fig:modelo_07_laboratorio_por_etapa} y Figura~\ref{fig:modelo_07_signos_por_etapa}: los indicios de gravedad \textbf{crecen con la etapa} (bilirrubina mediana de 0.75 a 2.95 mg/dL, albúmina de 3.74 a 3.36 g/dL, hepatomegalia de 0 \% a 82 \%, ascitis de 0 \% a 20 \%), pero las etapas intermedias 2 y 3 se parecen.
+\item Figura~\ref{fig:modelo_07_laboratorio_por_etapa} y Figura~\ref{fig:modelo_07_signos_por_etapa}: los indicios de gravedad crecen con la etapa (bilirrubina mediana de 0.75 a 2.95 mg/dL, albúmina de 3.74 a 3.36 g/dL, hepatomegalia de 0 \% a 82 \%, ascitis de 0 \% a 20 \%), pero las etapas intermedias 2 y 3 se parecen.
 \item Figura~\ref{fig:modelo_07_seguimiento_posterior}: el seguimiento muestra la misma tendencia, pero no se usa. Hay valores extremos posibles en esta enfermedad (cobre sobre 400, fosfatasa sobre 5 000) y se conservaron.
 \end{itemize}
 
@@ -34,13 +33,13 @@ El conjunto proviene del ensayo de la Clínica Mayo (1974--1984) \cite{Dickson19
 
 \subsubsection{Modelo}
 
-Partición estratificada 80/20 (220 y 56 pacientes; \textbf{solo 2 de la etapa 1 en la prueba}). Con regresión logística y validación cruzada, las 15 variables dan F1 macro \textbf{0.398}, 13 variables 0.376 y las 7 básicas 0.301. Sumar los 136 pacientes incompletos no aporta (0.400 contra 0.398), por lo que se usan 15 variables y solo completos. \textbf{Qué usa realmente el modelo}: al quitar cada variable, ninguna aporta por sí sola más de 0.026 de F1 (edad $-$0.026, SGOT $-$0.025, hepatomegalia $-$0.021, triglicéridos $-$0.016), menos que la desviación entre pliegues ($\approx$ 0.06); describir los datos no es medir lo que el modelo usa. Candidatos: clase mayoritaria (siempre etapa 3), regresión logística, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}, con \textbf{clases ponderadas} (los puntajes no son probabilidades calibradas). Selección con validación cruzada estratificada repetida y F1 macro \cite{Sokolova2009}: \textbf{Random Forest}.
+Partición estratificada 80/20 (220 y 56 pacientes; solo 2 de la etapa 1 en la prueba). Con regresión logística y validación cruzada, las 15 variables dan F1 macro 0.398, 13 variables 0.376 y las 7 básicas 0.301. Sumar los 136 pacientes incompletos no aporta (0.400 contra 0.398), por lo que se usan 15 variables y solo completos. Qué usa realmente el modelo: al quitar cada variable, ninguna aporta por sí sola más de 0.026 de F1 (edad $-$0.026, SGOT $-$0.025, hepatomegalia $-$0.021, triglicéridos $-$0.016), menos que la desviación entre pliegues ($\approx$ 0.06); describir los datos no es medir lo que el modelo usa. Candidatos: clase mayoritaria (siempre etapa 3), regresión logística, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}, con clases ponderadas (los puntajes no son probabilidades calibradas). Selección con validación cruzada estratificada repetida y F1 macro \cite{Sokolova2009}: Random Forest.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada} (F1 macro): clase mayoritaria 0.143; regresión logística 0.398; \textbf{Random Forest 0.460 $\pm$ 0.083}; Gradient Boosting 0.424 (diferencias no concluyentes).
+Validación cruzada (F1 macro): clase mayoritaria 0.143; regresión logística 0.398; Random Forest 0.460 $\pm$ 0.083; Gradient Boosting 0.424 (diferencias no concluyentes).
 
-\textbf{Prueba (56 pacientes)}, con IC 95 \% por bootstrap \cite{Efron1993}:
+Prueba (56 pacientes), con IC 95 \% por bootstrap \cite{Efron1993}:
 
 \begin{center}
 \small
@@ -57,7 +56,7 @@ Error medio (etapas) & 0.696 & --- & 0.625 \\
 \end{tabularx}
 \end{center}
 
-Recall por etapa en la prueba: 1.00 (2 pacientes), 0.33, 0.52 y 0.32; la matriz (Figura~\ref{fig:modelo_07_matriz_confusion}) muestra que se \textbf{confunden las etapas 2 y 3} y que 10 de los 19 pacientes de la etapa 4 se estimaron como etapa 3. \textbf{Advertencia sobre las métricas ordinales}: la línea base ``siempre etapa 3'' tiene mejor error medio y más aciertos a $\pm$1 que el modelo, porque la etapa 3 está en el centro; ninguna métrica debe leerse aislada. Con las predicciones fuera de muestra (220 pacientes) el F1 macro es 0.484, el kappa 0.531 y el recall por etapa 0.40, 0.43, 0.38 y \textbf{0.73} (etapa 4). La partición publicada es especialmente pesimista para la etapa 4 (con 8 particiones, su recall en la prueba va de 0.58 a 0.74), y el recall de la etapa 1 es puro ruido.
+Recall por etapa en la prueba: 1.00 (2 pacientes), 0.33, 0.52 y 0.32; la matriz (Figura~\ref{fig:modelo_07_matriz_confusion}) muestra que se confunden las etapas 2 y 3 y que 10 de los 19 pacientes de la etapa 4 se estimaron como etapa 3. Advertencia sobre las métricas ordinales: la línea base ``siempre etapa 3'' tiene mejor error medio y más aciertos a $\pm$1 que el modelo, porque la etapa 3 está en el centro; ninguna métrica debe leerse aislada. Con las predicciones fuera de muestra (220 pacientes) el F1 macro es 0.484, el kappa 0.531 y el recall por etapa 0.40, 0.43, 0.38 y 0.73 (etapa 4). La partición publicada es especialmente pesimista para la etapa 4 (con 8 particiones, su recall en la prueba va de 0.58 a 0.74), y el recall de la etapa 1 es puro ruido.
 
 \begin{figure}[htbp]
 \centering
@@ -66,4 +65,4 @@ Recall por etapa en la prueba: 1.00 (2 pacientes), 0.33, 0.52 y 0.32; la matriz 
 
 \subsubsection{Conclusión}
 
-Estimar la etapa solo con la consulta inicial es \textbf{difícil}: F1 macro de 0.45--0.48, exactitud de 0.43--0.51 y kappa de 0.34 a 0.53. El modelo distingue mejor el extremo de la etapa 4 y \textbf{confunde las etapas intermedias}. Los indicios de gravedad describen los datos, pero el modelo casi no se apoya en ellos. Hallazgos metodológicos: comprobar antes de afirmar una fuga; los pacientes incompletos no aportan; describir no es medir lo que el modelo usa; y con una etapa ordinal hay que mirar varias métricas. \textbf{Limitaciones}: (1) \textbf{no es un diagnóstico}; (2) solo 276 pacientes completos y 2 de la etapa 1 en la prueba, con intervalos muy amplios; (3) un único ensayo de 1974--1984, con cerca de 90 \% de mujeres y sin validación externa; (4) puntajes no calibrados; (5) las unidades del formulario coinciden con la tabla de UCI, salvo SGOT y plaquetas, interpretadas como U/L y 10\textsuperscript{3}/$\mu$L; (6) la biopsia tiene variabilidad entre observadores; (7) la API exige los 15 datos.
+Estimar la etapa solo con la consulta inicial es difícil: F1 macro de 0.45--0.48, exactitud de 0.43--0.51 y kappa de 0.34 a 0.53. El modelo distingue mejor el extremo de la etapa 4 y confunde las etapas intermedias. Los indicios de gravedad describen los datos, pero el modelo casi no se apoya en ellos. Hallazgos metodológicos: comprobar antes de afirmar una fuga; los pacientes incompletos no aportan; describir no es medir lo que el modelo usa; y con una etapa ordinal hay que mirar varias métricas. Limitaciones: (1) no es un diagnóstico; (2) solo 276 pacientes completos y 2 de la etapa 1 en la prueba, con intervalos muy amplios; (3) un único ensayo de 1974--1984, con cerca de 90 \% de mujeres y sin validación externa; (4) puntajes no calibrados; (5) las unidades del formulario coinciden con la tabla de UCI, salvo SGOT y plaquetas, interpretadas como U/L y 10\textsuperscript{3}/$\mu$L; (6) la biopsia tiene variabilidad entre observadores; (7) la API exige los 15 datos.

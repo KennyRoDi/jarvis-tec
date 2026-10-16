@@ -1,20 +1,19 @@
-% Generado desde una versión resumida de backend/features/modelo_01_bitcoin/analisis.md.
 \subsection{Modelo 01: Predicción del precio del Bitcoin}
 \label{sec:modelo_01}
 \subsubsection{Análisis del problema}
 
-Se estima el \textbf{precio de cierre del Bitcoin en USD} para el día siguiente y hasta siete días adelante. Es una \textbf{regresión sobre una serie de tiempo} (columna \texttt{Close}) cuyo objetivo es el retorno logarítmico del día siguiente. La referencia obligada es la \textbf{persistencia} (``mañana = hoy''): la hipótesis de eficiencia débil de los mercados \cite{Fama1970} y la evidencia sobre tipos de cambio \cite{Meese1983} indican que los precios pasados no predicen los futuros, aunque hay estudios que hallan ineficiencias en el Bitcoin \cite{Urquhart2016,McNally2018}. La pregunta es entonces si el modelo \textbf{mejora de forma demostrable a repetir el último precio}. Los datos terminan el 31 de julio de 2017, y la API lo declara en cada respuesta.
+Se estima el precio de cierre del Bitcoin en USD para el día siguiente y hasta siete días adelante. Es una regresión sobre una serie de tiempo (columna \texttt{Close}) cuyo objetivo es el retorno logarítmico del día siguiente. La referencia obligada es la persistencia (``mañana = hoy''): la hipótesis de eficiencia débil de los mercados \cite{Fama1970} y la evidencia sobre tipos de cambio \cite{Meese1983} indican que los precios pasados no predicen los futuros, aunque hay estudios que hallan ineficiencias en el Bitcoin \cite{Urquhart2016,McNally2018}. La pregunta es entonces si el modelo mejora de forma demostrable a repetir el último precio. Los datos terminan el 31 de julio de 2017, y la API lo declara en cada respuesta.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto \cite{TeamAI2017bitcoin} tiene 1 556 filas diarias (28-abr-2013 a 31-jul-2017), sin fechas repetidas ni huecos. Se excluyen \texttt{Open}, \texttt{High}, \texttt{Low}, \texttt{Volume} (243 valores \texttt{-}) y \texttt{Market Cap}: para encadenar predicciones a varios días solo pueden usarse \textbf{cierres pasados}. Con ellos se construyen retornos logarítmicos de 1 a 5, 7 y 30 días, la distancia del cierre a sus medias de 7 y 30 días y la desviación de los retornos de 7 y 30 días. \textbf{El objetivo es el retorno logarítmico}, y el precio es cierre $\times$ exp(retorno), de modo que el modelo no aprende la escala (que cambió 20 veces).
+El conjunto \cite{TeamAI2017bitcoin} tiene 1 556 filas diarias (28-abr-2013 a 31-jul-2017), sin fechas repetidas ni huecos. Se excluyen \texttt{Open}, \texttt{High}, \texttt{Low}, \texttt{Volume} (243 valores \texttt{-}) y \texttt{Market Cap}: para encadenar predicciones a varios días solo pueden usarse cierres pasados. Con ellos se construyen retornos logarítmicos de 1 a 5, 7 y 30 días, la distancia del cierre a sus medias de 7 y 30 días y la desviación de los retornos de 7 y 30 días. El objetivo es el retorno logarítmico, y el precio es cierre $\times$ exp(retorno), de modo que el modelo no aprende la escala (que cambió 20 veces).
 
 \subsubsection{Exploración de los datos}
 
 \begin{itemize}
-\item Figura~\ref{fig:modelo_01_serie_precio}: el precio sube de 134 a 2 875 USD con burbujas y caídas. \textbf{La prueba (últimos 312 días) es un mercado alcista: el precio se multiplica por 4.77.}
-\item Figura~\ref{fig:modelo_01_distribucion_retornos}: retorno diario de media 0.20 \% y desviación 4.26 \%, con \textbf{colas pesadas} (curtosis 10.3) \cite{Cont2001}.
-\item Figura~\ref{fig:modelo_01_autocorrelacion}: la autocorrelación de los retornos es casi nula, pero la de sus cuadrados es alta (0.32 en el rezago 1): \textbf{el signo no se repite, el tamaño sí} (agrupamiento de volatilidad).
+\item Figura~\ref{fig:modelo_01_serie_precio}: el precio sube de 134 a 2 875 USD con burbujas y caídas. La prueba (últimos 312 días) es un mercado alcista: el precio se multiplica por 4.77.
+\item Figura~\ref{fig:modelo_01_distribucion_retornos}: retorno diario de media 0.20 \% y desviación 4.26 \%, con colas pesadas (curtosis 10.3) \cite{Cont2001}.
+\item Figura~\ref{fig:modelo_01_autocorrelacion}: la autocorrelación de los retornos es casi nula, pero la de sus cuadrados es alta (0.32 en el rezago 1): el signo no se repite, el tamaño sí (agrupamiento de volatilidad).
 \item Figura~\ref{fig:modelo_01_volatilidad}: la desviación diaria varió de 6.7 \% (2013) a 2.5 \% (2016), por lo que el intervalo con $\sigma$ constante es una aproximación gruesa.
 \end{itemize}
 
@@ -31,13 +30,13 @@ El conjunto \cite{TeamAI2017bitcoin} tiene 1 556 filas diarias (28-abr-2013 a 31
 
 \subsubsection{Modelo}
 
-\textbf{Partición temporal} \cite{Hyndman2021}: la prueba son los últimos 312 días (desde el 23-sep-2016) y el entrenamiento, 1 213 orígenes previos; una prueba automática verifica que no hay fuga. \textbf{Candidatos}: dos líneas base que no pueden elegirse (persistencia, retorno 0; deriva, retorno medio de 0.126 \% diario) y tres modelos: Ridge con penalización L2 \cite{Hoerl1970}, Random Forest de 200 árboles \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La selección usa solo el entrenamiento, con validación cruzada de \textbf{ventana creciente} de 5 pliegues \cite{Bergmeir2012}. La predicción a varios días se encadena de forma recursiva (máximo 7) y el \textbf{intervalo del 95 \%} es cierre $\times$ exp($\pm$1.96\textperiodcentered{}$\sigma$\textperiodcentered{}$\surd$días).
+Partición temporal \cite{Hyndman2021}: la prueba son los últimos 312 días (desde el 23-sep-2016) y el entrenamiento, 1 213 orígenes previos; una prueba automática verifica que no hay fuga. Candidatos: dos líneas base que no pueden elegirse (persistencia, retorno 0; deriva, retorno medio de 0.126 \% diario) y tres modelos: Ridge con penalización L2 \cite{Hoerl1970}, Random Forest de 200 árboles \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente de 5 pliegues \cite{Bergmeir2012}. La predicción a varios días se encadena de forma recursiva (máximo 7) y el intervalo del 95 \% es cierre $\times$ exp($\pm$1.96\textperiodcentered{}$\sigma$\textperiodcentered{}$\surd$días).
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada} (RMSE del retorno diario): persistencia 0.0364 $\pm$ 0.0103; deriva y Ridge (elegido) 0.0367 $\pm$ 0.0105; Random Forest 0.0372; Gradient Boosting 0.0378. Ningún modelo mejora a la persistencia y las diferencias son mucho menores que la variación entre pliegues. El Ridge elige el $\alpha$ máximo, sus coeficientes son $\approx$ 0 y \textbf{coincide con la deriva}: descarta todas las variables de rezago.
+Validación cruzada (RMSE del retorno diario): persistencia 0.0364 $\pm$ 0.0103; deriva y Ridge (elegido) 0.0367 $\pm$ 0.0105; Random Forest 0.0372; Gradient Boosting 0.0378. Ningún modelo mejora a la persistencia y las diferencias son mucho menores que la variación entre pliegues. El Ridge elige el $\alpha$ máximo, sus coeficientes son $\approx$ 0 y coincide con la deriva: descarta todas las variables de rezago.
 
-\textbf{Prueba} (306 orígenes por horizonte; habilidad = 1 $-$ RMSE modelo / RMSE persistencia, con bootstrap por bloques de 14 días \cite{Kunsch1989}):
+Prueba (306 orígenes por horizonte; habilidad = 1 $-$ RMSE modelo / RMSE persistencia, con bootstrap por bloques de 14 días \cite{Kunsch1989}):
 
 \begin{center}
 \small
@@ -52,7 +51,7 @@ El conjunto \cite{TeamAI2017bitcoin} tiene 1 556 filas diarias (28-abr-2013 a 31
 \end{tabularx}
 \end{center}
 
-Los tres intervalos incluyen el 0: \textbf{no hay mejora demostrable}. El acierto de dirección (63.1 \%, 67.6 \% y 69.3 \%) es idéntico al de predecir siempre ``sube'', así que no es capacidad predictiva. Los intervalos del 95 \% son algo conservadores (cobertura de 95.8 a 97.1 \%, y de 93 a 96 \% en la segunda mitad de la prueba). La figura Figura~\ref{fig:modelo_01_prueba_7_dias} muestra la predicción casi superpuesta con la persistencia. El modelo que sirve la API se reentrena con todos los días para partir del último cierre real (2 875.34 USD).
+Los tres intervalos incluyen el 0: no hay mejora demostrable. El acierto de dirección (63.1 \%, 67.6 \% y 69.3 \%) es idéntico al de predecir siempre ``sube'', así que no es capacidad predictiva. Los intervalos del 95 \% son algo conservadores (cobertura de 95.8 a 97.1 \%, y de 93 a 96 \% en la segunda mitad de la prueba). La figura Figura~\ref{fig:modelo_01_prueba_7_dias} muestra la predicción casi superpuesta con la persistencia. El modelo que sirve la API se reentrena con todos los días para partir del último cierre real (2 875.34 USD).
 
 \begin{figure}[htbp]
 \centering
@@ -61,4 +60,4 @@ Los tres intervalos incluyen el 0: \textbf{no hay mejora demostrable}. El aciert
 
 \subsubsection{Conclusión}
 
-En 2013-2017 el Bitcoin se comporta, con su propio historial, como un \textbf{paseo aleatorio con deriva}: ni el Ridge ni los árboles aportaron una ventaja medible. El modelo publicado equivale a ``el último cierre más el crecimiento medio'', y su producto útil es el \textbf{rango del 95 \%}. \textbf{Limitaciones}: (1) los datos terminan en 2017 y la API no conoce el precio actual; (2) una sola ventana de prueba, alcista, de modo que la ventaja de dirección es engañosa y en un mercado bajista el modelo seguiría prediciendo subidas; (3) el intervalo supone volatilidad constante; (4) solo se usó el historial de cierres; (5) \textbf{no es una recomendación de inversión}.
+En 2013-2017 el Bitcoin se comporta, con su propio historial, como un paseo aleatorio con deriva: ni el Ridge ni los árboles aportaron una ventaja medible. El modelo publicado equivale a ``el último cierre más el crecimiento medio'', y su producto útil es el rango del 95 \%. Limitaciones: (1) los datos terminan en 2017 y la API no conoce el precio actual; (2) una sola ventana de prueba, alcista, de modo que la ventaja de dirección es engañosa y en un mercado bajista el modelo seguiría prediciendo subidas; (3) el intervalo supone volatilidad constante; (4) solo se usó el historial de cierres; (5) no es una recomendación de inversión.

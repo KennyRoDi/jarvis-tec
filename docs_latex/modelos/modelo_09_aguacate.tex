@@ -1,13 +1,12 @@
-% Generado desde una versión resumida de backend/features/modelo_09_aguacate/analisis.md.
 \subsection{Modelo 09: Predicción del precio del aguacate}
 \label{sec:modelo_09}
 \subsubsection{Análisis del problema}
 
-Se estima el precio promedio de un aguacate Hass en el mercado minorista de Estados Unidos con tres datos: \textbf{región}, \textbf{tipo} (convencional u orgánico) y \textbf{fecha}. Es una \textbf{regresión supervisada} sobre una serie de tiempo en panel (una serie por región y tipo) con objetivo \texttt{AveragePrice} (USD por unidad). Como el usuario puede consultar fechas posteriores a los datos, la evaluación debe medir la capacidad de \textbf{predecir el futuro} y no solo de reproducir el pasado.
+Se estima el precio promedio de un aguacate Hass en el mercado minorista de Estados Unidos con tres datos: región, tipo (convencional u orgánico) y fecha. Es una regresión supervisada sobre una serie de tiempo en panel (una serie por región y tipo) con objetivo \texttt{AveragePrice} (USD por unidad). Como el usuario puede consultar fechas posteriores a los datos, la evaluación debe medir la capacidad de predecir el futuro y no solo de reproducir el pasado.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto del Hass Avocado Board \cite{Kiggins2018} tiene 18 249 filas semanales (4-ene-2015 a 25-mar-2018), 54 regiones y 2 tipos, sin nulos ni duplicados. Se \textbf{excluyen los volúmenes de venta} (\texttt{Total Volume}, \texttt{4046}, \texttt{4225}, \texttt{4770}, bolsas), porque se registran la misma semana que el precio y el usuario no los conoce al consultar; también \texttt{Unnamed: 0} y \texttt{year}. Las 54 regiones incluyen agregados (\texttt{TotalUS}, \texttt{West}) que se solapan con ciudades; se conservan porque \texttt{TotalUS} es la consulta más natural.
+El conjunto del Hass Avocado Board \cite{Kiggins2018} tiene 18 249 filas semanales (4-ene-2015 a 25-mar-2018), 54 regiones y 2 tipos, sin nulos ni duplicados. Se excluyen los volúmenes de venta (\texttt{Total Volume}, \texttt{4046}, \texttt{4225}, \texttt{4770}, bolsas), porque se registran la misma semana que el precio y el usuario no los conoce al consultar; también \texttt{Unnamed: 0} y \texttt{year}. Las 54 regiones incluyen agregados (\texttt{TotalUS}, \texttt{West}) que se solapan con ciudades; se conservan porque \texttt{TotalUS} es la consulta más natural.
 
 \subsubsection{Exploración de los datos}
 
@@ -32,13 +31,13 @@ El conjunto del Hass Avocado Board \cite{Kiggins2018} tiene 18 249 filas semanal
 
 \subsubsection{Modelo}
 
-\textbf{Partición temporal} \cite{Hyndman2021}: la prueba son las \textbf{últimas 34 semanas} (6-ago-2017 a 25-mar-2018; 3 672 filas) y el entrenamiento las 135 anteriores (14 577 filas). Un transformador propio dentro del \texttt{Pipeline} deriva de la fecha el mes, la semana del año y una tendencia \textbf{truncada al último valor visto}, para no extrapolarla al futuro. Candidatos, con y sin tendencia: línea base de efecto región y tipo, Ridge estacional \cite{Hoerl1970}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001,Pedregosa2011}. La selección usa solo el entrenamiento, con validación cruzada de \textbf{ventana creciente por semanas} (3 pliegues) \cite{Bergmeir2012}. Se eligió \textbf{Gradient Boosting con tendencia}.
+Partición temporal \cite{Hyndman2021}: la prueba son las últimas 34 semanas (6-ago-2017 a 25-mar-2018; 3 672 filas) y el entrenamiento las 135 anteriores (14 577 filas). Un transformador propio dentro del \texttt{Pipeline} deriva de la fecha el mes, la semana del año y una tendencia truncada al último valor visto, para no extrapolarla al futuro. Candidatos, con y sin tendencia: línea base de efecto región y tipo, Ridge estacional \cite{Hoerl1970}, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001,Pedregosa2011}. La selección usa solo el entrenamiento, con validación cruzada de ventana creciente por semanas (3 pliegues) \cite{Bergmeir2012}. Se eligió Gradient Boosting con tendencia.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada} (RMSE en USD): línea base 0.307; Ridge estacional 0.303; Random Forest 0.330; Gradient Boosting 0.298; \textbf{Gradient Boosting + tendencia 0.288 $\pm$ 0.019} (R\textsuperscript{2} 0.509). Las diferencias entre los tres mejores son menores que la variación entre pliegues ($\approx$ 0.02): no son distinguibles, y la mejora de la estacionalidad es modesta.
+Validación cruzada (RMSE en USD): línea base 0.307; Ridge estacional 0.303; Random Forest 0.330; Gradient Boosting 0.298; Gradient Boosting + tendencia 0.288 $\pm$ 0.019 (R\textsuperscript{2} 0.509). Las diferencias entre los tres mejores son menores que la variación entre pliegues ($\approx$ 0.02): no son distinguibles, y la mejora de la estacionalidad es modesta.
 
-\textbf{Prueba (34 semanas)}:
+Prueba (34 semanas):
 
 \begin{center}
 \small
@@ -52,7 +51,7 @@ Gradient Boosting + tendencia & 0.418 & 0.227 & 0.301 \\
 \end{tabularx}
 \end{center}
 
-El modelo reduce el RMSE en 19 \%. Como muestra Figura~\ref{fig:modelo_09_prueba_nacional}, \textbf{no reproduce el pico de agosto a octubre de 2017}: predice una línea casi plana cerca del último nivel conocido, pues un cambio de nivel así no se anticipa solo con región, tipo y fecha. El modelo que sirve la API se reentrena con las 169 semanas.
+El modelo reduce el RMSE en 19 \%. Como muestra Figura~\ref{fig:modelo_09_prueba_nacional}, no reproduce el pico de agosto a octubre de 2017: predice una línea casi plana cerca del último nivel conocido, pues un cambio de nivel así no se anticipa solo con región, tipo y fecha. El modelo que sirve la API se reentrena con las 169 semanas.
 
 \begin{figure}[htbp]
 \centering
@@ -61,4 +60,4 @@ El modelo reduce el RMSE en 19 \%. Como muestra Figura~\ref{fig:modelo_09_prueba
 
 \subsubsection{Conclusión}
 
-Con región, tipo y fecha se estima el precio con un error medio de unos 0.23 USD (RMSE 0.30), un 19 \% mejor que el promedio histórico de cada serie. Lo predecible es el nivel de cada región, la prima del orgánico (+0.50 USD) y una estacionalidad anual moderada; \textbf{no lo es el nivel general de precios}, que cambia por shocks de oferta como el de 2017. Mejorar exigiría información externa (producción, clima, aranceles) o el precio reciente como entrada. \textbf{Limitaciones}: (1) los datos terminan en marzo de 2018 y para fechas posteriores la API advierte que la estimación es poco confiable; (2) solo hay tres ciclos anuales para estimar la estacionalidad; (3) las regiones agregadas se solapan con las ciudades; (4) la prueba es una sola ventana con un episodio extremo, y con otras semillas el R\textsuperscript{2} varió entre 0.40 y 0.43.
+Con región, tipo y fecha se estima el precio con un error medio de unos 0.23 USD (RMSE 0.30), un 19 \% mejor que el promedio histórico de cada serie. Lo predecible es el nivel de cada región, la prima del orgánico (+0.50 USD) y una estacionalidad anual moderada; no lo es el nivel general de precios, que cambia por shocks de oferta como el de 2017. Mejorar exigiría información externa (producción, clima, aranceles) o el precio reciente como entrada. Limitaciones: (1) los datos terminan en marzo de 2018 y para fechas posteriores la API advierte que la estimación es poco confiable; (2) solo hay tres ciclos anuales para estimar la estacionalidad; (3) las regiones agregadas se solapan con las ciudades; (4) la prueba es una sola ventana con un episodio extremo, y con otras semillas el R\textsuperscript{2} varió entre 0.40 y 0.43.

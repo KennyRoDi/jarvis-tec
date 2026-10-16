@@ -1,13 +1,12 @@
-% Generado desde una versión resumida de backend/features/modelo_02_autos/analisis.md.
 \subsection{Modelo 02: Predicción del precio de un automóvil usado}
 \label{sec:modelo_02}
 \subsubsection{Análisis del problema}
 
-Se estima el precio de reventa de un automóvil usado (\texttt{Selling\_\allowbreak{}Price}, en \emph{lakhs} de rupias; 1 lakh = 100 000 INR) a partir de siete datos que su dueño conoce: año, precio de agencia actual, kilometraje, combustible, tipo de vendedor, transmisión y número de dueños. Es una \textbf{regresión supervisada} con solo 299 autos distintos y unos pocos autos muy caros que dominan los errores absolutos. JarvisTEC lo usa para ``¿cuánto vale mi carro?''.
+Se estima el precio de reventa de un automóvil usado (\texttt{Selling\_\allowbreak{}Price}, en lakhs de rupias; 1 lakh = 100 000 INR) a partir de siete datos que su dueño conoce: año, precio de agencia actual, kilometraje, combustible, tipo de vendedor, transmisión y número de dueños. Es una regresión supervisada con solo 299 autos distintos y unos pocos autos muy caros que dominan los errores absolutos. JarvisTEC lo usa para ``¿cuánto vale mi carro?''.
 
 \subsubsection{Entendimiento de los datos}
 
-El conjunto \cite{CarDekho2018autos} tiene 301 autos y 9 columnas, sin nulos, de un solo mercado (India, 2003--2018). Se excluye \texttt{Car\_\allowbreak{}Name} (unos 100 nombres en 301 filas). Había \textbf{2 autos duplicados}, descartados antes de dividir (quedan 299). El gas natural (2 autos) y los autos con tres dueños (1) casi no tienen ejemplos: la API acepta esos valores pero avisa que la estimación es poco confiable. \textbf{Regularidad clave}: la razón reventa/agencia nunca supera 1 (de 0.11 a 0.99, mediana 0.65) y depende sobre todo de la antigüedad, lo que sugiere modelar la razón y no el precio.
+El conjunto \cite{CarDekho2018autos} tiene 301 autos y 9 columnas, sin nulos, de un solo mercado (India, 2003--2018). Se excluye \texttt{Car\_\allowbreak{}Name} (unos 100 nombres en 301 filas). Había 2 autos duplicados, descartados antes de dividir (quedan 299). El gas natural (2 autos) y los autos con tres dueños (1) casi no tienen ejemplos: la API acepta esos valores pero avisa que la estimación es poco confiable. Regularidad clave: la razón reventa/agencia nunca supera 1 (de 0.11 a 0.99, mediana 0.65) y depende sobre todo de la antigüedad, lo que sugiere modelar la razón y no el precio.
 
 \subsubsection{Exploración de los datos}
 
@@ -15,7 +14,7 @@ El conjunto \cite{CarDekho2018autos} tiene 301 autos y 9 columnas, sin nulos, de
 \item Figura~\ref{fig:modelo_02_distribucion_objetivo}: el precio tiene asimetría positiva (2.5); pocos autos llegan a precios muy altos.
 \item Figura~\ref{fig:modelo_02_correlacion}: el precio de agencia es, con ventaja, la variable más asociada (r = 0.88); año 0.23, kilometraje 0.03.
 \item Figura~\ref{fig:modelo_02_present_vs_selling}: relación aproximadamente lineal, con más dispersión en los autos caros.
-\item Figura~\ref{fig:modelo_02_razon_por_anio}: \textbf{la razón de reventa sube con el año} (mediana de 0.27 en 2008 a 0.91 en 2017) y casi no depende del combustible, la transmisión ni el vendedor.
+\item Figura~\ref{fig:modelo_02_razon_por_anio}: la razón de reventa sube con el año (mediana de 0.27 en 2008 a 0.91 en 2017) y casi no depende del combustible, la transmisión ni el vendedor.
 \item Un Land Cruiser de 92.6 lakhs de agencia y 9 autos sobre 30 lakhs ponen a prueba a un modelo que no extrapola.
 \end{itemize}
 
@@ -32,15 +31,15 @@ El conjunto \cite{CarDekho2018autos} tiene 301 autos y 9 columnas, sin nulos, de
 
 \subsubsection{Modelo}
 
-\textbf{Partición} 80/20 (239 y 60 autos, \texttt{random\_\allowbreak{}state = 42}). Con tan pocos datos la selección usa \textbf{solo el entrenamiento}, con validación cruzada repetida (5 $\times$ 3) sobre el RMSE; la prueba se usa una vez \cite{Pedregosa2011}. Cada candidato es un \texttt{Pipeline} que estandariza las numéricas y codifica las categóricas. Hay dos líneas base (precio medio y ``regla de depreciación'': agencia $\times$ 0.65) y seis modelos: regresión lineal, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001} sobre el precio, los dos ensambles sobre la \textbf{razón reventa/agencia} y una regresión lineal sobre su logaritmo.
+Partición 80/20 (239 y 60 autos, \texttt{random\_\allowbreak{}state = 42}). Con tan pocos datos la selección usa solo el entrenamiento, con validación cruzada repetida (5 $\times$ 3) sobre el RMSE; la prueba se usa una vez \cite{Pedregosa2011}. Cada candidato es un \texttt{Pipeline} que estandariza las numéricas y codifica las categóricas. Hay dos líneas base (precio medio y ``regla de depreciación'': agencia $\times$ 0.65) y seis modelos: regresión lineal, Random Forest \cite{Breiman2001} y Gradient Boosting \cite{Friedman2001} sobre el precio, los dos ensambles sobre la razón reventa/agencia y una regresión lineal sobre su logaritmo.
 
-\textbf{Por qué la razón.} Un árbol es constante por tramos \cite{Hastie2009} y nunca predice por encima de lo que vio, pero el precio de agencia crece sin límite. La razón es una cantidad acotada y mucho menos dependiente de la escala; el precio se obtiene multiplicándola por el de agencia. Esto cambia la \textbf{pregunta} que aprende el modelo, no un hiperparámetro. El modelo que sirve la API se reentrena con los 299 autos.
+\textbf{Por qué la razón.} Un árbol es constante por tramos \cite{Hastie2009} y nunca predice por encima de lo que vio, pero el precio de agencia crece sin límite. La razón es una cantidad acotada y mucho menos dependiente de la escala; el precio se obtiene multiplicándola por el de agencia. Esto cambia la pregunta que aprende el modelo, no un hiperparámetro. El modelo que sirve la API se reentrena con los 299 autos.
 
 \subsubsection{Evaluación}
 
-\textbf{Validación cruzada} (RMSE en lakhs): precio medio 4.89; regla de depreciación 2.36; regresión lineal 1.73; Random Forest 1.51 $\pm$ 0.89; Gradient Boosting 2.13; \textbf{Random Forest (razón) 0.79 $\pm$ 0.18}; Gradient Boosting (razón) 0.82; regresión log-razón 1.16. Modelar la razón reduce el error a casi la mitad (1.9 veces) y baja la desviación entre pliegues de 0.89 a 0.18.
+Validación cruzada (RMSE en lakhs): precio medio 4.89; regla de depreciación 2.36; regresión lineal 1.73; Random Forest 1.51 $\pm$ 0.89; Gradient Boosting 2.13; Random Forest (razón) 0.79 $\pm$ 0.18; Gradient Boosting (razón) 0.82; regresión log-razón 1.16. Modelar la razón reduce el error a casi la mitad (1.9 veces) y baja la desviación entre pliegues de 0.89 a 0.18.
 
-\textbf{Prueba (60 autos)}:
+Prueba (60 autos):
 
 \begin{center}
 \small
@@ -51,7 +50,7 @@ El conjunto \cite{CarDekho2018autos} tiene 301 autos y 9 columnas, sin nulos, de
 Precio medio (línea base) & $-$0.000 & 3.33 & 5.08 \\
 Regla de depreciación (línea base) & 0.554 & 1.81 & 3.39 \\
 Random Forest en niveles & 0.501 & 1.50 & 3.59 \\
-\textbf{Random Forest (razón), elegido} & \textbf{0.954} & \textbf{0.70} & \textbf{1.09} \\
+Random Forest (razón), elegido & 0.954 & 0.70 & 1.09 \\
 Gradient Boosting (razón) & 0.965 & 0.59 & 0.95 \\
 \bottomrule
 \end{tabularx}
@@ -59,10 +58,10 @@ Gradient Boosting (razón) & 0.965 & 0.59 & 0.95 \\
 
 El elegido no es el mejor de la prueba, pero la selección se hizo en validación cruzada y las diferencias entre los modelos de razón están dentro del ruido de 60 autos. Su IC 95 \% por bootstrap es RMSE 0.79 a 1.34 y R\textsuperscript{2} 0.87 a 0.98.
 
-\textbf{Robustez a la partición.} Con 100 semillas, el bosque en niveles tiene R\textsuperscript{2} medio 0.915 (mediana 0.935, mínimo \textbf{0.501}, 5 de 100 por debajo de 0.8) y el de razón 0.969 (mínimo 0.915). El 0.50 de la semilla 42 es \textbf{la peor de las 100 particiones}, no lo típico; la ventaja de la razón es real (1.7 veces en el RMSE medio) pero no es de ``0.96 contra 0.50''.
+\textbf{Robustez a la partición.} Con 100 semillas, el bosque en niveles tiene R\textsuperscript{2} medio 0.915 (mediana 0.935, mínimo 0.501, 5 de 100 por debajo de 0.8) y el de razón 0.969 (mínimo 0.915). El 0.50 de la semilla 42 es la peor de las 100 particiones, no lo típico; la ventaja de la razón es real (1.7 veces en el RMSE medio) pero no es de ``0.96 contra 0.50''.
 
 \textbf{Extrapolación.} Entrenando con autos de hasta 15 lakhs de agencia y probando con los 28 más caros, el bosque en niveles subestima 5.8 lakhs en promedio (RMSE 8.98) y el de razón casi no tiene sesgo (RMSE 2.05, sesgo +0.30). La razón por sí sola no basta: la regresión log-razón sigue fallando (RMSE 5.35). Al quitar una variable a la vez, el año pesa más (RMSE de 0.79 a 1.54); el combustible algo; las demás casi nada.
 
 \subsubsection{Conclusión}
 
-Con siete datos básicos se estima la reventa con un error medio de unos 0.7 lakhs y un R\textsuperscript{2} de validación cruzada de 0.97, frente a 3.3 lakhs al predecir el precio medio. El hallazgo principal es de modelado: \textbf{cambiar el objetivo a la razón reventa/agencia} reduce el error a casi la mitad, lo estabiliza y, con árboles, permite estimar autos más caros que los del entrenamiento. El metodológico: \textbf{un R\textsuperscript{2} de prueba aislado es poco fiable} con 299 autos (0.962 y 0.50 son los extremos del mismo bosque). \textbf{Limitaciones}: (1) 299 autos de un solo mercado; (2) pocos ejemplos de gas natural y de tres dueños; (3) la API avisa si el año, el kilometraje o el precio de agencia salen del rango de entrenamiento; (4) solo un auto de prueba supera 15 lakhs, así que las métricas son ruidosas; (5) el precio estimado nunca supera al de agencia, que el usuario da y no se verifica.
+Con siete datos básicos se estima la reventa con un error medio de unos 0.7 lakhs y un R\textsuperscript{2} de validación cruzada de 0.97, frente a 3.3 lakhs al predecir el precio medio. El hallazgo principal es de modelado: cambiar el objetivo a la razón reventa/agencia reduce el error a casi la mitad, lo estabiliza y, con árboles, permite estimar autos más caros que los del entrenamiento. El metodológico: un R\textsuperscript{2} de prueba aislado es poco fiable con 299 autos (0.962 y 0.50 son los extremos del mismo bosque). Limitaciones: (1) 299 autos de un solo mercado; (2) pocos ejemplos de gas natural y de tres dueños; (3) la API avisa si el año, el kilometraje o el precio de agencia salen del rango de entrenamiento; (4) solo un auto de prueba supera 15 lakhs, así que las métricas son ruidosas; (5) el precio estimado nunca supera al de agencia, que el usuario da y no se verifica.
