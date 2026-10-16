@@ -11,7 +11,7 @@
 | `modelos.py`       | Registro de modelos, `RespuestaPrediccion`, `predecir_con_pipeline`, `GET /api/modelos` y `/info` |
 | `entrenamiento.py` | Métricas de regresión y clasificación, `guardar_figura`, `guardar_modelo` (joblib + metricas.json) |
 | `serie.py`         | Características de una serie de cierres (solo con datos pasados) y `recursiva`: predicción a varios días (modelos 01 y 10) |
-| `escritorio.py`    | Concede cámara y micrófono a la ventana PyWebView (WebKitGTK)                           |
+| `escritorio.py`    | Concede cámara y micrófono a la ventana PyWebView                                      |
 
 ## Invariantes
 

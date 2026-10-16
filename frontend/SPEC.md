@@ -295,7 +295,7 @@ El origen `elemento` de la intro lo lee directamente la línea de tiempo (`audio
   `onend`/`onerror` y dispara `VOZ_TERMINADA`. `callar()` cancela. Las voces cargan de forma asíncrona
   (`voiceschanged`); si aún no hay lista, se habla con `lang` en español y el motor elige.
 - **Voz masculina.** La Web Speech API no expone el género, así que `utilidades/voz.js` (`elegirVoz`, pura y
-  probada con listas de Windows, Edge y Linux) elige por nombre, en este orden:
+  probada con listas de Windows y Edge) elige por nombre, en este orden:
   1. la voz cuyo nombre coincide con `VITE_VOZ` (exacto o parcial, sin acentos ni mayúsculas);
   2. un nombre masculino conocido en español — «Jorge Online (Natural)», «Jorge», «Raul», «Pablo», «Alvaro»,
      «Dario», «Gonzalo», «Diego», «Enrique» —, priorizando es-MX/es-US/es-CR y luego es-ES;
@@ -319,7 +319,7 @@ El origen `elemento` de la intro lo lee directamente la línea de tiempo (`audio
   cae en «Microsoft Raul», local y masculina.
 - Si no hay `speechSynthesis` o no hay voz en español: el texto se muestra igual, el núcleo queda en
   `hablando` con el origen `simulada` durante `max(2 s, 70 ms × caracteres)` y luego `VOZ_TERMINADA`.
-- Verificar dentro de PyWebView (Linux WebKit2GTK y Windows WebView2); anotar aquí el resultado.
+- Verificar dentro de PyWebView (Windows WebView2); anotar aquí el resultado.
 - **No se crean endpoints nuevos** para voz sintetizada.
 
 ### Grabadora
@@ -626,8 +626,7 @@ Sin él, la intro corre en silencio.
   tipos estrictos y campos extra → 422 con `detalle` de FastAPI; sin entrenar → 503). Para regenerar los datos,
   repetir el volcado con la rama más reciente. `cliente.js` importa los mocks bajo demanda: no llegan al build.
 - Para la app de escritorio: `npm run build`. FastAPI sirve `frontend/dist` automáticamente.
-- Cámara y micrófono: en Linux los concede `backend/core/escritorio.py` (verificado). **En Windows (WebView2)
-  está sin verificar**: lo verificará el compañero (acordado el 2026-10-09); registrar el resultado aquí.
+- Cámara y micrófono: verificados en Windows (WebView2), único sistema en el que se probó el proyecto.
 - Nada de números quemados (§8), ningún formulario escrito a mano por modelo, nombres en español.
 - **Nombres descriptivos**: los CSS Modules se importan como `ESTILOS` (`import ESTILOS from './Panel.module.css'`; si un
   componente usa dos, `ESTILOS_REGISTRO`), y ninguna variable, parámetro ni función se llama con una o dos letras ni con
@@ -657,7 +656,7 @@ Existentes:
 - [x] Los 10 modelos se pueden ejecutar desde su formulario (1 punto cada uno). Verificado el 2026-10-10 contra el
       backend real de la rama `feature/modelo-02-autos-seguimiento`: los 10 `POST /predecir` respondieron 200
 - [ ] Funciona con mocks y con el backend real (modelos y voz listos; emoción real pendiente del endpoint de Azure Face)
-- [ ] Cámara y micrófono verificados en Linux y en Windows dentro de PyWebView
+- [ ] Cámara y micrófono verificados en Windows dentro de PyWebView
 
 Nuevos:
 - [x] Sin restos de la plantilla de Vite; fuentes autoalojadas (la app funciona sin internet)

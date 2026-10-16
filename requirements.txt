@@ -1,5 +1,4 @@
 # JarvisTEC-Core — requiere Python 3.12+ (numpy 2.5). Instalar con: pip install -r requirements.txt
-# Linux: crear el venv con --system-site-packages para que PyWebView use GTK/WebKit2 del sistema (ver CLAUDE.md).
 
 # Escritorio y API
 pywebview==6.2.1

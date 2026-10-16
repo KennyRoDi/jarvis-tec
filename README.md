@@ -55,7 +55,7 @@ Requisitos: **Python 3.12+** (NumPy 2.5 no corre en 3.10 ni 3.11) y Node.js 20.1
 
 ```bash
 # Backend
-python -m venv venv                      # Linux: agregar --system-site-packages (GTK/WebKit2 para PyWebView)
+python -m venv venv
 source venv/bin/activate                 # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 cp backend/.env.example backend/.env     # completar credenciales de Azure y Gemini

@@ -36,7 +36,7 @@ Leyenda: Listo = cumplido · En curso = estructura lista, falta implementar · P
 | A3. Al menos 10 algoritmos de aprendizaje automático de la lista           | `backend/features/modelo_01 … modelo_10`, cada uno con su `SPEC.md`            | En curso 10/10 |
 | A4. Conjunto de comandos asociados a los modelos (ej. JarvisTEC "tipo de cambio para mañana") | `MODELO_INFO["comandos"]` de cada modelo + catálogo en los anexos del documento | Listo |
 | A1 y A2 piden **diseñar un modelo de agente**                              | Diseño PEAS y tipo de agente en el documento → [docs_latex](../docs_latex/SPEC.md) | Listo |
-| Cámara y micrófono dentro de la app de escritorio                          | `core/escritorio.py` concede `getUserMedia` en Linux (verificado con webcam y micrófono reales). Windows: lo verifica el compañero | En curso |
+| Cámara y micrófono dentro de la app de escritorio                          | Cámara y micrófono verificados en Windows (único sistema probado) | Listo |
 
 ## Notas para la primera entrega
 

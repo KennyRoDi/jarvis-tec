@@ -21,7 +21,7 @@ Los 10 modelos están terminados y fusionados en `main`. **Antes de seguir, leer
    después (`entrenar()` pura + prueba `reproduce`, `Entrada` estricta, `core.fuera_de_rango` y control de mutaciones; en el 03 se quitó
    `SVC(probability=True)`). `serie.py` (antes copiado en los modelos 01 y 10) vive ahora en `core/serie.py` (PR #16, `feature/cierre-pendientes-modelos`).
 4. La voz (PR #22), la interfaz (PR #21) y el documento LaTeX (PR #24) están fusionados en `main`. La emoción (Azure Face + Gemini, PR #23) se fusionó sobre una rama ya
-   fusionada y no llegó a `main`; se trajo en `fix/traer-vision-facial`. Pendiente: probar la emoción con credenciales reales, verificar cámara y micrófono en Windows, compilar el documento en Overleaf y agregar las capturas de la interfaz y del error de Azure al pedir `emotion`; ver `specs/alcance_spec.md`.
+   fusionada y no llegó a `main`; se trajo en `fix/traer-vision-facial`. Probados con credenciales válidas la voz y la emoción, y cámara y micrófono en Windows. Pendiente: compilar el documento en Overleaf y agregar las capturas de la interfaz y del error de Azure al pedir `emotion`; ver `specs/alcance_spec.md`.
 
 **Procedimiento por modelo** (el que se siguió en 08–05):
 1. Explorar los datos: duplicados, nulos, fuga de información, si faltan valores que predicen el objetivo.
@@ -108,8 +108,7 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
 | Frontend sin intro         | `VITE_SALTAR_INTRO=true npm run dev` (en PowerShell: `$env:VITE_SALTAR_INTRO="true"; npm run dev`) |
 | Voz de JARVIS              | `VITE_VOZ="Raul"`, `VITE_VOZ_TONO=0.85`, `VITE_VOZ_VELOCIDAD=1.0` (en `frontend/.env.local`; la consola de desarrollo lista las voces) |
 
-**Linux:** si se lanza desde la terminal del VS Code instalado por snap, GTK falla por bibliotecas de snap: usar una terminal normal. PyWebView usa GTK/WebKit2 del sistema (`python3-gi`, `gir1.2-webkit2-4.1`); crear el venv con
-`python3 -m venv --system-site-packages venv`. **Windows:** usa Edge WebView2, no requiere nada extra.
+**Windows:** PyWebView usa Edge WebView2, no requiere nada extra. El proyecto se probó únicamente en Windows.
 
 ## Orden de desarrollo de los modelos
 
@@ -263,7 +262,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 |------------------------------|------------------------------------------------------------------------|
 | Contrato API                 | v0.1 (`specs/api_rest_spec.md`)                                        |
 | Ventana PyWebView + FastAPI  | Listo `backend/main.py` (UI de prueba en `backend/ui_prueba/`)            |
-| Cámara/micrófono en la ventana | Listo Linux (`core/escritorio.py`, verificado) · Pendiente Windows: lo verifica el compañero |
+| Cámara/micrófono en la ventana | Listo, verificado en Windows |
 | Registro automático features | Listo                                                                     |
 | Modelo 02 autos              | Listo entrenado (RF sobre la razón reventa/agencia; R² prueba 0.954 / CV 0.971); usable desde la interfaz |
 | Modelo 08 grasa corporal     | Listo entrenado (Lasso, R² prueba 0.557 / CV 0.695); usable desde la interfaz |
@@ -278,7 +277,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Voz a texto (Azure Speech)   | Listo REST de audio corto, `es-CR`, webm → WAV con ffmpeg (fusionado en `main`, PR #22) |
 | Emociones                    | Listo Azure Face detecta el rostro y Gemini clasifica la emoción del recorte (Cloud Vision exige prepago, 2026-10-12); sin `AZURE_FACE_*` o `GEMINI_API_KEY` responde 501. Se tomó la decisión de usar una solución con Gemini; la justificación está en el documento (`docs_latex/SPEC.md`) |
 | Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
-| Interfaz Jarvis (React)      | En curso: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Pendiente probar la emoción con credenciales reales y verificar en Windows (`frontend/SPEC.md`) |
+| Interfaz Jarvis (React)      | Listo: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Probada con credenciales válidas y verificada en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
 
 ## Documentación científica
