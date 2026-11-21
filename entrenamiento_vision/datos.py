@@ -1,0 +1,80 @@
+"""Fuentes de imágenes para el entrenamiento (V-02): el conjunto propio (manifiesto de V-01) y FER-2013 (solo desarrollo).
+
+Cada fuente devuelve una lista de `Muestra` con su partición ya fijada; `train.py` no decide particiones.
+"""
+import random
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+from PIL import Image
+
+import particionar
+
+CLASES = particionar.CLASES
+PARTICIONES = particionar.PARTICIONES
+CARPETA = Path(__file__).resolve().parent
+FER2013 = CARPETA / "datos" / "desarrollo" / "fer2013"
+# FER-2013 (Kaggle msambare/fer2013) → clases propias; angry, disgust y fear no se usan.
+MAPEO_FER = {"happy": "felicidad", "sad": "tristeza", "surprise": "sorpresa", "neutral": "neutral"}
+
+
+@dataclass(frozen=True)
+class Muestra:
+    ruta: Path
+    clase: str
+    particion: str
+    persona: str | None = None  # None en FER-2013: no se sabe quién aparece en cada imagen
+
+    @property
+    def etiqueta(self) -> int:
+        return CLASES.index(self.clase)
+
+
+def desde_manifiesto(filas: list[dict] | None = None, crudos: Path | None = None) -> list[Muestra]:
+    """Conjunto propio: la partición por persona del manifiesto (V-01), verificado antes de usarlo."""
+    filas = particionar.leer() if filas is None else filas
+    errores = particionar.verificar(filas)
+    if errores:
+        raise particionar.ErrorDatos("El manifiesto no cumple el SPEC: " + "; ".join(errores))
+    crudos = crudos or particionar.CRUDOS
+    return [Muestra(crudos / fila["ruta"], fila["clase"], fila["particion"], fila["persona"]) for fila in filas]
+
+
+def _imagenes(carpeta: Path) -> list[Path]:
+    return sorted(ruta for ruta in carpeta.glob("*") if ruta.suffix.lower() in {".jpg", ".jpeg", ".png"})
+
+
+def desde_fer2013(raiz: Path = FER2013, por_clase: int | None = 500, por_clase_prueba: int | None = 200,
+                  proporcion_validacion: float = 0.15, semilla: int = particionar.SEMILLA) -> list[Muestra]:
+    """FER-2013 para **desarrollo**: `train/` se divide en entrenamiento y validación estratificados al azar (no hay
+    personas, así que no puede partirse por persona) y `test/` es la prueba. `por_clase` limita las imágenes por clase
+    para que una corrida en CPU sea corta (`None` = todas)."""
+    if not (raiz / "train").is_dir():
+        raise FileNotFoundError(f"No está FER-2013 en {raiz} (ver SPEC.md, 'Datos de desarrollo').")
+    azar = random.Random(semilla)
+    muestras = []
+    for carpeta_fer, clase in MAPEO_FER.items():
+        entrenamiento = _imagenes(raiz / "train" / carpeta_fer)
+        azar.shuffle(entrenamiento)
+        entrenamiento = entrenamiento[:por_clase] if por_clase else entrenamiento
+        corte = round(len(entrenamiento) * proporcion_validacion)
+        muestras += [Muestra(ruta, clase, "validacion") for ruta in entrenamiento[:corte]]
+        muestras += [Muestra(ruta, clase, "entrenamiento") for ruta in entrenamiento[corte:]]
+        prueba = _imagenes(raiz / "test" / carpeta_fer)
+        azar.shuffle(prueba)
+        muestras += [Muestra(ruta, clase, "prueba") for ruta in (prueba[:por_clase_prueba] if por_clase_prueba else prueba)]
+    return muestras
+
+
+def por_particion(muestras: list[Muestra]) -> dict[str, list[Muestra]]:
+    grupos = defaultdict(list)
+    for muestra in muestras:
+        grupos[muestra.particion].append(muestra)
+    return {particion: grupos[particion] for particion in PARTICIONES}
+
+
+def abrir(ruta: Path) -> Image.Image:
+    """RGB siempre (FER-2013 es gris de 48×48; las capturas propias son JPEG a color)."""
+    with Image.open(ruta) as imagen:
+        return imagen.convert("RGB")

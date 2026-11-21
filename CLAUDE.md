@@ -17,8 +17,9 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
 - Entrenamiento fuera de `backend/`: `entrenamiento_vision/` y `entrenamiento_voz/` (cada uno con `SPEC.md` y `DATASET.md`).
   La app solo carga archivos ONNX desde `backend/features/<feature>/modelos/` (no versionados: se publican en el Release).
 - **Reparto:** krd es **Dev 1 (visión)** (decidido el 2026-11-21: visión necesita menos GPU en Colab que el CTC). El otro
-  desarrollador es Dev 2 (voz e integración). Estado de Dev 1: **V-01 en curso** en `feature/v01-dataset-vision`
-  (apilada sobre `feature/etapa2-base`, PR #34).
+  desarrollador es Dev 2 (voz e integración). Estado de Dev 1: V-01 herramientas listas (PR #35; faltan las capturas reales);
+  **V-02 pipeline listo** en `feature/v02-pipeline-vision` (desarrollado con FER-2013, que no se entrega). Entorno de
+  entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
 - Las lecciones de la Etapa 1 siguen valiendo: partición sin fuga (aquí **por persona**), selección solo con validación,
   prueba una vez, rangos con varias semillas, medir antes de afirmar.
 

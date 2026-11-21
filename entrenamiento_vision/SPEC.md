@@ -20,7 +20,11 @@ entrenamiento_vision/
   test_datos.py           fuga por persona y por hash, mínimo de imágenes, clases por partición (CI)
   datos/personas.csv      persona,fecha_consentimiento (identificadores anónimos, versionado)
   datos/particion_personas.csv  opcional: persona,particion fijadas a mano
-  train.py                --arquitectura mobilenet_v3|efficientnet_b0; entrenar() pura + escritura aparte (V-02)
+  datos.py                fuentes: manifiesto propio (verificado) y FER-2013 de desarrollo (V-02, listo)
+  modelos.py              MobileNetV3-Large / EfficientNet-B0 con la última capa nueva; congelado en dos fases (V-02, listo)
+  train.py                experimento() pura + guardar(); selección con validación, prueba una vez, latencia,
+                          validación dejando fuera una persona (--por-persona) (V-02, listo)
+  test_train.py           pruebas con imágenes sintéticas y modelos sin preentrenar (necesitan torch)
   exportar.py             ONNX + clases.json + preproceso.json + metricas.json (V-03)
   notebook.ipynb          versión de Colab autocontenida, como en la Etapa 1
   datos/crudos/           imágenes originales (no versionadas; .gitignore) → se publican en el Release
@@ -55,6 +59,33 @@ V-02 mientras se capturan los datos propios: 48×48 en gris, sin identificador d
 y con licencia dudosa para redistribuir. Mapeo: happy→felicidad, sad→tristeza, surprise→sorpresa, neutral→neutral.
 Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -d msambare/fer2013 -p entrenamiento_vision/datos/desarrollo/fer2013 --unzip`.
 
+## Pipeline de entrenamiento (V-02)
+
+- **Entorno:** `python3 -m venv venv-vision` y `requirements.txt` (torch para CPU en local; en Colab ya viene con CUDA).
+  Pruebas: `venv-vision/bin/python -m pytest -q entrenamiento_vision` (la CI de la app no instala torch: omite `test_train.py`).
+- **Fine-tuning en dos fases** (`modelos.py`): (1) cabeza nueva con la base congelada, `lr=1e-3`, 3 épocas; (2) los últimos
+  3 bloques de `features` descongelados, `lr=1e-4`, hasta 6 épocas con parada tras 3 sin mejorar. AdamW y entropía cruzada.
+- **Aumento** solo en entrenamiento: recorte 80–100 %, espejo horizontal, rotación ±10°, brillo, contraste y saturación.
+- **Selección:** la época con mayor F1 macro de validación; la prueba se evalúa una sola vez con esos pesos (una prueba
+  comprueba que cambiar las imágenes de prueba no altera el entrenamiento).
+- **Salidas** en `salidas/<fuente>/<arquitectura>/` (no versionadas): `modelo.pt`, `metricas.json` (historial, validación,
+  prueba por clase, matriz de confusión, ms por imagen en torch), `curvas.png`, `matriz_confusion.png`.
+- `--por-persona` (solo datos propios): reentrena dejando fuera cada persona con las épocas elegidas y reporta mínimo,
+  mediana y máximo del F1 macro.
+- Uso: `python entrenamiento_vision/train.py --fuente fer2013|propio --arquitectura mobilenet_v3|efficientnet_b0 [--dispositivo cuda]`.
+- **FER-2013 es solo de desarrollo** (ver arriba): sus `metricas.json` llevan una `advertencia` y no van al paper.
+- **BatchNorm congeladas en modo evaluación** (`modelos.modo_entrenamiento`): con la base congelada, `model.train()` seguía
+  actualizando las estadísticas de BatchNorm con imágenes muy distintas a ImageNet. Medido en FER-2013 (200 por clase,
+  2 + 2 épocas, CPU, **una sola semilla**), F1 macro de validación tras la 1.ª época de cabeza y F1 macro de prueba:
+
+  | Arquitectura | Sin corrección | Con corrección |
+  |---|---|---|
+  | MobileNetV3-Large | 0.137 · 0.436 | 0.400 · 0.584 |
+  | EfficientNet-B0 | 0.226 · 0.513 | 0.422 · 0.565 |
+
+  Son cifras de desarrollo para validar el pipeline, no para comparar las arquitecturas (V-04 lo hará con los datos
+  propios y varias semillas). Latencia en torch CPU de esta máquina: 11.7 y 17.7 ms por imagen.
+
 ## Cómo completar V-01
 
 1. Imprimir `CONSENTIMIENTO.md`, firmarlo y registrar `pNN,AAAA-MM-DD` en `datos/personas.csv`.
@@ -67,7 +98,8 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
 
 - [ ] ≥ 200 imágenes, ≥ 2 clases (objetivo: ~300 en 4 clases), `DATASET.md` completo
 - [x] Prueba automática: ninguna persona ni hash aparece en dos particiones (`test_datos.py`, en la CI)
-- [ ] Dos arquitecturas con la misma partición y semillas; accuracy, matriz de confusión y P/R/F1 por clase
-- [ ] Estrategia de fine-tuning justificada (capas congeladas, tasa de aprendizaje, aumento)
+- [x] Pipeline con dos arquitecturas, misma partición y semillas; accuracy, matriz de confusión y P/R/F1 por clase (V-02, probado con FER-2013)
+- [ ] Las dos arquitecturas entrenadas con el conjunto propio (V-03, V-04)
+- [x] Estrategia de fine-tuning definida (capas congeladas, tasa de aprendizaje, aumento); falta justificarla con resultados en `analisis.md`
 - [ ] Exportación ONNX que carga `ClasificadorPropio` (V-05) y mismo resultado que PyTorch (tolerancia 1e-4)
 - [ ] ≥ 1 video propio clasificado a ≥ 5 FPS en el equipo de la demo
