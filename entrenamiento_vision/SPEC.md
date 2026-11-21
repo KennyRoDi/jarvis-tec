@@ -48,6 +48,13 @@ entrenamiento_vision/
 - El video de prueba (V-06) es de una persona o escena que **no** está en el entrenamiento.
 - Medir `ms_por_imagen` en el equipo de la demo (ONNX Runtime en CPU), no en Colab.
 
+## Datos de desarrollo (no se entregan)
+
+`datos/desarrollo/fer2013/` (Kaggle `msambare/fer2013`, ignorado en git) sirve **solo** para desarrollar el pipeline de
+V-02 mientras se capturan los datos propios: 48×48 en gris, sin identificador de persona (no permite partir por persona)
+y con licencia dudosa para redistribuir. Mapeo: happy→felicidad, sad→tristeza, surprise→sorpresa, neutral→neutral.
+Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -d msambare/fer2013 -p entrenamiento_vision/datos/desarrollo/fer2013 --unzip`.
+
 ## Cómo completar V-01
 
 1. Imprimir `CONSENTIMIENTO.md`, firmarlo y registrar `pNN,AAAA-MM-DD` en `datos/personas.csv`.
