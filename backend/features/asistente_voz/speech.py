@@ -1,8 +1,8 @@
-"""Voz a texto con Azure AI Speech, REST de audio corto (Dev B). Ver SPEC.md, "Proveedor".
+"""Voz a texto con Azure AI Speech, REST de audio corto, y conversión de audio. Ver SPEC.md, "Proveedor".
 
-Requisitos: AZURE_SPEECH_KEY y AZURE_SPEECH_REGION en backend/.env (los carga core.config).
-Azure recibe WAV PCM 16 kHz mono u OGG/Opus; el webm de MediaRecorder (y cualquier otro WAV) se convierte
-antes con el ffmpeg que trae imageio-ffmpeg.
+Requisitos de Azure: AZURE_SPEECH_KEY y AZURE_SPEECH_REGION en backend/.env (los carga core.config).
+Todo audio se convierte antes a WAV PCM 16 kHz mono (`a_wav_16k_mono`, con el ffmpeg de imageio-ffmpeg): es lo que
+reciben Azure y el modelo propio (proveedores.py).
 """
 import io
 import os
@@ -18,7 +18,6 @@ from core.errores import ApiError
 URL = "https://{region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1"
 LIMITE_SEGUNDOS = 15
 TIPO_WAV = "audio/wav; codecs=audio/pcm; samplerate=16000"
-TIPO_OGG = "audio/ogg; codecs=opus"
 SIN_RESULTADO = ("NoMatch", "InitialSilenceTimeout", "BabbleTimeout")
 
 
@@ -41,22 +40,34 @@ def es_wav_16k_mono(contenido: bytes) -> bool:
 
 def a_wav_16k(contenido: bytes) -> bytes:
     """Convierte cualquier audio que ffmpeg entienda (webm/Opus, WAV a otra frecuencia…) a WAV PCM 16 kHz mono."""
+    # PCM crudo y cabecera escrita aquí: el WAV que ffmpeg escribe a un pipe declara un tamaño ficticio (0xFFFFFFFF)
+    # y su duración no se puede leer.
     orden = [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-i", "pipe:0",
-             "-ac", "1", "-ar", "16000", "-sample_fmt", "s16", "-f", "wav", "pipe:1"]
+             "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1"]
     try:
         salida = subprocess.run(orden, input=contenido, capture_output=True, timeout=LIMITE_SEGUNDOS, check=True)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         raise ApiError(400, "SOLICITUD_INVALIDA", "No se pudo leer el audio recibido.") from error
-    return salida.stdout
+    wav = io.BytesIO()
+    with wave.open(wav, "wb") as archivo_wav:
+        archivo_wav.setnchannels(1)
+        archivo_wav.setsampwidth(2)
+        archivo_wav.setframerate(16000)
+        archivo_wav.writeframes(salida.stdout)
+    return wav.getvalue()
 
 
-def preparar(contenido: bytes, tipo: str) -> tuple[bytes, str]:
-    """Audio y Content-Type que se envían a Azure según el tipo recibido."""
-    if tipo == "audio/ogg":
-        return contenido, TIPO_OGG
-    if tipo != "audio/webm" and es_wav_16k_mono(contenido):
-        return contenido, TIPO_WAV
-    return a_wav_16k(contenido), TIPO_WAV
+def a_wav_16k_mono(contenido: bytes, tipo: str) -> bytes:
+    """Audio recibido → WAV PCM 16 kHz mono (lo que reciben todos los proveedores, §4). Un WAV que ya lo es pasa tal cual."""
+    if tipo not in ("audio/webm", "audio/ogg") and es_wav_16k_mono(contenido):
+        return contenido
+    return a_wav_16k(contenido)
+
+
+def duracion_wav(wav: bytes) -> float:
+    """Duración en segundos de un WAV PCM."""
+    with wave.open(io.BytesIO(wav)) as archivo_wav:
+        return archivo_wav.getnframes() / archivo_wav.getframerate()
 
 
 def cliente_http() -> httpx.Client:
@@ -64,17 +75,16 @@ def cliente_http() -> httpx.Client:
     return httpx.Client(timeout=LIMITE_SEGUNDOS)
 
 
-def transcribir_audio(contenido: bytes, tipo: str, idioma: str) -> dict:
-    """Devuelve {"texto", "confianza", "idioma"} según specs/api_rest_spec.md §4."""
+def transcribir_wav(wav: bytes, idioma: str) -> tuple[str, float]:
+    """Transcribe un WAV PCM 16 kHz mono con Azure Speech. Devuelve `(texto, confianza)`; `("", 0.0)` si no entendió."""
     clave, region = _credenciales()
-    audio, tipo_azure = preparar(contenido, tipo)
     try:
         with cliente_http() as http:
             respuesta = http.post(
                 URL.format(region=region),
                 params={"language": idioma, "format": "detailed"},
-                headers={"Ocp-Apim-Subscription-Key": clave, "Content-Type": tipo_azure, "Accept": "application/json"},
-                content=audio,
+                headers={"Ocp-Apim-Subscription-Key": clave, "Content-Type": TIPO_WAV, "Accept": "application/json"},
+                content=wav,
             )
     except httpx.TimeoutException as error:
         raise ApiError(502, "SERVICIO_EXTERNO", "Azure Speech no respondió a tiempo.") from error
@@ -87,9 +97,9 @@ def transcribir_audio(contenido: bytes, tipo: str, idioma: str) -> dict:
     cuerpo = respuesta.json()
     estado = cuerpo.get("RecognitionStatus")
     if estado in SIN_RESULTADO:
-        return {"texto": "", "confianza": 0.0, "idioma": idioma}
+        return "", 0.0
     if estado != "Success" or not cuerpo.get("NBest"):
         raise ApiError(502, "SERVICIO_EXTERNO", f"Azure Speech no pudo transcribir el audio ({estado}).",
                        {"proveedor": "azure_speech", "estado": estado})
     mejor = cuerpo["NBest"][0]
-    return {"texto": mejor.get("Display", "").strip(), "confianza": round(float(mejor.get("Confidence", 0.0)), 4), "idioma": idioma}
+    return mejor.get("Display", "").strip(), round(float(mejor.get("Confidence", 0.0)), 4)

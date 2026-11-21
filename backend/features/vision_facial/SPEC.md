@@ -62,3 +62,22 @@ Tipo: agente reflejo simple (percepción → clasificación), cuyo resultado usa
 - [x] Una foto sin rostros devuelve `cantidad: 0` (y no se llama a Gemini)
 - [x] Formato inválido → 415; imagen vacía → 400 (`test_vision.py`)
 - [x] Gemini simulado: 1 rostro, 4 rostros, respuesta incompleta o fuera de rango, 429 → 502 con `motivo: "cuota"`; sin claves → 501
+
+## Etapa 2: clasificador propio (Dev 1)
+
+Contrato v0.2 (`specs/api_rest_spec.md` §1.3, §1.4 y §5). Plan y tareas: `specs/etapa2/backlog.md` (V-01 a V-08).
+
+- **Proveedores** (`proveedores.py`, `PROVEEDOR_VISION`): `azure_gemini` (por defecto mientras no existan los modelos
+  propios; solo atiende `/emocion`), `propio` (YuNet + clasificadores ONNX en `modelos/<nombre>/`: `modelo.onnx`,
+  `clases.json`, `preproceso.json`, `metricas.json`; los `.onnx` no se versionan) y `mock`.
+- Clases propias: `felicidad`, `tristeza`, `sorpresa`, `neutral`; en `/emocion` las otras 4 claves valen 0.
+- `clasificado` en cada rostro: `false` si el proveedor no lo clasificó (4.º rostro o respuesta incompleta de Gemini).
+- Endpoints `def` (no `async def`); límites de 10 MB por imagen y 100 MB por video (413); primeros bytes validados (400).
+- Endpoints nuevos: `POST /clasificar`, `POST /video`, `GET /modelos`. El predeterminado es el disponible con mayor F1 macro.
+
+### Criterios de aceptación (Etapa 2)
+
+- [x] Proveedores `mock` y `propio` (503 sin modelos) y catálogo desde disco probados en `test_proveedores_vision.py`
+- [x] `clasificado` probado con respuesta incompleta de Gemini y con 4 rostros (`test_vision.py`)
+- [ ] `ClasificadorPropio.clasificar` y `AnalizadorPropio` con YuNet + ONNX (V-05)
+- [ ] `clasificar_video` con OpenCV a ≥ 5 FPS en el equipo de la demo (V-06)

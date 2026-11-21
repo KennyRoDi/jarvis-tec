@@ -136,7 +136,8 @@ def test_un_rostro(cliente, servicios):
 
 def test_cero_rostros_no_llama_a_gemini(cliente, servicios):
     servicios.rostros = []
-    assert enviar(cliente).json() == {"cantidad": 0, "rostros": []}
+    cuerpo = enviar(cliente).json()
+    assert (cuerpo["cantidad"], cuerpo["rostros"], cuerpo["proveedor"]) == (0, [], "azure_gemini")
     assert servicios.gemini.solicitudes == []
 
 
@@ -160,6 +161,16 @@ def test_respuesta_incompleta_o_fuera_de_rango(cliente, servicios):
     assert rostros[0]["puntajes"]["neutral"] == 0.0
     assert rostros[1]["emocion_dominante"] == "neutral"
     assert rostros[1]["puntajes"]["neutral"] == 1.0
+    # El primero sí lo clasificó Gemini; el segundo no (falta en la respuesta): no debe tomarse como observado
+    assert [rostro["clasificado"] for rostro in rostros] == [True, False]
+
+
+def test_del_cuarto_rostro_en_adelante_no_se_clasifica(cliente, servicios):
+    servicios.rostros = [{"x": izquierda, "y": 50, "ancho": 60, "alto": 60} for izquierda in (10, 100, 200, 300)]
+    servicios.gemini.respuesta = [{"tristeza": 0.9}] * 3
+    rostros = enviar(cliente).json()["rostros"]
+    assert [rostro["clasificado"] for rostro in rostros] == [True, True, True, False]
+    assert [rostro["emocion_dominante"] for rostro in rostros] == ["tristeza"] * 3 + ["neutral"]
 
 
 def test_respuesta_ilegible_es_502(cliente, servicios, assert_error):

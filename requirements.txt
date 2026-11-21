@@ -6,6 +6,7 @@ fastapi==0.142.2
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32
 python-dotenv==1.2.4
+httpx==0.28.1  # cliente HTTP de Azure Speech (y de TestClient)
 
 # Machine Learning
 scikit-learn==1.9.1
@@ -17,11 +18,11 @@ seaborn==0.13.2
 
 # Servicios cloud
 azure-cognitiveservices-vision-face==0.6.1
+msrest==0.7.1  # autenticación del SDK de Azure Face (se importa directo en azure_face.py)
 imageio-ffmpeg==0.6.0  # ffmpeg para convertir el webm del navegador a WAV (voz a texto)
 google-genai==2.29.0  # API de Gemini: emoción sobre el recorte del rostro
 pillow==12.3.0  # recorte de los rostros
 
 # Pruebas
 pytest==9.1.1
-httpx==0.28.1
 nbformat==5.11.1  # valida los notebooks de Colab (regenerarlos además necesita nbclient e ipykernel)

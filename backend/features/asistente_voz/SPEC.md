@@ -89,3 +89,23 @@ Describir con PEAS (Russell & Norvig):
 - [x] Formato inválido → 415; audio vacío → 400; emoción desconocida → 422
 - [x] Las 4 pruebas anteriores están en `test_asistente.py`, más Azure simulado (éxito, `NoMatch`, 401 → 502,
       conversión de webm) y sin credenciales → 501
+
+## Etapa 2: modelo CTC propio (Dev 2)
+
+Contrato v0.2 (`specs/api_rest_spec.md` §1.3, §1.4 y §4). Plan y tareas: `specs/etapa2/backlog.md` (A-01 a A-06).
+
+- **Proveedores** (`proveedores.py`, `PROVEEDOR_VOZ`): `azure` (por defecto mientras no exista el modelo propio),
+  `propio` (modelo CTC en `modelos/ctc/`: `modelo.onnx`, `vocabulario.json`, `featurizador.json`, `metricas.json`;
+  los `.onnx` no se versionan) y `mock`. Todos reciben WAV PCM 16 kHz mono: el router convierte antes (`speech.a_wav_16k_mono`).
+- El endpoint es `def` (no `async def`) para no bloquear la API mientras ffmpeg o el proveedor trabajan.
+- Límites: 5 MB y 15 s (413); los primeros bytes deben corresponder al tipo declarado (400).
+- `GET /api/voz/info` informa el proveedor activo y el WER/CER de validación del modelo propio.
+- Otras tareas del modelo propio (opcionales, en el backlog): corrección contra los comandos (A-04) y palabra de activación (A-06).
+
+### Criterios de aceptación (Etapa 2)
+
+- [x] Proveedores intercambiables con `mock` y `propio` (503 sin modelo) probados en `test_proveedores_voz.py`
+- [x] `proveedor`, `duracion_s` y `latencia_ms` en la respuesta; límites de 5 MB y 15 s probados en el borde
+- [x] `GET /api/voz/info` con y sin `metricas.json`
+- [ ] `TranscriptorPropio` transcribe con el modelo ONNX (A-05) en < 5 s en el equipo de la demo
+- [ ] Coincidencia aproximada de comandos con métrica de intención (A-04)
