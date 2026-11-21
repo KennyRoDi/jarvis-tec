@@ -28,6 +28,9 @@ entrenamiento_vision/
   exportar.py             ONNX + clases.json + preproceso.json + metricas.json; paridad PyTorch–ONNX ≤ 1e-4 y
                           ms_por_imagen con ONNX Runtime CPU (V-03, listo; falta correrlo con los datos propios)
   test_exportar.py        contrato, paridad con lote dinámico, preproceso = transformación de evaluación
+  comparar.py             comparación justa de los dos modelos: tabla (por clase, por persona, ms ONNX), McNemar
+                          exacto y ≥ 5 errores con imagen (errores.png + errores.md) (V-04, listo; falta con datos propios)
+  test_comparar.py        justicia, McNemar con valores conocidos, selección de errores (sin torch: corre en la CI)
   notebook.ipynb          versión de Colab de V-02, autocontenida (listo; se regenera con herramientas/notebooks/vision_v02.py)
   test_notebook.py        notebook válido, ejecutado, sin importar del repo y con los hiperparámetros de train.py (CI)
   datos/crudos/           imágenes originales (no versionadas; .gitignore) → se publican en el Release
@@ -130,3 +133,15 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
 (carga del ONNX, latencia, FPS) mientras faltan las capturas; **no se versionan ni van al paper ni al Release**.
 Medido en la máquina de desarrollo (Linux, CPU): MobileNetV3 3.23 ms/imagen, EfficientNet-B0 7.02 ms/imagen
 (diferencia con PyTorch 3.0e-6 y 1.8e-6). La cifra del paper se mide en el equipo de la demo.
+
+## Comparación (V-04)
+
+`comparar.py --fuente <fuente>` lee `salidas/<fuente>/{mobilenet_v3,efficientnet_b0}/metricas.json` y falla si la
+comparación no es justa: otra fuente, otra configuración (salvo dispositivo y trabajadores), otro número de imágenes,
+otras imágenes de prueba o en otro orden, u otras personas en la validación por persona. `train.py` guarda en
+`prueba.predicciones` la clase predicha y la confianza de cada imagen, que alimentan:
+
+- **McNemar exacto** (binomial bilateral) sobre las imágenes en que los modelos discrepan: con pocas imágenes de prueba,
+  una diferencia de accuracy de unos puntos suele no ser significativa; no se afirma que un modelo es mejor sin él.
+- **Errores:** primero los que fallan ambos y con más confianza; luego un ejemplo por cada par (real, predicha) antes de
+  repetir. `errores.md` deja la columna "Posible causa" para el análisis manual (iluminación, pose, expresión ambigua…).
