@@ -25,7 +25,9 @@ entrenamiento_vision/
   train.py                experimento() pura + guardar(); selección con validación, prueba una vez, latencia,
                           validación dejando fuera una persona (--por-persona) (V-02, listo)
   test_train.py           pruebas con imágenes sintéticas y modelos sin preentrenar (necesitan torch)
-  exportar.py             ONNX + clases.json + preproceso.json + metricas.json (V-03)
+  exportar.py             ONNX + clases.json + preproceso.json + metricas.json; paridad PyTorch–ONNX ≤ 1e-4 y
+                          ms_por_imagen con ONNX Runtime CPU (V-03, listo; falta correrlo con los datos propios)
+  test_exportar.py        contrato, paridad con lote dinámico, preproceso = transformación de evaluación
   notebook.ipynb          versión de Colab de V-02, autocontenida (listo; se regenera con herramientas/notebooks/vision_v02.py)
   test_notebook.py        notebook válido, ejecutado, sin importar del repo y con los hiperparámetros de train.py (CI)
   datos/crudos/           imágenes originales (no versionadas; .gitignore) → se publican en el Release
@@ -118,4 +120,13 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
 - [ ] Las dos arquitecturas entrenadas con el conjunto propio (V-03, V-04)
 - [x] Estrategia de fine-tuning definida (capas congeladas, tasa de aprendizaje, aumento); falta justificarla con resultados en `analisis.md`
 - [ ] Exportación ONNX que carga `ClasificadorPropio` (V-05) y mismo resultado que PyTorch (tolerancia 1e-4)
+  (exportación y paridad listas en `exportar.py`; la carga en la app es V-05)
 - [ ] ≥ 1 video propio clasificado a ≥ 5 FPS en el equipo de la demo
+
+## Modelos provisionales (FER-2013, solo desarrollo)
+
+`python entrenamiento_vision/exportar.py --fuente fer2013 --arquitectura <arq>` escribe
+`modelos/<arq>_fer2013_desarrollo/` con la `advertencia` en su `metricas.json`. Sirven para desarrollar V-05 y V-06
+(carga del ONNX, latencia, FPS) mientras faltan las capturas; **no se versionan ni van al paper ni al Release**.
+Medido en la máquina de desarrollo (Linux, CPU): MobileNetV3 3.23 ms/imagen, EfficientNet-B0 7.02 ms/imagen
+(diferencia con PyTorch 3.0e-6 y 1.8e-6). La cifra del paper se mide en el equipo de la demo.
