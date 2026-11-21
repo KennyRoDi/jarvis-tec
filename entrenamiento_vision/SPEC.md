@@ -14,8 +14,12 @@ entrenamiento_vision/
   SPEC.md                 este archivo
   DATASET.md              documentación del conjunto (plantilla lista para llenar)
   requirements.txt        dependencias de entrenamiento con versión fija (torch, torchvision, onnx…) — V-02
-  capturar.py             herramienta de captura con consentimiento (V-01)
-  particionar.py          manifiesto.csv con hash, persona, clase y partición (V-01)
+  CONSENTIMIENTO.md       formulario a imprimir y firmar (se guarda fuera del repo)
+  capturar.py             captura con la webcam, solo de personas en datos/personas.csv (V-01, listo)
+  particionar.py          manifiesto.csv con hash, persona, clase y partición; --verificar (V-01, listo)
+  test_datos.py           fuga por persona y por hash, mínimo de imágenes, clases por partición (CI)
+  datos/personas.csv      persona,fecha_consentimiento (identificadores anónimos, versionado)
+  datos/particion_personas.csv  opcional: persona,particion fijadas a mano
   train.py                --arquitectura mobilenet_v3|efficientnet_b0; entrenar() pura + escritura aparte (V-02)
   exportar.py             ONNX + clases.json + preproceso.json + metricas.json (V-03)
   notebook.ipynb          versión de Colab autocontenida, como en la Etapa 1
@@ -44,10 +48,18 @@ entrenamiento_vision/
 - El video de prueba (V-06) es de una persona o escena que **no** está en el entrenamiento.
 - Medir `ms_por_imagen` en el equipo de la demo (ONNX Runtime en CPU), no en Colab.
 
+## Cómo completar V-01
+
+1. Imprimir `CONSENTIMIENTO.md`, firmarlo y registrar `pNN,AAAA-MM-DD` en `datos/personas.csv`.
+2. `pip install -r entrenamiento_vision/requirements.txt` y `python entrenamiento_vision/capturar.py --persona pNN`
+   (varias sesiones cortas con luz y fondo distintos; objetivo ≥ 6 personas y ~75 imágenes por clase en total).
+3. `python entrenamiento_vision/particionar.py`: escribe `datos/manifiesto.csv`, imprime la tabla para `DATASET.md`
+   y falla si hay fuga o faltan imágenes. Versionar el manifiesto; las imágenes van al Release.
+
 ## Criterios de aceptación
 
 - [ ] ≥ 200 imágenes, ≥ 2 clases (objetivo: ~300 en 4 clases), `DATASET.md` completo
-- [ ] Prueba automática: ninguna persona ni hash aparece en dos particiones
+- [x] Prueba automática: ninguna persona ni hash aparece en dos particiones (`test_datos.py`, en la CI)
 - [ ] Dos arquitecturas con la misma partición y semillas; accuracy, matriz de confusión y P/R/F1 por clase
 - [ ] Estrategia de fine-tuning justificada (capas congeladas, tasa de aprendizaje, aumento)
 - [ ] Exportación ONNX que carga `ClasificadorPropio` (V-05) y mismo resultado que PyTorch (tolerancia 1e-4)

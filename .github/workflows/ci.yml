@@ -23,10 +23,12 @@ jobs:
       - name: Dependencias
         run: pip install -r requirements.txt ruff
       - name: Lint (ruff.toml)
-        run: ruff check backend herramientas
+        run: ruff check backend herramientas entrenamiento_vision
       - name: Pruebas (sin credenciales de nube; las de integración se omiten solas)
         working-directory: backend
         run: pytest -q
+      - name: Datos de visión (manifiesto sin fuga, V-01)
+        run: python -m pytest -q entrenamiento_vision
 
   frontend:
     runs-on: ubuntu-latest
