@@ -163,6 +163,27 @@ def test_experimento_y_guardar(propio, config, tmp_path):
     assert json.loads((tmp_path / "salida" / "metricas.json").read_text())["prueba"] == resumen["prueba"]
 
 
+def test_predicciones_por_imagen_de_la_prueba(propio, config):
+    """Una fila por imagen de prueba, en su orden, coherente con la matriz de confusión (V-04 las usa)."""
+    prueba = train.experimento(propio, config, "propio")["metricas"]["prueba"]
+    filas = prueba["predicciones"]
+    esperadas = [muestra for muestra in propio if muestra.particion == "prueba"]
+    assert [fila["ruta"] for fila in filas] == [train.ruta_relativa(muestra.ruta) for muestra in esperadas]
+    assert [fila["real"] for fila in filas] == [muestra.clase for muestra in esperadas]
+    assert {fila["persona"] for fila in filas} == {"p04"}
+    assert all(1 / len(datos.CLASES) <= fila["confianza"] <= 1 for fila in filas)
+    matriz = np.zeros((4, 4), dtype=int)
+    for fila in filas:
+        matriz[datos.CLASES.index(fila["real"]), datos.CLASES.index(fila["predicha"])] += 1
+    assert matriz.tolist() == prueba["matriz_confusion"]
+    assert prueba["accuracy"] == round(float(np.trace(matriz) / len(filas)), 4)
+
+
+def test_ruta_relativa():
+    assert train.ruta_relativa(train.CARPETA / "datos" / "a.png") == "datos/a.png"
+    assert train.ruta_relativa(Path("/otra/b.png")) == "/otra/b.png"
+
+
 def test_particion_vacia_es_error(propio, config):
     with pytest.raises(ValueError, match="prueba"):
         train.experimento([muestra for muestra in propio if muestra.particion != "prueba"], config, "propio")
