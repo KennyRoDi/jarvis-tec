@@ -8,9 +8,9 @@ from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 
-from core.modelos import REGISTRO, cargar_artefacto, leer_metricas, predecir_con_pipeline
+from core.modelos import REGISTRO, cargar_artefacto, leer_metricas
 from features.modelo_06_hepatitis.router import CARPETA, ORDEN, Entrada
-from features.modelo_06_hepatitis.train import (CATEGORICAS, ENFERMEDAD, LABORATORIO, NUMERICAS, OBJETIVO, VARIABLES, candidatos,
+from features.modelo_06_hepatitis.train import (CATEGORICAS, ENFERMEDAD, NUMERICAS, OBJETIVO, VARIABLES, candidatos,
                                                 cargar_datos, dividir, entrenar, f1_macro_de, por_clase, robustez_a_la_particion, sensibilidad_y_especificidad)
 
 URL = "/api/modelos/hepatitis/predecir"

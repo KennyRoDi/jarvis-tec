@@ -1,7 +1,6 @@
 """Pruebas del modelo 04 · churn (specs/api_rest_spec.md §3). Usan el modelo entrenado real."""
 import joblib
 import numpy as np
-import pandas as pd
 import pytest
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import roc_auc_score

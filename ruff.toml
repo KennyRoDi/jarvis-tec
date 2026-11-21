@@ -1,0 +1,11 @@
+# Lint de Python (CI). Reglas mínimas que detectan errores reales sin reescribir el estilo del código existente.
+target-version = "py312"
+line-length = 130
+extend-exclude = ["venv", "**/*.ipynb"]
+
+[lint]
+# E9/F63/F7/F82: sintaxis y nombres no definidos · F401 importaciones sin usar · F811 redefiniciones · F841 variables sin usar
+select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841"]
+
+[lint.per-file-ignores]
+"**/test_*.py" = ["F811"]  # fixtures de pytest usadas como parámetros
