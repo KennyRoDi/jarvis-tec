@@ -26,7 +26,8 @@ entrenamiento_vision/
                           validación dejando fuera una persona (--por-persona) (V-02, listo)
   test_train.py           pruebas con imágenes sintéticas y modelos sin preentrenar (necesitan torch)
   exportar.py             ONNX + clases.json + preproceso.json + metricas.json (V-03)
-  notebook.ipynb          versión de Colab autocontenida, como en la Etapa 1
+  notebook.ipynb          versión de Colab de V-02, autocontenida (listo; se regenera con herramientas/notebooks/vision_v02.py)
+  test_notebook.py        notebook válido, ejecutado, sin importar del repo y con los hiperparámetros de train.py (CI)
   datos/crudos/           imágenes originales (no versionadas; .gitignore) → se publican en el Release
   datos/manifiesto.csv    versionado: es lo que fija la partición
   salidas/                figuras y registros de entrenamiento (no versionados)
@@ -85,6 +86,17 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
 
   Son cifras de desarrollo para validar el pipeline, no para comparar las arquitecturas (V-04 lo hará con los datos
   propios y varias semillas). Latencia en torch CPU de esta máquina: 11.7 y 17.7 ms por imagen.
+
+## Notebook de Colab (V-02)
+
+- `notebook.ipynb`: subirlo a Colab con GPU y ejecutar todo. `FUENTE = "fer2013"` descarga FER-2013 con `kagglehub` (o pide
+  `fer2013.zip`); `FUENTE = "propio"` pide `vision_propio.zip` con `crudos/` y `manifiesto.csv`. Con GPU usa 3 + 6 épocas y
+  1000 imágenes por clase de FER-2013; en CPU, 2 + 2 y 200.
+- Las salidas guardadas son de CPU con FER-2013 (solo desarrollo). La validación coincide exactamente con `train.py` con
+  la misma configuración (MobileNetV3: 0.4001, 0.4988, 0.4920, 0.5292); la prueba difiere porque el notebook usa 100
+  imágenes de prueba por clase y `train.py`, 200.
+- Regenerar: `venv-vision/bin/python herramientas/notebooks/vision_v02.py` (necesita `nbclient` e `ipykernel` en `venv-vision`).
+- Sin probar todavía en un Colab real (`kagglehub` y la subida de archivos solo existen allí).
 
 ## Cómo completar V-01
 
