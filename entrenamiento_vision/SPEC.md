@@ -96,7 +96,11 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
   la misma configuración (MobileNetV3: 0.4001, 0.4988, 0.4920, 0.5292); la prueba difiere porque el notebook usa 100
   imágenes de prueba por clase y `train.py`, 200.
 - Regenerar: `venv-vision/bin/python herramientas/notebooks/vision_v02.py` (necesita `nbclient` e `ipykernel` en `venv-vision`).
-- Sin probar todavía en un Colab real (`kagglehub` y la subida de archivos solo existen allí).
+- **Probado en Colab real (2026-11-21, T4, torch 2.14.1+cu130):** sin errores; `kagglehub` tomó FER-2013 de la caché de Colab
+  (6000 imágenes, 3 + 6 épocas, unos 4 min por arquitectura). F1 macro de prueba: MobileNetV3 0.700 (5.9 ms/imagen en GPU) y
+  EfficientNet-B0 0.725 (7.7 ms); la clase más difícil en ambas fue `neutral`. MobileNetV3 tuvo su mejor época en la última
+  (ajuste 6): con los datos propios conviene revisar si más épocas ayudan. Una sola corrida de desarrollo: no va al paper.
+  No se probó la ruta de `files.upload()` ni la fuente `propio`.
 
 ## Cómo completar V-01
 

@@ -410,7 +410,7 @@ for arquitectura, resultado in RESULTADOS.items():
     print(f"{FABRICAS[arquitectura][0]}: clase con menor F1 = {peor}")""")
 c.md("""- El pipeline entrena y compara las dos arquitecturas con la **misma partición y la misma semilla**, elige la época solo con validación y evalúa la prueba una vez.
 - Congelar las BatchNorm junto con la base es necesario: sin ello, la fase de cabeza degrada la validación aunque la pérdida baje.
-- Con la fuente `fer2013` las cifras sirven **solo para validar el pipeline**: FER-2013 tiene imágenes de 48x48 en gris, partición al azar (sin personas) y pocas épocas en CPU. Una diferencia de pocas centésimas entre arquitecturas en una sola corrida no permite afirmar cuál es mejor.
+- Con la fuente `fer2013` las cifras sirven **solo para validar el pipeline**: FER-2013 tiene imágenes de 48x48 en gris, partición al azar (sin personas) y pocas épocas. Una diferencia de pocas centésimas entre arquitecturas en una sola corrida no permite afirmar cuál es mejor.
 - Las cifras del artículo saldrán de la fuente `propio`, con partición por persona, validación dejando fuera una persona (mínimo, mediana y máximo) y la latencia medida con ONNX Runtime en el equipo de la demostración.
 
 ### Referencias
