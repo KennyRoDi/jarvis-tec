@@ -90,9 +90,25 @@ const respuestas = {
     return copia(ESPEC_PREDICCION[slug] ?? datos.prediccion[slug])
   },
 
+  metricasLatencia: async () => {
+    await esperar(150)
+    return copia(ESPEC_LATENCIA)
+  },
+
   transcribir: async () => {
     await esperar(800)
-    return { texto: 'jarvis precio del bitcoin para mañana', confianza: 0.93, idioma: 'es-CR' }
+    return {
+      texto: 'jarvis precio del bitcoin para mañana', confianza: 0.93, idioma: 'es-CR',
+      proveedor: 'mock', duracion_s: 2.4, latencia_ms: 812.5,
+    }
+  },
+
+  infoVoz: async () => {
+    await esperar(150)
+    return {
+      proveedor: 'mock', proveedores: ['azure', 'propio', 'mock'],
+      modelo: { nombre: 'xlsr_ctc', disponible: true, wer_val: 0.31, cer_val: 0.12 }, max_duracion_s: 15,
+    }
   },
 
   interpretarComando: async (texto, emocion = null) => {
@@ -111,12 +127,15 @@ const respuestas = {
 
   detectarEmocion: async () => {
     await esperar()
-    if (ERROR_SIMULADO === 'noface') return { cantidad: 0, rostros: [] }
+    if (ERROR_SIMULADO === 'noface') return { cantidad: 0, proveedor: 'mock', latencia_ms: 0, rostros: [] }
     return {
       cantidad: 1,
+      proveedor: 'mock',
+      latencia_ms: 640.3,
       rostros: [{
-        rectangulo: { x: 120, y: 80, ancho: 160, alto: 160 },
+        rectangulo: { ...RECTANGULO },
         emocion_dominante: 'felicidad',
+        clasificado: true,
         puntajes: {
           felicidad: 0.91, tristeza: 0.01, enojo: 0.0, sorpresa: 0.05,
           miedo: 0.0, desprecio: 0.0, disgusto: 0.0, neutral: 0.03,
@@ -124,6 +143,80 @@ const respuestas = {
       }],
     }
   },
+
+  // Etapa 2 (spec §5): clasificación con los modelos propios
+  clasificarImagen: async (_imagen, { modelo, recortarRostro = true } = {}) => {
+    await esperar(200)
+    const elegido = modeloVision(modelo)
+    if (ERROR_SIMULADO === 'noface' && recortarRostro) {
+      return { modelo: elegido.nombre, proveedor: 'mock', rostro: null, clase: null, confianza: null, puntajes: {}, latencia_ms: 30.0 }
+    }
+    return {
+      modelo: elegido.nombre, proveedor: 'mock', rostro: recortarRostro ? { ...RECTANGULO } : null,
+      clase: 'felicidad', confianza: 0.91, puntajes: { felicidad: 0.91, tristeza: 0.02, sorpresa: 0.04, neutral: 0.03 },
+      latencia_ms: 31.2,
+    }
+  },
+
+  clasificarVideo: async (_video, { modelo, cadaN = 1 } = {}) => {
+    await esperar(1200)
+    if (!Number.isInteger(cadaN) || cadaN < 1) {
+      throw new ApiError(422, { codigo: 'VALIDACION', mensaje: 'La solicitud no cumple el esquema.', detalle: [{ loc: ['body', 'cada_n'] }] })
+    }
+    return videoSimulado(modeloVision(modelo).nombre, cadaN)
+  },
+
+  listarModelosVision: async () => {
+    await esperar(150)
+    return copia(ESPEC_MODELOS_VISION)
+  },
+}
+
+// ---- Etapa 2: datos de ejemplo de la spec (§2 y §5)
+const RECTANGULO = { x: 120, y: 80, ancho: 160, alto: 160 }
+const CLASES_VISION = ['felicidad', 'tristeza', 'sorpresa', 'neutral']
+const ESPEC_MODELOS_VISION = {
+  proveedor: 'mock',
+  predeterminado: 'efficientnet_b0',
+  modelos: [
+    { nombre: 'mobilenet_v3', arquitectura: 'MobileNetV3-Large', disponible: true, clases: CLASES_VISION,
+      metricas: { accuracy: 0.86, f1_macro: 0.85, ms_por_imagen: 18.4 } },
+    { nombre: 'efficientnet_b0', arquitectura: 'EfficientNet-B0', disponible: true, clases: CLASES_VISION,
+      metricas: { accuracy: 0.88, f1_macro: 0.87, ms_por_imagen: 41.0 } },
+  ],
+}
+const ESPEC_LATENCIA = {
+  operaciones: [
+    { operacion: 'vision.clasificar', proveedor: 'propio', n: 120, media_ms: 34.1, mediana_ms: 31.2, p95_ms: 48.0, ultima_ms: 30.9 },
+    { operacion: 'voz.transcribir', proveedor: 'propio', n: 15, media_ms: 910.4, mediana_ms: 870.0, p95_ms: 1320.5, ultima_ms: 840.2 },
+  ],
+}
+
+function modeloVision(nombre) {
+  const elegido = ESPEC_MODELOS_VISION.modelos.find((modelo) => modelo.nombre === (nombre ?? ESPEC_MODELOS_VISION.predeterminado))
+  if (!elegido) throw new ApiError(404, { codigo: 'NO_ENCONTRADO', mensaje: `No existe el modelo de visión '${nombre}'.` })
+  return elegido
+}
+
+/** 3 s a 30 FPS: neutral, luego felicidad, y el último cuadro de cada segundo sin rostro (igual que el mock del backend). */
+function videoSimulado(modelo, cadaN) {
+  const fps = 30
+  const cuadros = []
+  const resumen = {}
+  for (let indice = 0; indice < 90; indice += cadaN) {
+    const posicion = indice % 30
+    const sinRostro = posicion === 29
+    const clase = sinRostro ? null : posicion < 20 ? 'neutral' : 'felicidad'
+    cuadros.push({
+      indice, t_seg: Math.round((indice / fps) * 1000) / 1000, rostro: sinRostro ? null : { ...RECTANGULO },
+      clase, confianza: sinRostro ? null : 0.82,
+    })
+    resumen[clase ?? 'sin_rostro'] = (resumen[clase ?? 'sin_rostro'] ?? 0) + 1
+  }
+  return {
+    modelo, proveedor: 'mock', fps_origen: fps, frames_total: 90, frames_procesados: cuadros.length,
+    fps_inferencia: 27.4, latencia_ms_media: 36.5, cuadros, resumen,
+  }
 }
 
 // ?err=api: el backend «no responde» en todas las llamadas.

@@ -4,6 +4,7 @@
 import { create } from 'zustand'
 import { callar } from '../audio/voz'
 import { REINTENTO_SALUD_MS } from '../configuracion'
+import { esModo, MODO_ASISTENTE } from '../paneles/modos'
 import { ESTADOS, interrumpeVoz, transicion } from './maquinaNucleo'
 
 export const CONEXION = Object.freeze({ PENDIENTE: 'pendiente', EN_LINEA: 'en_linea', DESCONECTADA: 'desconectada' })
@@ -31,6 +32,10 @@ export const useStore = create((set, get) => ({
   /** Solo desarrollo (teclas 1–4): fuerza un estado sin pasar por la máquina. */
   forzarNucleo: (nucleo) => set({ nucleo }),
   setHabla: (habla) => set({ habla }),
+
+  // Modo de la interfaz unificada (Etapa 2, paneles/modos.js)
+  modo: MODO_ASISTENTE,
+  setModo: (modo) => esModo(modo) && set({ modo }),
 
   // Conexión con la API
   conexion: CONEXION.PENDIENTE,

@@ -1,3 +1,20 @@
+.centro {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--espacio-10);
+  min-height: 0;
+  min-width: 0;
+}
+
+.modo {
+  min-height: 0;
+  min-width: 0;
+}
+
+.media[hidden] {
+  display: none;
+}
+
 .media {
   display: grid;
   grid-template-columns: minmax(var(--columna-izquierda-min), var(--columna-izquierda)) minmax(0, 1fr) minmax(var(--columna-derecha-min), var(--columna-derecha));
