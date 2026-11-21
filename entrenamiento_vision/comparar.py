@@ -147,7 +147,7 @@ def figura_errores(errores: list[dict], nombre_a: str, nombre_b: str, ruta: Path
 
     columnas = 4
     filas = max(1, math.ceil(len(errores) / columnas))
-    figura, ejes = plt.subplots(filas, columnas, figsize=(3 * columnas, 3.4 * filas), squeeze=False)
+    figura, ejes = plt.subplots(filas, columnas, figsize=(3.2 * columnas, 4 * filas), squeeze=False)
     for eje in ejes.flat:
         eje.axis("off")
     for indice, (error, eje) in enumerate(zip(errores, ejes.flat)):
