@@ -1,0 +1,7 @@
+# Dependencias de entrenamiento_voz (además de las de la raíz). Versiones fijas para reproducir las cifras.
+# Probadas con Python 3.14 en Windows (CPU). La app solo necesita onnxruntime (se agregará a la raíz en A-05).
+torch==2.15.0
+transformers==5.24.0
+onnx==1.23.2
+onnxscript==0.7.2
+onnxruntime==1.32.0
