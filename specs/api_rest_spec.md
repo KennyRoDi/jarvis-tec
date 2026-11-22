@@ -405,19 +405,26 @@ Modelos propios de visión disponibles y sus métricas de prueba (de su `metrica
     {
       "nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": true,
       "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
-      "metricas": { "accuracy": 0.86, "f1_macro": 0.85, "ms_por_imagen": 18.4 }
+      "metricas": { "accuracy": 0.86, "f1_macro": 0.85, "f1_macro_validacion": 0.84, "ms_por_imagen": 18.4 },
+      "advertencia": null
     },
     {
       "nombre": "efficientnet_b0", "arquitectura": "EfficientNet-B0", "disponible": true,
       "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
-      "metricas": { "accuracy": 0.88, "f1_macro": 0.87, "ms_por_imagen": 41.0 }
+      "metricas": { "accuracy": 0.88, "f1_macro": 0.87, "f1_macro_validacion": 0.86, "ms_por_imagen": 41.0 },
+      "advertencia": null
     }
   ]
 }
 ```
 
 - `disponible` es `false` si existe su `metricas.json` pero no el `modelo.onnx` (falta descargarlo).
-- Sin modelos propios: `modelos: []` y `predeterminado: null`.
+- `advertencia`: texto si el modelo es de desarrollo (p. ej. entrenado con FER-2013; sus cifras no son del conjunto
+  propio), o `null`. La interfaz debe mostrarla.
+- `predeterminado`: el disponible **sin advertencia** con mayor `f1_macro_validacion` (la prueba no se usa para elegir).
+  Es el que usan `/clasificar`, `/video` y `/emocion` (con `propio`) cuando no se indica `modelo`.
+- Sin modelos propios, o solo con modelos de desarrollo: `predeterminado: null`; las llamadas sin `modelo` responden 503
+  `MODELO_NO_ENTRENADO`, y un modelo de desarrollo solo se usa si se pide por su nombre.
 
 ---
 
@@ -449,3 +456,4 @@ Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 | 2026-10-12 | Dev B | §4: voz a texto con Azure AI Speech (Google exige prepago); `texto: ""` si no se entiende; 501 sin credenciales. §6: `AZURE_SPEECH_*` |
 | 2026-10-12 | Dev B | §5: emoción con Gemini sobre el recorte del rostro (Cloud Vision exige prepago); orden y límite de 3 rostros; 501; 502 con `motivo: "cuota"`. §6: `GEMINI_*` en lugar de `GOOGLE_APPLICATION_CREDENTIALS` |
 | 2026-11-21 | Dev 1 y Dev 2 | **v0.2 (Etapa 2).** §1.1: 413 `ARCHIVO_DEMASIADO_GRANDE`; 503 también para modelos propios. §1.3 límites y validación de subidas. §1.4 proveedores intercambiables. §2: `GET /api/metricas/latencia`. §4: `proveedor`, `duracion_s`, `latencia_ms` en `/transcribir`; `GET /api/voz/info`. §5: `proveedor`, `latencia_ms` y `clasificado` en `/emocion`; `POST /api/vision/clasificar`, `POST /api/vision/video`, `GET /api/vision/modelos`. §6: `PROVEEDOR_*`. Los campos nuevos son aditivos: un cliente de la v0.1 sigue funcionando |
+| 2026-11-21 | Dev 1 | **v0.2.1.** §5 `GET /api/vision/modelos`: `advertencia` y `metricas.f1_macro_validacion` por modelo; el predeterminado se elige por validación y nunca es un modelo de desarrollo (auditoría A1). Aditivo |

@@ -30,9 +30,11 @@ PUNTAJES_MOCK = {"felicidad": 0.91, "tristeza": 0.01, "enojo": 0.0, "sorpresa": 
                  "miedo": 0.0, "desprecio": 0.0, "disgusto": 0.0, "neutral": 0.03}
 MODELOS_MOCK = [
     {"nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": True, "clases": list(CLASES_PROPIAS),
-     "metricas": {"accuracy": 0.86, "f1_macro": 0.85, "ms_por_imagen": 18.4}},
+     "metricas": {"accuracy": 0.86, "f1_macro": 0.85, "f1_macro_validacion": 0.84, "ms_por_imagen": 18.4},
+     "advertencia": None},
     {"nombre": "efficientnet_b0", "arquitectura": "EfficientNet-B0", "disponible": True, "clases": list(CLASES_PROPIAS),
-     "metricas": {"accuracy": 0.88, "f1_macro": 0.87, "ms_por_imagen": 41.0}},
+     "metricas": {"accuracy": 0.88, "f1_macro": 0.87, "f1_macro_validacion": 0.86, "ms_por_imagen": 41.0},
+     "advertencia": None},
 ]
 
 
@@ -113,7 +115,8 @@ def _leer_json(ruta: Path) -> dict:
 
 
 def modelos_en_disco() -> list[dict]:
-    """Modelos de `modelos/<nombre>/` con su `metricas.json`; `disponible` si además existe `modelo.onnx`."""
+    """Modelos de `modelos/<nombre>/` con su `metricas.json`; `disponible` si además existe `modelo.onnx`.
+    `advertencia` es la de `metricas.json` (p. ej. los provisionales de FER-2013) o `None`."""
     if not DIR_MODELOS.is_dir():
         return []
     modelos = []
@@ -125,17 +128,23 @@ def modelos_en_disco() -> list[dict]:
             "arquitectura": metricas.get("arquitectura"),
             "disponible": (carpeta / "modelo.onnx").is_file(),
             "clases": clases,
-            "metricas": {clave: metricas.get(clave) for clave in ("accuracy", "f1_macro", "ms_por_imagen")},
+            "metricas": {"accuracy": metricas.get("accuracy"), "f1_macro": metricas.get("f1_macro"),
+                         "f1_macro_validacion": (metricas.get("validacion") or {}).get("f1_macro"),
+                         "ms_por_imagen": metricas.get("ms_por_imagen")},
+            "advertencia": metricas.get("advertencia") or None,
         })
     return modelos
 
 
 def predeterminado(modelos: list[dict]) -> str | None:
-    """El disponible con mayor F1 macro de prueba."""
-    disponibles = [modelo for modelo in modelos if modelo["disponible"]]
-    if not disponibles:
+    """El disponible y sin `advertencia` con mayor F1 macro de **validación** (A1 de la auditoría del 2026-11-21).
+
+    Elegir por la prueba la usaría para seleccionar, y un modelo de desarrollo (FER-2013) nunca debe quedar elegido sin
+    pedirlo: si solo hay modelos con advertencia, no hay predeterminado y hay que nombrar el modelo (o responde 503)."""
+    candidatos = [modelo for modelo in modelos if modelo["disponible"] and not modelo.get("advertencia")]
+    if not candidatos:
         return None
-    return max(disponibles, key=lambda modelo: modelo["metricas"].get("f1_macro") or 0.0)["nombre"]
+    return max(candidatos, key=lambda modelo: modelo["metricas"].get("f1_macro_validacion") or 0.0)["nombre"]
 
 
 def catalogo() -> dict:
@@ -261,6 +270,10 @@ def clasificador(activo: str, nombre: str | None) -> ClasificadorImagen:
         modelos, implementacion = modelos_en_disco(), ClasificadorPropio
     nombre = nombre or predeterminado(modelos)
     if nombre is None:
+        de_desarrollo = [modelo["nombre"] for modelo in modelos if modelo["disponible"] and modelo.get("advertencia")]
+        if de_desarrollo:
+            raise ApiError(503, "MODELO_NO_ENTRENADO", "Solo hay modelos de visión de desarrollo "
+                           f"({', '.join(de_desarrollo)}): no se usan sin pedirlos por nombre.", {"proveedor": activo})
         raise ApiError(503, "MODELO_NO_ENTRENADO", "No hay modelos de visión propios descargados en "
                        f"{DIR_MODELOS} (o use PROVEEDOR_VISION=mock).", {"proveedor": activo})
     info = next((modelo for modelo in modelos if modelo["nombre"] == nombre), None)
