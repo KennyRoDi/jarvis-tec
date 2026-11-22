@@ -1,6 +1,8 @@
 """Proveedores de visión (spec §1.4 y §5, Etapa 2): /emocion, /clasificar, /video y /modelos."""
 import io
 import json
+import shutil
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -11,6 +13,9 @@ from features.vision_facial.emociones import EMOCIONES
 
 WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 64
 MP4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64
+MODELO_PRUEBA = Path(__file__).parent / "pruebas" / "modelo_prueba.onnx"  # ver pruebas/generar_modelo_prueba.py
+PREPROCESO_PRUEBA = {"tamano": [8, 8], "media": [0.5, 0.5, 0.5], "desviacion": [0.5, 0.5, 0.5],
+                     "interpolacion": "bilineal", "canales": "RGB", "escala": 1 / 255, "recorte_margen": 0.0}
 
 
 def jpeg(color=(90, 120, 150)) -> bytes:
@@ -34,17 +39,20 @@ def mock(monkeypatch):
 
 @pytest.fixture
 def disco(monkeypatch, tmp_path):
-    """DIR_MODELOS vacío; `agregar(nombre, f1, onnx)` crea un modelo con el contrato de archivos."""
+    """DIR_MODELOS vacío; `agregar(nombre, f1, onnx)` crea un modelo con el contrato de archivos (y el ONNX diminuto
+    de `pruebas/`); devuelve su carpeta."""
     monkeypatch.setattr(proveedores, "DIR_MODELOS", tmp_path)
 
-    def agregar(nombre, f1, onnx=True):
+    def agregar(nombre, f1, onnx=True, preproceso=None):
         carpeta = tmp_path / nombre
         carpeta.mkdir()
         (carpeta / "metricas.json").write_text(json.dumps(
             {"arquitectura": nombre.upper(), "accuracy": 0.8, "f1_macro": f1, "ms_por_imagen": 20.0, "otra": 1}))
         (carpeta / "clases.json").write_text(json.dumps(list(proveedores.CLASES_PROPIAS)))
+        (carpeta / "preproceso.json").write_text(json.dumps(preproceso or PREPROCESO_PRUEBA))
         if onnx:
-            (carpeta / "modelo.onnx").write_bytes(b"onnx")
+            shutil.copy(MODELO_PRUEBA, carpeta / "modelo.onnx")
+        return carpeta
     return agregar
 
 
@@ -119,7 +127,7 @@ def test_modelo_sin_onnx_no_esta_disponible(cliente, monkeypatch, disco, assert_
     assert_error(clasificar(cliente, modelo="mobilenet_v3"), 503, "MODELO_NO_ENTRENADO")
 
 
-def test_propio_con_modelos_elige_el_de_mayor_f1_y_queda_pendiente_v05(cliente, monkeypatch, disco, assert_error):
+def test_propio_con_modelos_elige_el_de_mayor_f1(cliente, monkeypatch, disco):
     monkeypatch.setenv("PROVEEDOR_VISION", "propio")
     disco("efficientnet_b0", 0.80)
     disco("mobilenet_v3", 0.85)
@@ -132,9 +140,8 @@ def test_propio_con_modelos_elige_el_de_mayor_f1_y_queda_pendiente_v05(cliente, 
         "clases": list(proveedores.CLASES_PROPIAS),
         "metricas": {"accuracy": 0.8, "f1_macro": 0.80, "ms_por_imagen": 20.0},
     }
-    respuesta = clasificar(cliente)
-    assert_error(respuesta, 503, "MODELO_NO_ENTRENADO")
-    assert "V-05" in respuesta.json()["error"]["mensaje"]
+    cuerpo = clasificar(cliente, recortar_rostro="false").json()
+    assert (cuerpo["modelo"], cuerpo["proveedor"]) == ("mobilenet_v3", "propio")
 
 
 # ---------------------------------------------------------------- /video

@@ -2,7 +2,7 @@
 
 - `azure_gemini`: Azure Face + Gemini (Etapa 1) para `/emocion`. No clasifica imágenes ni video.
 - `propio`: detector YuNet + clasificadores ONNX del equipo (Etapa 2) en `modelos/<nombre>/`
-  (`modelo.onnx`, `clases.json`, `preproceso.json`, `metricas.json`). La inferencia es la tarea V-05.
+  (`modelo.onnx`, `clases.json`, `preproceso.json`, `metricas.json`), con ONNX Runtime en CPU (V-05; el video es V-06).
 - `mock`: respuestas fijas del contrato, sin credenciales ni modelos.
 """
 import hashlib
@@ -11,14 +11,17 @@ import os
 from pathlib import Path
 from typing import Protocol
 
+import numpy as np
+
 from core.errores import ApiError
-from features.vision_facial import azure_face
-from features.vision_facial.emociones import EMOCIONES
+from features.vision_facial import azure_face, rostros
+from features.vision_facial.emociones import EMOCIONES, dominante, neutral, normalizar
 
 PROVEEDORES = ("azure_gemini", "propio", "mock")
 POR_DEFECTO = "azure_gemini"
 DIR_MODELOS = Path(__file__).parent / "modelos"
 CLASES_PROPIAS = ("felicidad", "tristeza", "sorpresa", "neutral")
+MAXIMO_ROSTROS = 3  # como en azure_gemini: del 4.º en adelante, neutral y clasificado = False
 
 RECTANGULO_MOCK = {"x": 120, "y": 80, "ancho": 160, "alto": 160}
 PUNTAJES_MOCK = {"felicidad": 0.91, "tristeza": 0.01, "enojo": 0.0, "sorpresa": 0.05,
@@ -80,8 +83,21 @@ class AnalizadorPropio:
     nombre = "propio"
 
     def analizar(self, contenido: bytes) -> list[dict]:
-        clasificador("propio", None)  # 503 si no hay modelos descargados
-        raise _pendiente("V-05")
+        modelo = clasificador("propio", None)  # 503 si no hay modelos descargados
+        imagen = rostros.abrir(contenido)
+        rectangulos = rostros.detectar(imagen)
+        if not rectangulos:
+            return []
+        margen = modelo.preproceso["recorte_margen"]
+        clasificados = modelo.puntajes([rostros.recortar(imagen, rectangulo, margen)
+                                        for rectangulo in rectangulos[:MAXIMO_ROSTROS]])
+        resultado = []
+        for indice, rectangulo in enumerate(rectangulos):
+            clasificado = indice < len(clasificados)
+            puntajes = normalizar(clasificados[indice]) if clasificado else neutral()
+            resultado.append({"rectangulo": rectangulo, "emocion_dominante": dominante(puntajes),
+                              "clasificado": clasificado, "puntajes": puntajes})
+        return resultado
 
 
 def analizador() -> AnalizadorEmocion:
@@ -166,13 +182,55 @@ class ClasificadorMock:
                 "fps_inferencia": 27.4, "latencia_ms_media": 36.5, "cuadros": cuadros, "resumen": resumen}
 
 
+_SESIONES: dict[tuple[str, int], object] = {}  # (ruta, mtime) → InferenceSession: se carga una vez por archivo
+
+
+def _sesion(ruta: Path):
+    clave = (str(ruta), ruta.stat().st_mtime_ns)
+    if clave not in _SESIONES:
+        import onnxruntime as ort
+        try:
+            _SESIONES[clave] = ort.InferenceSession(str(ruta), providers=["CPUExecutionProvider"])
+        except Exception as error:  # archivo dañado o incompleto
+            raise ApiError(500, "ERROR_INTERNO", f"No se pudo cargar el modelo de visión '{ruta.parent.name}'.") from error
+    return _SESIONES[clave]
+
+
+def softmax(logits: np.ndarray) -> np.ndarray:
+    exponentes = np.exp(logits - logits.max(axis=1, keepdims=True))
+    return exponentes / exponentes.sum(axis=1, keepdims=True)
+
+
 class ClasificadorPropio:
     def __init__(self, info: dict):
         self.nombre, self.clases = info["nombre"], info["clases"]
         self.carpeta = DIR_MODELOS / info["nombre"]
+        self.preproceso = _leer_json(self.carpeta / "preproceso.json")
+        rostros.validar_preproceso(self.preproceso)
+
+    def puntajes(self, imagenes: list) -> list[dict[str, float]]:
+        """Probabilidades de cada imagen (ya recortada) en el orden de `clases.json`."""
+        sesion = _sesion(self.carpeta / "modelo.onnx")
+        entrada = rostros.preprocesar(imagenes, self.preproceso)
+        logits = sesion.run(None, {sesion.get_inputs()[0].name: entrada})[0]
+        if logits.shape != (len(imagenes), len(self.clases)):
+            raise ApiError(500, "ERROR_INTERNO", f"El modelo '{self.nombre}' devolvió {logits.shape[1:]} salidas "
+                           f"y clases.json tiene {len(self.clases)} clases.")
+        probabilidades = softmax(logits.astype(np.float64))
+        return [{clase: float(fila[indice]) for indice, clase in enumerate(self.clases)} for fila in probabilidades]
 
     def clasificar(self, contenido: bytes, recortar_rostro: bool) -> dict:
-        raise _pendiente("V-05")
+        imagen = rostros.abrir(contenido)
+        rostro = None
+        if recortar_rostro:
+            detectados = rostros.detectar(imagen)
+            if not detectados:
+                return {"modelo": self.nombre, "rostro": None, "clase": None, "confianza": None, "puntajes": {}}
+            rostro = rostros.mas_grande(detectados)
+            imagen = rostros.recortar(imagen, rostro, self.preproceso["recorte_margen"])
+        puntajes = self.puntajes([imagen])[0]
+        clase = max(self.clases, key=lambda nombre: puntajes[nombre])
+        return {"modelo": self.nombre, "rostro": rostro, "clase": clase, "confianza": puntajes[clase], "puntajes": puntajes}
 
     def clasificar_video(self, contenido: bytes, cada_n: int) -> dict:
         raise _pendiente("V-06")
