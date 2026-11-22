@@ -13,10 +13,11 @@ ajustado con CTC). Exportar el elegido al contrato de archivos que carga la app.
 ```
 entrenamiento_voz/
   SPEC.md                 este archivo
-  DATASET.md              documentación del conjunto (plantilla lista para llenar)
+  DATASET.md              documentación del conjunto: fuente, procedimiento, formato y partición
   requirements.txt        dependencias de entrenamiento con versión fija (torch, torchaudio, transformers, jiwer…) — A-02
-  frases.txt              frases a grabar: comandos de Jarvis y frases libres (A-01)
-  verificar_datos.py      formato WAV 16 kHz mono, duración ≤ 15 s, transcripción normalizada, partición sin fuga (A-01)
+  frases.txt              frases a grabar (particion | texto): comandos de Jarvis y frases generales (A-01)
+  verificar_datos.py      formato WAV 16 kHz mono, duración de 0.5 a 15 s, transcripción normalizada, partición sin fuga (A-01)
+  test_verificar_datos.py sus pruebas: `cd entrenamiento_voz && pytest` (la CI solo corre `backend/`)
   train_ctc.py            --modelo desde_cero|xlsr; entrenar() pura + escritura aparte (A-02, A-03)
   exportar.py             ONNX + vocabulario.json + featurizador.json + metricas.json (A-05)
   notebook.ipynb          versión de Colab autocontenida
@@ -45,8 +46,9 @@ entrenamiento_voz/
 
 ## Criterios de aceptación
 
-- [ ] ≥ 100 audios WAV 16 kHz mono con transcripción normalizada; `DATASET.md` completo
-- [ ] `verificar_datos.py` en verde (formato, duración, partición sin frases compartidas)
+- [x] ≥ 100 audios WAV 16 kHz mono con transcripción normalizada (100, 2026-11-22)
+- [ ] `DATASET.md` completo (faltan la revisión de las transcripciones y el aumento de datos)
+- [x] `verificar_datos.py` en verde (formato, duración, partición sin frases compartidas)
 - [ ] Modelo A y modelo B con curvas de pérdida y WER/CER de validación
 - [ ] Ejemplos de aciertos y fallos analizados; aumento de datos y preentrenamiento justificados
 - [ ] `TranscriptorPropio` (A-05) < 5 s para 5 s de audio en el equipo de la demo
