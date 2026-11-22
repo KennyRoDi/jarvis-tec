@@ -4,7 +4,22 @@ Asistente personal de escritorio estilo "Jarvis" (Proyecto IA, I Semestre 2026, 
 Este archivo es la memoria persistente de los agentes: si cambias una convención, comando o el estado
 del proyecto, actualízalo aquí en el mismo commit.
 
-## Reanudar el trabajo (estado al 2026-10-15)
+## Etapa 2 (desde 2026-11-21) — leer primero
+
+Proyecto final (II Semestre 2026): **modelos propios** de visión (transfer learning, ≥ 200 imágenes, ≥ 1 video) y de voz
+(CTC, ≥ 100 audios) **reemplazan** a Azure Face + Gemini y a Azure Speech dentro del mismo asistente, y además se usan
+en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE de 6–8 páginas.
+
+- Requisitos y decisiones: `specs/etapa2/alcance_etapa2_spec.md`. Tareas, dueños y calendario: `specs/etapa2/backlog.md`.
+- Contrato **v0.2** en `specs/api_rest_spec.md` (§1.3 subidas, §1.4 proveedores, endpoints nuevos en §2, §4 y §5).
+- Proveedores intercambiables: `PROVEEDOR_VOZ=azure|propio|mock`, `PROVEEDOR_VISION=azure_gemini|propio|mock`
+  (`asistente_voz/proveedores.py`, `vision_facial/proveedores.py`). `mock` no necesita modelos ni credenciales.
+- Entrenamiento fuera de `backend/`: `entrenamiento_vision/` y `entrenamiento_voz/` (cada uno con `SPEC.md` y `DATASET.md`).
+  La app solo carga archivos ONNX desde `backend/features/<feature>/modelos/` (no versionados: se publican en el Release).
+- Las lecciones de la Etapa 1 siguen valiendo: partición sin fuga (aquí **por persona**), selección solo con validación,
+  prueba una vez, rangos con varias semillas, medir antes de afirmar.
+
+## Reanudar el trabajo de la Etapa 1 (estado al 2026-10-15)
 
 Los 10 modelos están terminados y fusionados en `main`. **Antes de seguir, leer este apartado y el de "Orden de desarrollo".**
 
@@ -65,13 +80,16 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
    desde el mismo servidor FastAPI (mismo origen, sin CORS). El frontend usa rutas relativas `/api/...`.
 3. **API = FastAPI.** Respuestas JSON limpias. Los errores se lanzan con `core.errores.ApiError(status, codigo, mensaje)`
    y siempre salen con el formato `{"error": {"codigo", "mensaje", "detalle"}}` de la spec (§1.1).
-4. **Servicios cloud obligatorios.** Rostros: Azure Face; emoción: Gemini (Azure retiró `emotion`; Cloud Vision exige prepago). No inventar modelos locales.
-   Voz a texto: Azure AI Speech (Google Cloud exige un prepago; decidido el 2026-10-12, ver `asistente_voz/SPEC.md`).
+4. **Proveedores de voz y visión.** Etapa 1: rostros con Azure Face, emoción con Gemini, voz con Azure AI Speech
+   (siguen disponibles como `azure` / `azure_gemini`). Etapa 2: los modelos propios (`propio`) los reemplazan; no agregar
+   otras APIs externas. Todo proveedor nuevo implementa la interfaz de `proveedores.py` y no cambia la forma de la respuesta.
    Credenciales solo en `backend/.env` (ver `backend/.env.example`).
 5. **Paralelismo (2 devs).** No tocar archivos fuera de la feature asignada.
-   - Dev A: `backend/features/modelo_XX_*`.
-   - Dev B: `frontend/`, `backend/features/asistente_voz`, `backend/features/vision_facial`.
-   - Cambios a `specs/`, `backend/core/` o `main.py` se acuerdan entre ambos.
+   - Etapa 2, Dev 1: `backend/features/vision_facial`, `entrenamiento_vision/`, `frontend/src/paneles/PanelImagen*` y `PanelVideo*`.
+   - Etapa 2, Dev 2: `backend/features/asistente_voz`, `backend/features/metricas`, `entrenamiento_voz/`,
+     `frontend/src/paneles/PanelAudio*` y `PanelMetricas*`, `frontend/src/App.jsx`, README.
+   - Etapa 1 (referencia): Dev A en `modelo_XX_*`; Dev B en `frontend/`, voz y visión.
+   - Cambios a `specs/`, `backend/core/`, `frontend/src/api/` o `main.py` se acuerdan entre ambos.
 
 ## Convenciones de código
 

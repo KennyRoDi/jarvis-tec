@@ -33,18 +33,43 @@ Toda respuesta con código HTTP 4xx/5xx tiene esta forma:
 
 | HTTP | `codigo`               | Cuándo                                                        |
 |------|------------------------|---------------------------------------------------------------|
-| 400  | `SOLICITUD_INVALIDA`   | Parámetros con valores inválidos (p. ej. archivo vacío)       |
+| 400  | `SOLICITUD_INVALIDA`   | Parámetros con valores inválidos (p. ej. archivo vacío, o contenido que no corresponde al tipo declarado) |
 | 404  | `NO_ENCONTRADO`        | Ruta o modelo inexistente                                     |
-| 415  | `TIPO_NO_SOPORTADO`    | Formato de audio/imagen no soportado                          |
+| 413  | `ARCHIVO_DEMASIADO_GRANDE` | Subida mayor que el límite de §1.3, o audio de más de 15 s |
+| 415  | `TIPO_NO_SOPORTADO`    | Formato de audio/imagen/video no soportado                    |
 | 422  | `VALIDACION`           | El cuerpo no cumple el esquema; `detalle` lista los campos    |
 | 500  | `ERROR_INTERNO`        | Error no controlado                                           |
 | 501  | `NO_IMPLEMENTADO`      | Endpoint definido en el contrato pero aún sin implementar     |
 | 502  | `SERVICIO_EXTERNO`     | Falló Azure / Google Cloud                                    |
-| 503  | `MODELO_NO_ENTRENADO`  | No existe el artefacto `modelo.joblib` del modelo             |
+| 503  | `MODELO_NO_ENTRENADO`  | No existe el artefacto `modelo.joblib` del modelo, o el modelo propio de visión/voz (Etapa 2) aún no está disponible |
 
 ### 1.2 CORS
 
 El backend permite el origen del servidor de desarrollo de Vite (`http://localhost:5173`).
+
+### 1.3 Subidas de archivos (Etapa 2)
+
+Toda subida se valida por tipo declarado **y** por sus primeros bytes (un `.txt` renombrado a `.jpg` es 400).
+
+| Tipo   | Formatos aceptados                                              | Límite |
+|--------|-----------------------------------------------------------------|--------|
+| Imagen | `image/jpeg`, `image/png`                                       | 10 MB  |
+| Audio  | `audio/wav` (y sus alias), `audio/webm`, `audio/ogg`            | 5 MB y 15 s |
+| Video  | `video/mp4`, `video/webm`                                       | 100 MB |
+
+### 1.4 Proveedores (Etapa 2)
+
+Voz y visión se atienden con un **proveedor** intercambiable, elegido con una variable de entorno (§6).
+El proveedor no cambia la forma de las respuestas; cada respuesta lo declara en el campo `proveedor`.
+
+| Variable           | Valores                              | Por defecto    |
+|--------------------|--------------------------------------|----------------|
+| `PROVEEDOR_VOZ`    | `azure`, `propio`, `mock`            | `azure`        |
+| `PROVEEDOR_VISION` | `azure_gemini`, `propio`, `mock`     | `azure_gemini` |
+
+- `mock` responde datos fijos de este documento (sin modelos ni credenciales): sirve para desarrollar y probar.
+- `propio` usa los modelos entrenados del equipo; responde 503 si su artefacto no está descargado.
+- Al terminar la Etapa 2 el valor por defecto pasa a `propio` (el enunciado pide reemplazar las APIs externas).
 
 ---
 
@@ -58,6 +83,25 @@ Verifica que la API está arriba.
 ```json
 { "estado": "ok", "version": "0.1.0" }
 ```
+
+### `GET /api/metricas/latencia` (Etapa 2, `features/metricas`)
+
+Latencias medidas en el servidor desde que arrancó (últimas 200 por operación y proveedor). Es la fuente de las
+cifras de latencia del paper (§3.4 del enunciado): medir siempre en el equipo de la demostración.
+
+**200**
+```json
+{
+  "operaciones": [
+    { "operacion": "vision.clasificar", "proveedor": "propio", "n": 120, "media_ms": 34.1, "mediana_ms": 31.2, "p95_ms": 48.0, "ultima_ms": 30.9 },
+    { "operacion": "voz.transcribir",   "proveedor": "propio", "n": 15,  "media_ms": 910.4, "mediana_ms": 870.0, "p95_ms": 1320.5, "ultima_ms": 840.2 }
+  ]
+}
+```
+
+- `operacion` ∈ `vision.emocion`, `vision.clasificar`, `vision.video`, `voz.transcribir`.
+- La latencia mide solo la inferencia del proveedor (sin la subida del archivo).
+- Sin mediciones todavía: `operaciones: []`.
 
 ### `GET /api/modelos`
 
@@ -151,8 +195,9 @@ modelo se documenta en [`modelos_spec.md`](modelos_spec.md) y en `/docs`.
 
 ### `POST /api/voz/transcribir`
 
-Convierte audio a texto con **Azure AI Speech** (REST de audio corto, `format=detailed`). El proveedor no forma
-parte del contrato: el frontend recibe lo mismo con cualquiera.
+Convierte audio a texto con el proveedor de `PROVEEDOR_VOZ` (§1.4): **Azure AI Speech** (REST de audio corto,
+`format=detailed`), el **modelo CTC propio** (Etapa 2) o el mock. El frontend recibe lo mismo con cualquiera.
+El backend convierte siempre el audio a WAV PCM 16 kHz mono antes de pasarlo al proveedor.
 
 **Cuerpo:** `multipart/form-data`
 
@@ -163,12 +208,34 @@ parte del contrato: el frontend recibe lo mismo con cualquiera.
 
 **200**
 ```json
-{ "texto": "jarvis precio del bitcoin para mañana", "confianza": 0.93, "idioma": "es-CR" }
+{
+  "texto": "jarvis precio del bitcoin para mañana", "confianza": 0.93, "idioma": "es-CR",
+  "proveedor": "azure", "duracion_s": 2.4, "latencia_ms": 812.5
+}
 ```
 
 - Si no se entendió nada (silencio o ruido), `texto` es `""` y `confianza` es `0` (no es error).
+- `duracion_s`: duración del audio; `latencia_ms`: tiempo de la transcripción en el servidor (sin la conversión ni la subida).
 
-**Errores:** 400 (audio vacío), 415 (formato), 501 (sin credenciales de Azure Speech), 502 (falla del proveedor).
+**Errores:** 400 (audio vacío o ilegible), 413 (más de 5 MB o de 15 s), 415 (formato), 501 (sin credenciales de
+Azure Speech), 502 (falla del proveedor), 503 (`propio` sin modelo descargado).
+
+### `GET /api/voz/info` (Etapa 2)
+
+Proveedor activo y métricas del modelo propio (si existe).
+
+**200**
+```json
+{
+  "proveedor": "propio",
+  "proveedores": ["azure", "propio", "mock"],
+  "modelo": { "nombre": "xlsr_ctc", "disponible": true, "wer_val": 0.31, "cer_val": 0.12 },
+  "max_duracion_s": 15
+}
+```
+
+- `modelo` describe el modelo propio aunque el proveedor activo sea otro; sin modelo entrenado, `disponible` es
+  `false` y `wer_val` / `cer_val` son `null`.
 
 ### `POST /api/asistente/comando`
 
@@ -213,8 +280,10 @@ Interpreta un texto (transcrito o escrito) y lo asocia a un modelo de ML.
 
 ### `POST /api/vision/emocion`
 
-Detecta rostros en un frame de la cámara (**Azure Face**) y estima la emoción de cada uno con la **API de Gemini**
-sobre el recorte del rostro (Google Cloud Vision exige un prepago). El proveedor no forma parte del contrato.
+Detecta rostros en un frame de la cámara y estima la emoción de cada uno. Proveedor según `PROVEEDOR_VISION` (§1.4):
+`azure_gemini` (detección con **Azure Face** y emoción con la **API de Gemini** sobre el recorte del rostro), `propio`
+(detector YuNet + clasificador de expresión entrenado por el equipo, Etapa 2) o `mock`. El proveedor no cambia la forma
+de la respuesta.
 
 **Cuerpo:** `multipart/form-data`
 
@@ -226,10 +295,13 @@ sobre el recorte del rostro (Google Cloud Vision exige un prepago). El proveedor
 ```json
 {
   "cantidad": 1,
+  "proveedor": "azure_gemini",
+  "latencia_ms": 640.3,
   "rostros": [
     {
       "rectangulo": { "x": 120, "y": 80, "ancho": 160, "alto": 160 },
       "emocion_dominante": "felicidad",
+      "clasificado": true,
       "puntajes": {
         "felicidad": 0.91, "tristeza": 0.01, "enojo": 0.0, "sorpresa": 0.05,
         "miedo": 0.0, "desprecio": 0.0, "disgusto": 0.0, "neutral": 0.03
@@ -240,13 +312,112 @@ sobre el recorte del rostro (Google Cloud Vision exige un prepago). El proveedor
 ```
 
 - Las claves de `puntajes` son fijas (las 8 de arriba), cada una en [0, 1]; si el proveedor no entrega alguna,
-  su valor es `0.0`, y si todas son 0, `neutral` es `1.0`.
+  su valor es `0.0`, y si todas son 0, `neutral` es `1.0`. El modelo propio clasifica 4 de ellas (felicidad,
+  tristeza, sorpresa, neutral); las otras 4 valen `0.0`.
 - `rostros` va de izquierda a derecha de la imagen. Solo los 3 primeros se clasifican; del 4.º en adelante,
-  `neutral` = 1.0.
+  `neutral` = 1.0 y `clasificado` = `false`. `clasificado` también es `false` si el proveedor no devolvió puntajes
+  para ese rostro: el frontend no debe tomar esa emoción como observada.
 - Si no hay rostros: `cantidad = 0`, `rostros = []` (no es error).
 
-**Errores:** 400 (imagen vacía), 415 (formato), 501 (sin credenciales de Azure Face o de Gemini), 502 (falla del
-proveedor). Si se agotó la cuota gratuita de Gemini, el 502 trae `detalle: {"motivo": "cuota"}`.
+**Errores:** 400 (imagen vacía o ilegible), 413 (más de 10 MB), 415 (formato), 501 (sin credenciales de Azure Face
+o de Gemini), 502 (falla del proveedor), 503 (`propio` sin modelo descargado). Si se agotó la cuota gratuita de
+Gemini, el 502 trae `detalle: {"motivo": "cuota"}`.
+
+### `POST /api/vision/clasificar` (Etapa 2)
+
+Clasifica una imagen con un modelo propio (o el mock). Es la tarea de clasificación de imágenes del enunciado y la que
+permite comparar los dos modelos de transfer learning sobre la misma imagen.
+
+**Cuerpo:** `multipart/form-data`
+
+| Campo             | Tipo    | Requerido | Notas                                                                          |
+|-------------------|---------|-----------|--------------------------------------------------------------------------------|
+| `imagen`          | file    | sí        | `image/jpeg` o `image/png`                                                     |
+| `modelo`          | string  | no        | Uno de `GET /api/vision/modelos`; por defecto, el de mayor F1 macro de prueba  |
+| `recortar_rostro` | boolean | no        | `true` por defecto: detecta el rostro más grande y clasifica su recorte. `false` si la imagen ya es un recorte |
+
+**200**
+```json
+{
+  "modelo": "mobilenet_v3",
+  "proveedor": "propio",
+  "rostro": { "x": 120, "y": 80, "ancho": 160, "alto": 160 },
+  "clase": "felicidad",
+  "confianza": 0.91,
+  "puntajes": { "felicidad": 0.91, "tristeza": 0.02, "sorpresa": 0.04, "neutral": 0.03 },
+  "latencia_ms": 31.2
+}
+```
+
+- `puntajes` tiene las clases del modelo (`clases` de `GET /api/vision/modelos`), en ese orden, y suman 1.
+- Con `recortar_rostro=true` y sin rostro: `rostro`, `clase` y `confianza` son `null` y `puntajes` es `{}` (no es error).
+- Con `recortar_rostro=false`, `rostro` es `null`.
+
+**Errores:** 400, 413, 415 (como `/emocion`), 404 (`modelo` inexistente), 503 (sin modelos propios descargados y
+`PROVEEDOR_VISION` distinto de `mock`).
+
+### `POST /api/vision/video` (Etapa 2)
+
+Clasifica un video cuadro a cuadro (rostro más grande de cada cuadro) y mide el rendimiento.
+
+**Cuerpo:** `multipart/form-data`
+
+| Campo    | Tipo    | Requerido | Notas                                                                  |
+|----------|---------|-----------|------------------------------------------------------------------------|
+| `video`  | file    | sí        | `video/mp4` o `video/webm`                                             |
+| `modelo` | string  | no        | Como en `/clasificar`                                                  |
+| `cada_n` | integer | no        | Procesa uno de cada `n` cuadros (≥ 1; por defecto 1, todos los cuadros) |
+
+**200**
+```json
+{
+  "modelo": "mobilenet_v3",
+  "proveedor": "propio",
+  "fps_origen": 30.0,
+  "frames_total": 90,
+  "frames_procesados": 90,
+  "fps_inferencia": 27.4,
+  "latencia_ms_media": 36.5,
+  "cuadros": [
+    { "indice": 0, "t_seg": 0.0, "rostro": { "x": 120, "y": 80, "ancho": 160, "alto": 160 }, "clase": "neutral", "confianza": 0.82 },
+    { "indice": 1, "t_seg": 0.033, "rostro": null, "clase": null, "confianza": null }
+  ],
+  "resumen": { "neutral": 61, "felicidad": 28, "sin_rostro": 1 }
+}
+```
+
+- `fps_inferencia` = cuadros procesados / segundos de inferencia (detección + clasificación, sin decodificar el video).
+  El enunciado exige ≥ 5 en el equipo de la demostración.
+- `cuadros` va en orden de `indice`; la interfaz reproduce el video y muestra la etiqueta del cuadro según `t_seg`.
+
+**Errores:** 400 (video vacío o ilegible), 404, 413 (más de 100 MB), 415, 422 (`cada_n` < 1), 503 (como `/clasificar`).
+
+### `GET /api/vision/modelos` (Etapa 2)
+
+Modelos propios de visión disponibles y sus métricas de prueba (de su `metricas.json`).
+
+**200**
+```json
+{
+  "proveedor": "propio",
+  "predeterminado": "mobilenet_v3",
+  "modelos": [
+    {
+      "nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": true,
+      "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
+      "metricas": { "accuracy": 0.86, "f1_macro": 0.85, "ms_por_imagen": 18.4 }
+    },
+    {
+      "nombre": "efficientnet_b0", "arquitectura": "EfficientNet-B0", "disponible": true,
+      "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
+      "metricas": { "accuracy": 0.88, "f1_macro": 0.87, "ms_por_imagen": 41.0 }
+    }
+  ]
+}
+```
+
+- `disponible` es `false` si existe su `metricas.json` pero no el `modelo.onnx` (falta descargarlo).
+- Sin modelos propios: `modelos: []` y `predeterminado: null`.
 
 ---
 
@@ -261,6 +432,8 @@ proveedor). Si se agotó la cuota gratuita de Gemini, el 502 trae `detalle: {"mo
 | `GEMINI_API_KEY`                  | Clave de la API de Gemini (Google AI Studio, plan gratuito; emoción, §5) |
 | `GEMINI_MODELO`                   | Modelo de Gemini para la emoción (p. ej. `gemini-3.5-flash-lite`) |
 | `CORS_ORIGENES`                   | Orígenes permitidos, separados por coma     |
+| `PROVEEDOR_VOZ`                   | `azure` (por defecto), `propio` o `mock` (§1.4) |
+| `PROVEEDOR_VISION`                | `azure_gemini` (por defecto), `propio` o `mock` (§1.4) |
 
 Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 
@@ -275,3 +448,4 @@ Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 | 2026-10-03 | —     | `esquema_entrada` en `/info`; `emocion` en `/api/asistente/comando` (decisión según la emoción) |
 | 2026-10-12 | Dev B | §4: voz a texto con Azure AI Speech (Google exige prepago); `texto: ""` si no se entiende; 501 sin credenciales. §6: `AZURE_SPEECH_*` |
 | 2026-10-12 | Dev B | §5: emoción con Gemini sobre el recorte del rostro (Cloud Vision exige prepago); orden y límite de 3 rostros; 501; 502 con `motivo: "cuota"`. §6: `GEMINI_*` en lugar de `GOOGLE_APPLICATION_CREDENTIALS` |
+| 2026-11-21 | Dev 1 y Dev 2 | **v0.2 (Etapa 2).** §1.1: 413 `ARCHIVO_DEMASIADO_GRANDE`; 503 también para modelos propios. §1.3 límites y validación de subidas. §1.4 proveedores intercambiables. §2: `GET /api/metricas/latencia`. §4: `proveedor`, `duracion_s`, `latencia_ms` en `/transcribir`; `GET /api/voz/info`. §5: `proveedor`, `latencia_ms` y `clasificado` en `/emocion`; `POST /api/vision/clasificar`, `POST /api/vision/video`, `GET /api/vision/modelos`. §6: `PROVEEDOR_*`. Los campos nuevos son aditivos: un cliente de la v0.1 sigue funcionando |
