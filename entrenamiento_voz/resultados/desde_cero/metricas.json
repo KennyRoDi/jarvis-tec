@@ -1,0 +1,1447 @@
+{
+  "nombre": "desde_cero",
+  "descripcion": "CNN + BiGRU desde cero con CTC (estilo DeepSpeech2), decodificación voraz",
+  "semilla": 0,
+  "parametros": 1368828,
+  "vocabulario": [
+    "_",
+    " ",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z"
+  ],
+  "featurizador": {
+    "tipo": "mel",
+    "frecuencia": 16000,
+    "ventana": 400,
+    "salto": 160,
+    "bandas_mel": 80,
+    "frecuencia_minima": 20,
+    "frecuencia_maxima": 8000,
+    "normalizacion": "media cero y varianza uno por banda en cada audio"
+  },
+  "hiperparametros": {
+    "lote": 8,
+    "tasa_aprendizaje": 0.001,
+    "decaimiento": 0.01,
+    "recorte_gradiente": 5.0,
+    "epocas_maximas": 150,
+    "evaluar_cada": 5,
+    "frases_de_ajuste": 16,
+    "velocidad": [
+      0.9,
+      1.0,
+      1.1
+    ],
+    "probabilidad_ruido": 0.5,
+    "ruido_db": [
+      15.0,
+      30.0
+    ],
+    "specaugment": "2 bandas de hasta 12 y 2 tramos de hasta 8 %"
+  },
+  "audios": {
+    "entrenamiento": 80,
+    "validacion": 20,
+    "ajuste": 16
+  },
+  "epocas_elegidas": 130,
+  "cer_val": 0.1409,
+  "wer_val": 0.4671,
+  "cer_entrenamiento": 0.0048,
+  "wer_entrenamiento": 0.0241,
+  "intencion_val": {
+    "con_correccion": {
+      "n": 20,
+      "modelo": 0.6,
+      "modelo_y_parametros": 0.45
+    },
+    "solo_exacta": {
+      "n": 20,
+      "modelo": 0.4,
+      "modelo_y_parametros": 0.3
+    }
+  },
+  "ejemplos_val": [
+    {
+      "archivo": "008_h01.wav",
+      "referencia": "jarvis dime el precio del bitcoin en siete dias",
+      "transcripcion": "jarvis ime el precio del bitcoin tencie te dias",
+      "cer": 0.1064
+    },
+    {
+      "archivo": "009_h01.wav",
+      "referencia": "jarvis como estara el precio del bitcoin en dos dias",
+      "transcripcion": "jarvis como estaba el precio del bitcoin tein dos dias",
+      "cer": 0.0577
+    },
+    {
+      "archivo": "016_h01.wav",
+      "referencia": "jarvis dime el precio de un carro deportivo",
+      "transcripcion": "jarvis ime el preciode u caro de poratio",
+      "cer": 0.1628
+    },
+    {
+      "archivo": "017_h01.wav",
+      "referencia": "calcula el precio de un auto que tiene dos duenos",
+      "transcripcion": "calcula el precio de un auto e ienei pos poanis",
+      "cer": 0.1837
+    },
+    {
+      "archivo": "024_h01.wav",
+      "referencia": "quiero clasificar vino blanco",
+      "transcripcion": "ciero prasificar vino blanco",
+      "cer": 0.1379
+    },
+    {
+      "archivo": "025_h01.wav",
+      "referencia": "jarvis analiza la calidad del vino tinto",
+      "transcripcion": "jarvis alalicala calidod del vino tinto",
+      "cer": 0.1
+    },
+    {
+      "archivo": "032_h01.wav",
+      "referencia": "jarvis cual es el churn de este cliente",
+      "transcripcion": "jarvis pua es s troneste cliente",
+      "cer": 0.3077
+    },
+    {
+      "archivo": "033_h01.wav",
+      "referencia": "quiero saber si el cliente se va",
+      "transcripcion": "quiero sabercie el cliente se va",
+      "cer": 0.0938
+    },
+    {
+      "archivo": "040_h01.wav",
+      "referencia": "jarvis que tan alto es el riesgo de derrame",
+      "transcripcion": "jarvi que tan anto e seriesgo de derame",
+      "cer": 0.1628
+    },
+    {
+      "archivo": "041_h01.wav",
+      "referencia": "dime el riesgo de un accidente cerebrovascular",
+      "transcripcion": "dime elriesgo de uaccidente cerebrovascula",
+      "cer": 0.087
+    },
+    {
+      "archivo": "048_h01.wav",
+      "referencia": "revisa el estado del higado del paciente",
+      "transcripcion": "jarrs icia el estado dl vidodo del paciente",
+      "cer": 0.275
+    },
+    {
+      "archivo": "049_h01.wav",
+      "referencia": "jarvis dame el diagnostico de hepatitis",
+      "transcripcion": "jarvis amel iagnostico de e patiti",
+      "cer": 0.1795
+    },
+    {
+      "archivo": "056_h01.wav",
+      "referencia": "dime la etapa de cirrosis del paciente",
+      "transcripcion": "dime la apa de cirrosio del paciente",
+      "cer": 0.0789
+    },
+    {
+      "archivo": "057_h01.wav",
+      "referencia": "jarvis cual es el estadio de la cirrosis",
+      "transcripcion": "jarvis cuas el estadio de la cirrosis",
+      "cer": 0.075
+    },
+    {
+      "archivo": "064_h01.wav",
+      "referencia": "dime el porcentaje de grasa corporal",
+      "transcripcion": "dime el prcentaje de grasa corporal",
+      "cer": 0.0278
+    },
+    {
+      "archivo": "065_h01.wav",
+      "referencia": "jarvis estima mi grasa corporal",
+      "transcripcion": "jarvis tioma mi grasa corporal",
+      "cer": 0.0968
+    },
+    {
+      "archivo": "074_h01.wav",
+      "referencia": "cuanto cuesta el aguacate en denver en enero",
+      "transcripcion": "canto cuest laguacate del ten dena en deno",
+      "cer": 0.3182
+    },
+    {
+      "archivo": "075_h01.wav",
+      "referencia": "jarvis cuanto cuesta el aguacate organico en boston",
+      "transcripcion": "jarvis cuanto cuest aguacateogantico den bmoston",
+      "cer": 0.1765
+    },
+    {
+      "archivo": "084_h01.wav",
+      "referencia": "dame el precio de la accion de amazon",
+      "transcripcion": "dame el precio de la accion de amazon",
+      "cer": 0.0
+    },
+    {
+      "archivo": "085_h01.wav",
+      "referencia": "jarvis precio de la accion de apple en dos dias",
+      "transcripcion": "jarvis precio de la acion de a poalr endos dis",
+      "cer": 0.1489
+    }
+  ],
+  "curva_ajuste": [
+    {
+      "epoca": 1,
+      "perdida_entrenamiento_aumentado": 4.5422
+    },
+    {
+      "epoca": 2,
+      "perdida_entrenamiento_aumentado": 3.1573
+    },
+    {
+      "epoca": 3,
+      "perdida_entrenamiento_aumentado": 3.0072
+    },
+    {
+      "epoca": 4,
+      "perdida_entrenamiento_aumentado": 2.9105
+    },
+    {
+      "epoca": 5,
+      "perdida_entrenamiento_aumentado": 2.8907,
+      "perdida_ajuste": 2.9256,
+      "cer_ajuste": 1.0
+    },
+    {
+      "epoca": 6,
+      "perdida_entrenamiento_aumentado": 2.861
+    },
+    {
+      "epoca": 7,
+      "perdida_entrenamiento_aumentado": 2.7966
+    },
+    {
+      "epoca": 8,
+      "perdida_entrenamiento_aumentado": 2.7882
+    },
+    {
+      "epoca": 9,
+      "perdida_entrenamiento_aumentado": 2.7675
+    },
+    {
+      "epoca": 10,
+      "perdida_entrenamiento_aumentado": 2.7447,
+      "perdida_ajuste": 2.7288,
+      "cer_ajuste": 0.9941
+    },
+    {
+      "epoca": 11,
+      "perdida_entrenamiento_aumentado": 2.7372
+    },
+    {
+      "epoca": 12,
+      "perdida_entrenamiento_aumentado": 2.7104
+    },
+    {
+      "epoca": 13,
+      "perdida_entrenamiento_aumentado": 2.67
+    },
+    {
+      "epoca": 14,
+      "perdida_entrenamiento_aumentado": 2.6393
+    },
+    {
+      "epoca": 15,
+      "perdida_entrenamiento_aumentado": 2.6102,
+      "perdida_ajuste": 2.6105,
+      "cer_ajuste": 0.9803
+    },
+    {
+      "epoca": 16,
+      "perdida_entrenamiento_aumentado": 2.5934
+    },
+    {
+      "epoca": 17,
+      "perdida_entrenamiento_aumentado": 2.5742
+    },
+    {
+      "epoca": 18,
+      "perdida_entrenamiento_aumentado": 2.5356
+    },
+    {
+      "epoca": 19,
+      "perdida_entrenamiento_aumentado": 2.5336
+    },
+    {
+      "epoca": 20,
+      "perdida_entrenamiento_aumentado": 2.529,
+      "perdida_ajuste": 2.5141,
+      "cer_ajuste": 0.9685
+    },
+    {
+      "epoca": 21,
+      "perdida_entrenamiento_aumentado": 2.4793
+    },
+    {
+      "epoca": 22,
+      "perdida_entrenamiento_aumentado": 2.4267
+    },
+    {
+      "epoca": 23,
+      "perdida_entrenamiento_aumentado": 2.3871
+    },
+    {
+      "epoca": 24,
+      "perdida_entrenamiento_aumentado": 2.348
+    },
+    {
+      "epoca": 25,
+      "perdida_entrenamiento_aumentado": 2.3127,
+      "perdida_ajuste": 2.2613,
+      "cer_ajuste": 0.8917
+    },
+    {
+      "epoca": 26,
+      "perdida_entrenamiento_aumentado": 2.2552
+    },
+    {
+      "epoca": 27,
+      "perdida_entrenamiento_aumentado": 2.1978
+    },
+    {
+      "epoca": 28,
+      "perdida_entrenamiento_aumentado": 2.1766
+    },
+    {
+      "epoca": 29,
+      "perdida_entrenamiento_aumentado": 2.0811
+    },
+    {
+      "epoca": 30,
+      "perdida_entrenamiento_aumentado": 2.023,
+      "perdida_ajuste": 2.0036,
+      "cer_ajuste": 0.5984
+    },
+    {
+      "epoca": 31,
+      "perdida_entrenamiento_aumentado": 2.0532
+    },
+    {
+      "epoca": 32,
+      "perdida_entrenamiento_aumentado": 1.912
+    },
+    {
+      "epoca": 33,
+      "perdida_entrenamiento_aumentado": 1.8572
+    },
+    {
+      "epoca": 34,
+      "perdida_entrenamiento_aumentado": 1.7862
+    },
+    {
+      "epoca": 35,
+      "perdida_entrenamiento_aumentado": 1.8078,
+      "perdida_ajuste": 1.6756,
+      "cer_ajuste": 0.502
+    },
+    {
+      "epoca": 36,
+      "perdida_entrenamiento_aumentado": 1.7081
+    },
+    {
+      "epoca": 37,
+      "perdida_entrenamiento_aumentado": 1.6356
+    },
+    {
+      "epoca": 38,
+      "perdida_entrenamiento_aumentado": 1.5802
+    },
+    {
+      "epoca": 39,
+      "perdida_entrenamiento_aumentado": 1.5223
+    },
+    {
+      "epoca": 40,
+      "perdida_entrenamiento_aumentado": 1.4747,
+      "perdida_ajuste": 1.4366,
+      "cer_ajuste": 0.4134
+    },
+    {
+      "epoca": 41,
+      "perdida_entrenamiento_aumentado": 1.4348
+    },
+    {
+      "epoca": 42,
+      "perdida_entrenamiento_aumentado": 1.3667
+    },
+    {
+      "epoca": 43,
+      "perdida_entrenamiento_aumentado": 1.3359
+    },
+    {
+      "epoca": 44,
+      "perdida_entrenamiento_aumentado": 1.2601
+    },
+    {
+      "epoca": 45,
+      "perdida_entrenamiento_aumentado": 1.2074,
+      "perdida_ajuste": 1.3277,
+      "cer_ajuste": 0.4134
+    },
+    {
+      "epoca": 46,
+      "perdida_entrenamiento_aumentado": 1.1616
+    },
+    {
+      "epoca": 47,
+      "perdida_entrenamiento_aumentado": 1.145
+    },
+    {
+      "epoca": 48,
+      "perdida_entrenamiento_aumentado": 1.0681
+    },
+    {
+      "epoca": 49,
+      "perdida_entrenamiento_aumentado": 1.0805
+    },
+    {
+      "epoca": 50,
+      "perdida_entrenamiento_aumentado": 1.0521,
+      "perdida_ajuste": 1.2373,
+      "cer_ajuste": 0.3465
+    },
+    {
+      "epoca": 51,
+      "perdida_entrenamiento_aumentado": 0.996
+    },
+    {
+      "epoca": 52,
+      "perdida_entrenamiento_aumentado": 1.019
+    },
+    {
+      "epoca": 53,
+      "perdida_entrenamiento_aumentado": 1.0129
+    },
+    {
+      "epoca": 54,
+      "perdida_entrenamiento_aumentado": 1.001
+    },
+    {
+      "epoca": 55,
+      "perdida_entrenamiento_aumentado": 0.8948,
+      "perdida_ajuste": 1.1756,
+      "cer_ajuste": 0.3189
+    },
+    {
+      "epoca": 56,
+      "perdida_entrenamiento_aumentado": 0.8894
+    },
+    {
+      "epoca": 57,
+      "perdida_entrenamiento_aumentado": 0.9322
+    },
+    {
+      "epoca": 58,
+      "perdida_entrenamiento_aumentado": 0.8637
+    },
+    {
+      "epoca": 59,
+      "perdida_entrenamiento_aumentado": 0.7887
+    },
+    {
+      "epoca": 60,
+      "perdida_entrenamiento_aumentado": 0.7619,
+      "perdida_ajuste": 1.1058,
+      "cer_ajuste": 0.3012
+    },
+    {
+      "epoca": 61,
+      "perdida_entrenamiento_aumentado": 0.7271
+    },
+    {
+      "epoca": 62,
+      "perdida_entrenamiento_aumentado": 0.7605
+    },
+    {
+      "epoca": 63,
+      "perdida_entrenamiento_aumentado": 0.6865
+    },
+    {
+      "epoca": 64,
+      "perdida_entrenamiento_aumentado": 0.7159
+    },
+    {
+      "epoca": 65,
+      "perdida_entrenamiento_aumentado": 0.7049,
+      "perdida_ajuste": 1.095,
+      "cer_ajuste": 0.2835
+    },
+    {
+      "epoca": 66,
+      "perdida_entrenamiento_aumentado": 0.7187
+    },
+    {
+      "epoca": 67,
+      "perdida_entrenamiento_aumentado": 0.724
+    },
+    {
+      "epoca": 68,
+      "perdida_entrenamiento_aumentado": 0.6379
+    },
+    {
+      "epoca": 69,
+      "perdida_entrenamiento_aumentado": 0.587
+    },
+    {
+      "epoca": 70,
+      "perdida_entrenamiento_aumentado": 0.6108,
+      "perdida_ajuste": 1.0557,
+      "cer_ajuste": 0.2835
+    },
+    {
+      "epoca": 71,
+      "perdida_entrenamiento_aumentado": 0.6003
+    },
+    {
+      "epoca": 72,
+      "perdida_entrenamiento_aumentado": 0.5594
+    },
+    {
+      "epoca": 73,
+      "perdida_entrenamiento_aumentado": 0.5508
+    },
+    {
+      "epoca": 74,
+      "perdida_entrenamiento_aumentado": 0.6121
+    },
+    {
+      "epoca": 75,
+      "perdida_entrenamiento_aumentado": 0.5309,
+      "perdida_ajuste": 1.049,
+      "cer_ajuste": 0.2657
+    },
+    {
+      "epoca": 76,
+      "perdida_entrenamiento_aumentado": 0.5542
+    },
+    {
+      "epoca": 77,
+      "perdida_entrenamiento_aumentado": 0.5612
+    },
+    {
+      "epoca": 78,
+      "perdida_entrenamiento_aumentado": 0.517
+    },
+    {
+      "epoca": 79,
+      "perdida_entrenamiento_aumentado": 0.562
+    },
+    {
+      "epoca": 80,
+      "perdida_entrenamiento_aumentado": 0.4743,
+      "perdida_ajuste": 1.0132,
+      "cer_ajuste": 0.2461
+    },
+    {
+      "epoca": 81,
+      "perdida_entrenamiento_aumentado": 0.5075
+    },
+    {
+      "epoca": 82,
+      "perdida_entrenamiento_aumentado": 0.4961
+    },
+    {
+      "epoca": 83,
+      "perdida_entrenamiento_aumentado": 0.4547
+    },
+    {
+      "epoca": 84,
+      "perdida_entrenamiento_aumentado": 0.4033
+    },
+    {
+      "epoca": 85,
+      "perdida_entrenamiento_aumentado": 0.4395,
+      "perdida_ajuste": 0.9847,
+      "cer_ajuste": 0.25
+    },
+    {
+      "epoca": 86,
+      "perdida_entrenamiento_aumentado": 0.4031
+    },
+    {
+      "epoca": 87,
+      "perdida_entrenamiento_aumentado": 0.3626
+    },
+    {
+      "epoca": 88,
+      "perdida_entrenamiento_aumentado": 0.3798
+    },
+    {
+      "epoca": 89,
+      "perdida_entrenamiento_aumentado": 0.4271
+    },
+    {
+      "epoca": 90,
+      "perdida_entrenamiento_aumentado": 0.3681,
+      "perdida_ajuste": 1.0287,
+      "cer_ajuste": 0.2717
+    },
+    {
+      "epoca": 91,
+      "perdida_entrenamiento_aumentado": 0.3767
+    },
+    {
+      "epoca": 92,
+      "perdida_entrenamiento_aumentado": 0.3922
+    },
+    {
+      "epoca": 93,
+      "perdida_entrenamiento_aumentado": 0.3781
+    },
+    {
+      "epoca": 94,
+      "perdida_entrenamiento_aumentado": 0.3878
+    },
+    {
+      "epoca": 95,
+      "perdida_entrenamiento_aumentado": 0.3422,
+      "perdida_ajuste": 1.0473,
+      "cer_ajuste": 0.25
+    },
+    {
+      "epoca": 96,
+      "perdida_entrenamiento_aumentado": 0.4135
+    },
+    {
+      "epoca": 97,
+      "perdida_entrenamiento_aumentado": 0.3025
+    },
+    {
+      "epoca": 98,
+      "perdida_entrenamiento_aumentado": 0.3528
+    },
+    {
+      "epoca": 99,
+      "perdida_entrenamiento_aumentado": 0.3124
+    },
+    {
+      "epoca": 100,
+      "perdida_entrenamiento_aumentado": 0.313,
+      "perdida_ajuste": 1.0297,
+      "cer_ajuste": 0.252
+    },
+    {
+      "epoca": 101,
+      "perdida_entrenamiento_aumentado": 0.343
+    },
+    {
+      "epoca": 102,
+      "perdida_entrenamiento_aumentado": 0.3225
+    },
+    {
+      "epoca": 103,
+      "perdida_entrenamiento_aumentado": 0.3498
+    },
+    {
+      "epoca": 104,
+      "perdida_entrenamiento_aumentado": 0.3268
+    },
+    {
+      "epoca": 105,
+      "perdida_entrenamiento_aumentado": 0.3289,
+      "perdida_ajuste": 1.0401,
+      "cer_ajuste": 0.2598
+    },
+    {
+      "epoca": 106,
+      "perdida_entrenamiento_aumentado": 0.3002
+    },
+    {
+      "epoca": 107,
+      "perdida_entrenamiento_aumentado": 0.2669
+    },
+    {
+      "epoca": 108,
+      "perdida_entrenamiento_aumentado": 0.289
+    },
+    {
+      "epoca": 109,
+      "perdida_entrenamiento_aumentado": 0.2969
+    },
+    {
+      "epoca": 110,
+      "perdida_entrenamiento_aumentado": 0.2976,
+      "perdida_ajuste": 1.0036,
+      "cer_ajuste": 0.2441
+    },
+    {
+      "epoca": 111,
+      "perdida_entrenamiento_aumentado": 0.3165
+    },
+    {
+      "epoca": 112,
+      "perdida_entrenamiento_aumentado": 0.3039
+    },
+    {
+      "epoca": 113,
+      "perdida_entrenamiento_aumentado": 0.3366
+    },
+    {
+      "epoca": 114,
+      "perdida_entrenamiento_aumentado": 0.3177
+    },
+    {
+      "epoca": 115,
+      "perdida_entrenamiento_aumentado": 0.2609,
+      "perdida_ajuste": 1.0378,
+      "cer_ajuste": 0.2362
+    },
+    {
+      "epoca": 116,
+      "perdida_entrenamiento_aumentado": 0.3097
+    },
+    {
+      "epoca": 117,
+      "perdida_entrenamiento_aumentado": 0.2898
+    },
+    {
+      "epoca": 118,
+      "perdida_entrenamiento_aumentado": 0.2692
+    },
+    {
+      "epoca": 119,
+      "perdida_entrenamiento_aumentado": 0.2866
+    },
+    {
+      "epoca": 120,
+      "perdida_entrenamiento_aumentado": 0.2594,
+      "perdida_ajuste": 0.9974,
+      "cer_ajuste": 0.2402
+    },
+    {
+      "epoca": 121,
+      "perdida_entrenamiento_aumentado": 0.2748
+    },
+    {
+      "epoca": 122,
+      "perdida_entrenamiento_aumentado": 0.2625
+    },
+    {
+      "epoca": 123,
+      "perdida_entrenamiento_aumentado": 0.2417
+    },
+    {
+      "epoca": 124,
+      "perdida_entrenamiento_aumentado": 0.2703
+    },
+    {
+      "epoca": 125,
+      "perdida_entrenamiento_aumentado": 0.2498,
+      "perdida_ajuste": 0.9594,
+      "cer_ajuste": 0.2283
+    },
+    {
+      "epoca": 126,
+      "perdida_entrenamiento_aumentado": 0.2388
+    },
+    {
+      "epoca": 127,
+      "perdida_entrenamiento_aumentado": 0.303
+    },
+    {
+      "epoca": 128,
+      "perdida_entrenamiento_aumentado": 0.2418
+    },
+    {
+      "epoca": 129,
+      "perdida_entrenamiento_aumentado": 0.195
+    },
+    {
+      "epoca": 130,
+      "perdida_entrenamiento_aumentado": 0.256,
+      "perdida_ajuste": 1.0009,
+      "cer_ajuste": 0.2146
+    },
+    {
+      "epoca": 131,
+      "perdida_entrenamiento_aumentado": 0.2249
+    },
+    {
+      "epoca": 132,
+      "perdida_entrenamiento_aumentado": 0.2216
+    },
+    {
+      "epoca": 133,
+      "perdida_entrenamiento_aumentado": 0.2146
+    },
+    {
+      "epoca": 134,
+      "perdida_entrenamiento_aumentado": 0.2357
+    },
+    {
+      "epoca": 135,
+      "perdida_entrenamiento_aumentado": 0.2283,
+      "perdida_ajuste": 0.975,
+      "cer_ajuste": 0.2146
+    },
+    {
+      "epoca": 136,
+      "perdida_entrenamiento_aumentado": 0.22
+    },
+    {
+      "epoca": 137,
+      "perdida_entrenamiento_aumentado": 0.1793
+    },
+    {
+      "epoca": 138,
+      "perdida_entrenamiento_aumentado": 0.2434
+    },
+    {
+      "epoca": 139,
+      "perdida_entrenamiento_aumentado": 0.176
+    },
+    {
+      "epoca": 140,
+      "perdida_entrenamiento_aumentado": 0.1834,
+      "perdida_ajuste": 0.9824,
+      "cer_ajuste": 0.2165
+    },
+    {
+      "epoca": 141,
+      "perdida_entrenamiento_aumentado": 0.1795
+    },
+    {
+      "epoca": 142,
+      "perdida_entrenamiento_aumentado": 0.1903
+    },
+    {
+      "epoca": 143,
+      "perdida_entrenamiento_aumentado": 0.1535
+    },
+    {
+      "epoca": 144,
+      "perdida_entrenamiento_aumentado": 0.2342
+    },
+    {
+      "epoca": 145,
+      "perdida_entrenamiento_aumentado": 0.1599,
+      "perdida_ajuste": 1.0092,
+      "cer_ajuste": 0.2402
+    },
+    {
+      "epoca": 146,
+      "perdida_entrenamiento_aumentado": 0.1801
+    },
+    {
+      "epoca": 147,
+      "perdida_entrenamiento_aumentado": 0.1609
+    },
+    {
+      "epoca": 148,
+      "perdida_entrenamiento_aumentado": 0.1558
+    },
+    {
+      "epoca": 149,
+      "perdida_entrenamiento_aumentado": 0.1747
+    },
+    {
+      "epoca": 150,
+      "perdida_entrenamiento_aumentado": 0.1623,
+      "perdida_ajuste": 1.0253,
+      "cer_ajuste": 0.2343
+    }
+  ],
+  "curva_final": [
+    {
+      "epoca": 1,
+      "perdida_entrenamiento_aumentado": 4.5091
+    },
+    {
+      "epoca": 2,
+      "perdida_entrenamiento_aumentado": 2.9981
+    },
+    {
+      "epoca": 3,
+      "perdida_entrenamiento_aumentado": 2.9131
+    },
+    {
+      "epoca": 4,
+      "perdida_entrenamiento_aumentado": 2.847
+    },
+    {
+      "epoca": 5,
+      "perdida_entrenamiento_aumentado": 2.8269,
+      "perdida_validacion": 2.714,
+      "cer_validacion": 1.0
+    },
+    {
+      "epoca": 6,
+      "perdida_entrenamiento_aumentado": 2.7786
+    },
+    {
+      "epoca": 7,
+      "perdida_entrenamiento_aumentado": 2.7361
+    },
+    {
+      "epoca": 8,
+      "perdida_entrenamiento_aumentado": 2.6817
+    },
+    {
+      "epoca": 9,
+      "perdida_entrenamiento_aumentado": 2.6798
+    },
+    {
+      "epoca": 10,
+      "perdida_entrenamiento_aumentado": 2.635,
+      "perdida_validacion": 2.6829,
+      "cer_validacion": 0.9854
+    },
+    {
+      "epoca": 11,
+      "perdida_entrenamiento_aumentado": 2.6332
+    },
+    {
+      "epoca": 12,
+      "perdida_entrenamiento_aumentado": 2.5916
+    },
+    {
+      "epoca": 13,
+      "perdida_entrenamiento_aumentado": 2.5491
+    },
+    {
+      "epoca": 14,
+      "perdida_entrenamiento_aumentado": 2.511
+    },
+    {
+      "epoca": 15,
+      "perdida_entrenamiento_aumentado": 2.4063,
+      "perdida_validacion": 2.2562,
+      "cer_validacion": 0.842
+    },
+    {
+      "epoca": 16,
+      "perdida_entrenamiento_aumentado": 2.3687
+    },
+    {
+      "epoca": 17,
+      "perdida_entrenamiento_aumentado": 2.3279
+    },
+    {
+      "epoca": 18,
+      "perdida_entrenamiento_aumentado": 2.2843
+    },
+    {
+      "epoca": 19,
+      "perdida_entrenamiento_aumentado": 2.1622
+    },
+    {
+      "epoca": 20,
+      "perdida_entrenamiento_aumentado": 2.1331,
+      "perdida_validacion": 1.8062,
+      "cer_validacion": 0.565
+    },
+    {
+      "epoca": 21,
+      "perdida_entrenamiento_aumentado": 2.0317
+    },
+    {
+      "epoca": 22,
+      "perdida_entrenamiento_aumentado": 1.9283
+    },
+    {
+      "epoca": 23,
+      "perdida_entrenamiento_aumentado": 1.9136
+    },
+    {
+      "epoca": 24,
+      "perdida_entrenamiento_aumentado": 1.8185
+    },
+    {
+      "epoca": 25,
+      "perdida_entrenamiento_aumentado": 1.7449,
+      "perdida_validacion": 1.4747,
+      "cer_validacion": 0.4399
+    },
+    {
+      "epoca": 26,
+      "perdida_entrenamiento_aumentado": 1.6976
+    },
+    {
+      "epoca": 27,
+      "perdida_entrenamiento_aumentado": 1.6186
+    },
+    {
+      "epoca": 28,
+      "perdida_entrenamiento_aumentado": 1.5382
+    },
+    {
+      "epoca": 29,
+      "perdida_entrenamiento_aumentado": 1.5618
+    },
+    {
+      "epoca": 30,
+      "perdida_entrenamiento_aumentado": 1.4575,
+      "perdida_validacion": 1.2864,
+      "cer_validacion": 0.3815
+    },
+    {
+      "epoca": 31,
+      "perdida_entrenamiento_aumentado": 1.3655
+    },
+    {
+      "epoca": 32,
+      "perdida_entrenamiento_aumentado": 1.3732
+    },
+    {
+      "epoca": 33,
+      "perdida_entrenamiento_aumentado": 1.3209
+    },
+    {
+      "epoca": 34,
+      "perdida_entrenamiento_aumentado": 1.2492
+    },
+    {
+      "epoca": 35,
+      "perdida_entrenamiento_aumentado": 1.2197,
+      "perdida_validacion": 1.0645,
+      "cer_validacion": 0.3208
+    },
+    {
+      "epoca": 36,
+      "perdida_entrenamiento_aumentado": 1.1121
+    },
+    {
+      "epoca": 37,
+      "perdida_entrenamiento_aumentado": 1.1368
+    },
+    {
+      "epoca": 38,
+      "perdida_entrenamiento_aumentado": 1.076
+    },
+    {
+      "epoca": 39,
+      "perdida_entrenamiento_aumentado": 1.025
+    },
+    {
+      "epoca": 40,
+      "perdida_entrenamiento_aumentado": 0.9806,
+      "perdida_validacion": 0.9692,
+      "cer_validacion": 0.2904
+    },
+    {
+      "epoca": 41,
+      "perdida_entrenamiento_aumentado": 0.916
+    },
+    {
+      "epoca": 42,
+      "perdida_entrenamiento_aumentado": 0.9527
+    },
+    {
+      "epoca": 43,
+      "perdida_entrenamiento_aumentado": 0.891
+    },
+    {
+      "epoca": 44,
+      "perdida_entrenamiento_aumentado": 0.8985
+    },
+    {
+      "epoca": 45,
+      "perdida_entrenamiento_aumentado": 0.8603,
+      "perdida_validacion": 0.8492,
+      "cer_validacion": 0.2369
+    },
+    {
+      "epoca": 46,
+      "perdida_entrenamiento_aumentado": 0.8682
+    },
+    {
+      "epoca": 47,
+      "perdida_entrenamiento_aumentado": 0.7495
+    },
+    {
+      "epoca": 48,
+      "perdida_entrenamiento_aumentado": 0.8006
+    },
+    {
+      "epoca": 49,
+      "perdida_entrenamiento_aumentado": 0.7435
+    },
+    {
+      "epoca": 50,
+      "perdida_entrenamiento_aumentado": 0.7002,
+      "perdida_validacion": 0.8238,
+      "cer_validacion": 0.2248
+    },
+    {
+      "epoca": 51,
+      "perdida_entrenamiento_aumentado": 0.7014
+    },
+    {
+      "epoca": 52,
+      "perdida_entrenamiento_aumentado": 0.6812
+    },
+    {
+      "epoca": 53,
+      "perdida_entrenamiento_aumentado": 0.7004
+    },
+    {
+      "epoca": 54,
+      "perdida_entrenamiento_aumentado": 0.6177
+    },
+    {
+      "epoca": 55,
+      "perdida_entrenamiento_aumentado": 0.5834,
+      "perdida_validacion": 0.7615,
+      "cer_validacion": 0.2151
+    },
+    {
+      "epoca": 56,
+      "perdida_entrenamiento_aumentado": 0.5894
+    },
+    {
+      "epoca": 57,
+      "perdida_entrenamiento_aumentado": 0.6364
+    },
+    {
+      "epoca": 58,
+      "perdida_entrenamiento_aumentado": 0.594
+    },
+    {
+      "epoca": 59,
+      "perdida_entrenamiento_aumentado": 0.5788
+    },
+    {
+      "epoca": 60,
+      "perdida_entrenamiento_aumentado": 0.5842,
+      "perdida_validacion": 0.7052,
+      "cer_validacion": 0.2053
+    },
+    {
+      "epoca": 61,
+      "perdida_entrenamiento_aumentado": 0.5305
+    },
+    {
+      "epoca": 62,
+      "perdida_entrenamiento_aumentado": 0.5343
+    },
+    {
+      "epoca": 63,
+      "perdida_entrenamiento_aumentado": 0.5527
+    },
+    {
+      "epoca": 64,
+      "perdida_entrenamiento_aumentado": 0.5395
+    },
+    {
+      "epoca": 65,
+      "perdida_entrenamiento_aumentado": 0.5307,
+      "perdida_validacion": 0.726,
+      "cer_validacion": 0.1835
+    },
+    {
+      "epoca": 66,
+      "perdida_entrenamiento_aumentado": 0.4807
+    },
+    {
+      "epoca": 67,
+      "perdida_entrenamiento_aumentado": 0.4541
+    },
+    {
+      "epoca": 68,
+      "perdida_entrenamiento_aumentado": 0.4671
+    },
+    {
+      "epoca": 69,
+      "perdida_entrenamiento_aumentado": 0.4493
+    },
+    {
+      "epoca": 70,
+      "perdida_entrenamiento_aumentado": 0.4168,
+      "perdida_validacion": 0.6735,
+      "cer_validacion": 0.181
+    },
+    {
+      "epoca": 71,
+      "perdida_entrenamiento_aumentado": 0.3985
+    },
+    {
+      "epoca": 72,
+      "perdida_entrenamiento_aumentado": 0.4105
+    },
+    {
+      "epoca": 73,
+      "perdida_entrenamiento_aumentado": 0.4185
+    },
+    {
+      "epoca": 74,
+      "perdida_entrenamiento_aumentado": 0.366
+    },
+    {
+      "epoca": 75,
+      "perdida_entrenamiento_aumentado": 0.4007,
+      "perdida_validacion": 0.673,
+      "cer_validacion": 0.1701
+    },
+    {
+      "epoca": 76,
+      "perdida_entrenamiento_aumentado": 0.3775
+    },
+    {
+      "epoca": 77,
+      "perdida_entrenamiento_aumentado": 0.3677
+    },
+    {
+      "epoca": 78,
+      "perdida_entrenamiento_aumentado": 0.394
+    },
+    {
+      "epoca": 79,
+      "perdida_entrenamiento_aumentado": 0.355
+    },
+    {
+      "epoca": 80,
+      "perdida_entrenamiento_aumentado": 0.3712,
+      "perdida_validacion": 0.6889,
+      "cer_validacion": 0.1652
+    },
+    {
+      "epoca": 81,
+      "perdida_entrenamiento_aumentado": 0.325
+    },
+    {
+      "epoca": 82,
+      "perdida_entrenamiento_aumentado": 0.3263
+    },
+    {
+      "epoca": 83,
+      "perdida_entrenamiento_aumentado": 0.3674
+    },
+    {
+      "epoca": 84,
+      "perdida_entrenamiento_aumentado": 0.3296
+    },
+    {
+      "epoca": 85,
+      "perdida_entrenamiento_aumentado": 0.3034,
+      "perdida_validacion": 0.6641,
+      "cer_validacion": 0.1616
+    },
+    {
+      "epoca": 86,
+      "perdida_entrenamiento_aumentado": 0.3241
+    },
+    {
+      "epoca": 87,
+      "perdida_entrenamiento_aumentado": 0.2922
+    },
+    {
+      "epoca": 88,
+      "perdida_entrenamiento_aumentado": 0.3441
+    },
+    {
+      "epoca": 89,
+      "perdida_entrenamiento_aumentado": 0.2967
+    },
+    {
+      "epoca": 90,
+      "perdida_entrenamiento_aumentado": 0.3236,
+      "perdida_validacion": 0.5994,
+      "cer_validacion": 0.1616
+    },
+    {
+      "epoca": 91,
+      "perdida_entrenamiento_aumentado": 0.2957
+    },
+    {
+      "epoca": 92,
+      "perdida_entrenamiento_aumentado": 0.3173
+    },
+    {
+      "epoca": 93,
+      "perdida_entrenamiento_aumentado": 0.3836
+    },
+    {
+      "epoca": 94,
+      "perdida_entrenamiento_aumentado": 0.3078
+    },
+    {
+      "epoca": 95,
+      "perdida_entrenamiento_aumentado": 0.3023,
+      "perdida_validacion": 0.6203,
+      "cer_validacion": 0.1555
+    },
+    {
+      "epoca": 96,
+      "perdida_entrenamiento_aumentado": 0.2423
+    },
+    {
+      "epoca": 97,
+      "perdida_entrenamiento_aumentado": 0.2666
+    },
+    {
+      "epoca": 98,
+      "perdida_entrenamiento_aumentado": 0.3067
+    },
+    {
+      "epoca": 99,
+      "perdida_entrenamiento_aumentado": 0.2824
+    },
+    {
+      "epoca": 100,
+      "perdida_entrenamiento_aumentado": 0.2954,
+      "perdida_validacion": 0.6333,
+      "cer_validacion": 0.1567
+    },
+    {
+      "epoca": 101,
+      "perdida_entrenamiento_aumentado": 0.3118
+    },
+    {
+      "epoca": 102,
+      "perdida_entrenamiento_aumentado": 0.3189
+    },
+    {
+      "epoca": 103,
+      "perdida_entrenamiento_aumentado": 0.2612
+    },
+    {
+      "epoca": 104,
+      "perdida_entrenamiento_aumentado": 0.2601
+    },
+    {
+      "epoca": 105,
+      "perdida_entrenamiento_aumentado": 0.2641,
+      "perdida_validacion": 0.652,
+      "cer_validacion": 0.1555
+    },
+    {
+      "epoca": 106,
+      "perdida_entrenamiento_aumentado": 0.2451
+    },
+    {
+      "epoca": 107,
+      "perdida_entrenamiento_aumentado": 0.257
+    },
+    {
+      "epoca": 108,
+      "perdida_entrenamiento_aumentado": 0.2806
+    },
+    {
+      "epoca": 109,
+      "perdida_entrenamiento_aumentado": 0.2192
+    },
+    {
+      "epoca": 110,
+      "perdida_entrenamiento_aumentado": 0.2346,
+      "perdida_validacion": 0.6057,
+      "cer_validacion": 0.1337
+    },
+    {
+      "epoca": 111,
+      "perdida_entrenamiento_aumentado": 0.2147
+    },
+    {
+      "epoca": 112,
+      "perdida_entrenamiento_aumentado": 0.2101
+    },
+    {
+      "epoca": 113,
+      "perdida_entrenamiento_aumentado": 0.2295
+    },
+    {
+      "epoca": 114,
+      "perdida_entrenamiento_aumentado": 0.205
+    },
+    {
+      "epoca": 115,
+      "perdida_entrenamiento_aumentado": 0.1796,
+      "perdida_validacion": 0.6529,
+      "cer_validacion": 0.1604
+    },
+    {
+      "epoca": 116,
+      "perdida_entrenamiento_aumentado": 0.2119
+    },
+    {
+      "epoca": 117,
+      "perdida_entrenamiento_aumentado": 0.2163
+    },
+    {
+      "epoca": 118,
+      "perdida_entrenamiento_aumentado": 0.205
+    },
+    {
+      "epoca": 119,
+      "perdida_entrenamiento_aumentado": 0.2016
+    },
+    {
+      "epoca": 120,
+      "perdida_entrenamiento_aumentado": 0.1943,
+      "perdida_validacion": 0.6244,
+      "cer_validacion": 0.1385
+    },
+    {
+      "epoca": 121,
+      "perdida_entrenamiento_aumentado": 0.2246
+    },
+    {
+      "epoca": 122,
+      "perdida_entrenamiento_aumentado": 0.2309
+    },
+    {
+      "epoca": 123,
+      "perdida_entrenamiento_aumentado": 0.228
+    },
+    {
+      "epoca": 124,
+      "perdida_entrenamiento_aumentado": 0.1926
+    },
+    {
+      "epoca": 125,
+      "perdida_entrenamiento_aumentado": 0.2179,
+      "perdida_validacion": 0.6093,
+      "cer_validacion": 0.1409
+    },
+    {
+      "epoca": 126,
+      "perdida_entrenamiento_aumentado": 0.1872
+    },
+    {
+      "epoca": 127,
+      "perdida_entrenamiento_aumentado": 0.1813
+    },
+    {
+      "epoca": 128,
+      "perdida_entrenamiento_aumentado": 0.2297
+    },
+    {
+      "epoca": 129,
+      "perdida_entrenamiento_aumentado": 0.223
+    },
+    {
+      "epoca": 130,
+      "perdida_entrenamiento_aumentado": 0.1763,
+      "perdida_validacion": 0.6016,
+      "cer_validacion": 0.1409
+    }
+  ],
+  "segundos_de_entrenamiento": 1205.1
+}
