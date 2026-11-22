@@ -21,7 +21,11 @@ azure-cognitiveservices-vision-face==0.6.1
 msrest==0.7.1  # autenticación del SDK de Azure Face (se importa directo en azure_face.py)
 imageio-ffmpeg==0.6.0  # ffmpeg para convertir el webm del navegador a WAV (voz a texto)
 google-genai==2.29.0  # API de Gemini: emoción sobre el recorte del rostro
-pillow==12.3.0  # recorte de los rostros
+pillow==13.0.0  # recorte de los rostros (la misma versión que entrenamiento_vision: el redimensionado cambia entre versiones)
+
+# Modelos propios de la Etapa 2 (inferencia en CPU; torch solo para entrenar, en entrenamiento_vision/)
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95  # detector de rostros YuNet (cv2.FaceDetectorYN)
 
 # Pruebas
 pytest==9.1.1
