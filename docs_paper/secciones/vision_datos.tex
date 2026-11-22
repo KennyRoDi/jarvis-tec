@@ -1,0 +1,40 @@
+% Sección de datos de visión (V-09, Dev 1). Se incluye desde main.tex con \input{secciones/vision_datos}.
+% Requiere: \input{generado/vision_cifras} en el preámbulo, booktabs y graphicx. Las cifras salen de
+% entrenamiento_vision/paper.py; no escribir números a mano.
+
+\subsection{Conjunto de imágenes de expresión facial}
+\label{sec:vision-datos}
+
+El conjunto se construyó con capturas propias de la cámara web, tomadas con \texttt{capturar.py} a
+\VisionPersonas{} personas que firmaron un formulario de consentimiento (archivado fuera del repositorio). Cada
+persona tiene un identificador anónimo y posó cuatro expresiones: \emph{felicidad}, \emph{tristeza}, \emph{sorpresa} y
+\emph{neutral}. Se descartaron las otras emociones básicas porque, con unas trescientas imágenes, ocho clases dejarían
+menos de cuarenta ejemplos por clase, y el desprecio y el disgusto resultaron difíciles de posar. El total es de
+\VisionImagenes{} imágenes (Tabla~\ref{tab:vision-datos}); su procedencia, el etiquetado y la licencia se documentan en
+\texttt{entrenamiento\_vision/DATASET.md}.
+
+\begin{table}[t]
+  \centering
+  \caption{Imágenes por clase y partición. La partición es por persona: nadie aparece en dos particiones.}
+  \label{tab:vision-datos}
+  \footnotesize
+  \input{generado/vision_tabla_datos}
+\end{table}
+
+\textbf{Partición sin fuga.} Dos fotos de la misma persona en entrenamiento y en prueba permitirían al modelo reconocer
+a la persona en lugar de la expresión. Por eso la partición (aproximadamente 70/15/15) asigna \emph{personas}, no
+archivos, y además se deduplica por el hash SHA-256 de cada imagen. Una prueba automática en la integración continua
+comprueba que ninguna persona ni ningún hash aparece en dos particiones. Como el número de personas es pequeño, además
+de la partición fija se repitió el entrenamiento dejando fuera a una persona cada vez y se reporta el mínimo, la mediana
+y el máximo del F1 macro (Sección~\ref{sec:vision-resultados}).
+
+\textbf{Preprocesamiento.} La aplicación y el entrenamiento aplican la misma cadena: (1) decodificación a RGB con
+Pillow; (2) detección del rostro con YuNet~\cite{Wu2023yunet} (umbral 0.9, NMS 0.3), conservando el de mayor área;
+(3) recorte con un margen del 15\,\% del ancho y del alto del rostro; y (4) redimensionado bilineal a
+$224\times224$ y normalización con la media y la desviación de ImageNet~\cite{Deng2009imagenet}. Se fijó la versión
+de Pillow en ambos entornos porque otra versión cambia el redimensionado en 1/255 en el 18\,\% de los píxeles, lo
+bastante para que la aplicación y el entrenamiento no vean la misma entrada.
+
+\textbf{Video de prueba.} Se grabó al menos un video (\VisionVideoSeg{}\,s a \VisionVideoFPSOrigen{} cuadros por
+segundo) de una persona que \emph{no} está en el entrenamiento, con las cuatro expresiones. No se versiona porque es
+un dato personal sujeto al mismo consentimiento que las fotos.

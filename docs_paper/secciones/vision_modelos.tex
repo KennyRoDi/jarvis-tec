@@ -1,0 +1,39 @@
+% Sección de modelos de visión (V-09, Dev 1). Se incluye desde main.tex con \input{secciones/vision_modelos}.
+% Los hiperparámetros coinciden con entrenamiento_vision/train.py y modelos.py (los vigila test_notebook.py).
+
+\subsection{Clasificadores de expresión con transfer learning}
+\label{sec:vision-modelos}
+
+Se compararon dos redes preentrenadas en ImageNet~\cite{Deng2009imagenet}, de tamaño y costo distintos pero ambas
+viables en CPU: MobileNetV3-Large~\cite{Howard2019mobilenetv3}, diseñada por búsqueda de arquitectura para
+dispositivos móviles, y EfficientNet-B0~\cite{Tan2019efficientnet}, la base de una familia que escala de forma
+conjunta profundidad, ancho y resolución. En ambas se sustituyó la última capa lineal por una de cuatro salidas. Las
+dos se entrenaron con la misma partición, la misma semilla (42) y los mismos hiperparámetros; un guion de comparación
+rechaza el resultado si cambia cualquiera de ellos o el orden de las imágenes de prueba.
+
+\textbf{Ajuste fino en dos fases.} Con pocas imágenes, reentrenar toda la red sobreajusta; las capas iniciales
+aprenden rasgos genéricos que se transfieren bien entre tareas, mientras que las finales son más específicas de la
+tarea original~\cite{Yosinski2014transferable}. Por eso:
+\begin{enumerate}
+  \item \emph{Cabeza}: base congelada y solo la capa nueva, con tasa de aprendizaje $10^{-3}$ durante 3 épocas.
+  \item \emph{Ajuste}: se descongelan los 3 últimos bloques de \texttt{features}, con tasa $10^{-4}$ (diez veces
+        menor, para no destruir los pesos preentrenados), hasta 6 épocas con parada temprana tras 3 sin mejorar.
+\end{enumerate}
+Se usó AdamW~\cite{Loshchilov2019adamw}, entropía cruzada y lotes de 32. Las capas de normalización por lotes de la
+base congelada se mantienen en modo de evaluación: de lo contrario siguen actualizando sus estadísticas con rostros
+muy distintos a ImageNet, lo que en los experimentos de desarrollo bajó el F1 macro de validación de la primera época.
+
+\textbf{Aumento de datos}, solo en entrenamiento: recorte aleatorio del 80 al 100\,\%, espejo horizontal (las cuatro
+expresiones son simétricas), rotación de $\pm10^\circ$ y variaciones de brillo, contraste y saturación, que imitan los
+cambios de luz entre sesiones de captura.
+
+\textbf{Selección y evaluación.} Se conservan los pesos de la época con mayor F1 macro de validación; el conjunto de
+prueba se evalúa una sola vez con esos pesos. Se reportan accuracy, matriz de confusión y precisión, exhaustividad y
+F1 por clase. Para decidir si un modelo es mejor que el otro se usa la prueba exacta de McNemar~\cite{McNemar1947}
+sobre las imágenes de prueba en que discrepan, ya que con pocas imágenes una diferencia de unos puntos de accuracy
+suele no ser significativa.
+
+\textbf{Despliegue.} Los modelos se exportan a ONNX con lote dinámico y se ejecutan con ONNX
+Runtime~\cite{ONNXRuntime} en CPU; la exportación falla si la salida difiere de la de PyTorch en más de $10^{-4}$. La
+aplicación clasifica imágenes sueltas, videos subidos (cuadro a cuadro, con la etiqueta y la confianza de cada cuadro)
+y la cámara en vivo, y reporta la latencia por imagen y los cuadros por segundo efectivos.
