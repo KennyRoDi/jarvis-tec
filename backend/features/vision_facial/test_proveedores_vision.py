@@ -1,0 +1,197 @@
+"""Proveedores de visión (spec §1.4 y §5, Etapa 2): /emocion, /clasificar, /video y /modelos."""
+import io
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+from core import latencia
+from features.vision_facial import proveedores
+from features.vision_facial.emociones import EMOCIONES
+
+WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 64
+MP4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64
+MODELO_PRUEBA = Path(__file__).parent / "pruebas" / "modelo_prueba.onnx"  # ver pruebas/generar_modelo_prueba.py
+PREPROCESO_PRUEBA = {"tamano": [8, 8], "media": [0.5, 0.5, 0.5], "desviacion": [0.5, 0.5, 0.5],
+                     "interpolacion": "bilineal", "canales": "RGB", "escala": 1 / 255, "recorte_margen": 0.0}
+
+
+def jpeg(color=(90, 120, 150)) -> bytes:
+    salida = io.BytesIO()
+    Image.new("RGB", (64, 64), color).save(salida, format="JPEG")
+    return salida.getvalue()
+
+
+def clasificar(cliente, contenido=None, **datos):
+    return cliente.post("/api/vision/clasificar", files={"imagen": ("a.jpg", contenido or jpeg(), "image/jpeg")}, data=datos)
+
+
+def video(cliente, contenido=WEBM, tipo="video/webm", **datos):
+    return cliente.post("/api/vision/video", files={"video": ("v", contenido, tipo)}, data=datos)
+
+
+@pytest.fixture
+def mock(monkeypatch):
+    monkeypatch.setenv("PROVEEDOR_VISION", "mock")
+
+
+@pytest.fixture
+def disco(monkeypatch, tmp_path):
+    """DIR_MODELOS vacío; `agregar(nombre, f1, onnx)` crea un modelo con el contrato de archivos (y el ONNX diminuto
+    de `pruebas/`); devuelve su carpeta."""
+    monkeypatch.setattr(proveedores, "DIR_MODELOS", tmp_path)
+
+    def agregar(nombre, f1, onnx=True, preproceso=None):
+        carpeta = tmp_path / nombre
+        carpeta.mkdir()
+        (carpeta / "metricas.json").write_text(json.dumps(
+            {"arquitectura": nombre.upper(), "accuracy": 0.8, "f1_macro": f1, "ms_por_imagen": 20.0, "otra": 1}))
+        (carpeta / "clases.json").write_text(json.dumps(list(proveedores.CLASES_PROPIAS)))
+        (carpeta / "preproceso.json").write_text(json.dumps(preproceso or PREPROCESO_PRUEBA))
+        if onnx:
+            shutil.copy(MODELO_PRUEBA, carpeta / "modelo.onnx")
+        return carpeta
+    return agregar
+
+
+# ---------------------------------------------------------------- /emocion
+
+def test_emocion_mock_es_el_ejemplo_del_contrato(cliente, mock):
+    cuerpo = cliente.post("/api/vision/emocion", files={"imagen": ("a.jpg", jpeg(), "image/jpeg")}).json()
+    assert (cuerpo["cantidad"], cuerpo["proveedor"]) == (1, "mock")
+    rostro = cuerpo["rostros"][0]
+    assert rostro["rectangulo"] == {"x": 120, "y": 80, "ancho": 160, "alto": 160}
+    assert (rostro["emocion_dominante"], rostro["clasificado"]) == ("felicidad", True)
+    assert list(rostro["puntajes"]) == list(EMOCIONES)
+
+
+def test_emocion_propio_sin_modelos_es_503(cliente, monkeypatch, disco, assert_error):
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    assert_error(cliente.post("/api/vision/emocion", files={"imagen": ("a.jpg", jpeg(), "image/jpeg")}),
+                 503, "MODELO_NO_ENTRENADO")
+
+
+def test_emocion_imagen_de_mas_de_10_mb_es_413(cliente, mock, assert_error):
+    grande = b"\xff\xd8\xff" + b"\x00" * (10 * 1024 * 1024)
+    assert_error(cliente.post("/api/vision/emocion", files={"imagen": ("a.jpg", grande, "image/jpeg")}),
+                 413, "ARCHIVO_DEMASIADO_GRANDE")
+
+
+def test_emocion_png_renombrado_a_jpeg_es_400(cliente, mock, assert_error):
+    salida = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(salida, format="PNG")
+    assert_error(cliente.post("/api/vision/emocion", files={"imagen": ("a.jpg", salida.getvalue(), "image/jpeg")}),
+                 400, "SOLICITUD_INVALIDA")
+
+
+# ---------------------------------------------------------------- /clasificar
+
+def test_clasificar_mock(cliente, mock):
+    latencia.reiniciar()
+    cuerpo = clasificar(cliente).json()
+    assert (cuerpo["modelo"], cuerpo["proveedor"]) == ("efficientnet_b0", "mock")  # mayor F1 de MODELOS_MOCK
+    assert cuerpo["rostro"] == {"x": 120, "y": 80, "ancho": 160, "alto": 160}
+    assert list(cuerpo["puntajes"]) == list(proveedores.CLASES_PROPIAS)
+    assert sum(cuerpo["puntajes"].values()) == pytest.approx(1.0, abs=1e-3)
+    assert cuerpo["confianza"] == cuerpo["puntajes"][cuerpo["clase"]] == max(cuerpo["puntajes"].values())
+    assert latencia.resumen()[0]["operacion"] == "vision.clasificar"
+
+
+def test_clasificar_mock_es_determinista_y_depende_de_la_imagen(cliente, mock):
+    clases = {clasificar(cliente, jpeg((color, 0, 0))).json()["clase"] for color in range(0, 250, 10)}
+    assert len(clases) > 1
+    assert clasificar(cliente, jpeg((7, 7, 7))).json() | {"latencia_ms": 0} == \
+        clasificar(cliente, jpeg((7, 7, 7))).json() | {"latencia_ms": 0}
+
+
+def test_clasificar_sin_recortar_no_devuelve_rostro(cliente, mock):
+    cuerpo = clasificar(cliente, modelo="mobilenet_v3", recortar_rostro="false").json()
+    assert (cuerpo["modelo"], cuerpo["rostro"]) == ("mobilenet_v3", None)
+
+
+def test_clasificar_modelo_inexistente_es_404(cliente, mock, assert_error):
+    assert_error(clasificar(cliente, modelo="resnet"), 404, "NO_ENCONTRADO")
+
+
+def test_clasificar_con_el_proveedor_de_la_etapa_1_sin_modelos_es_503(cliente, monkeypatch, disco, assert_error):
+    monkeypatch.delenv("PROVEEDOR_VISION", raising=False)
+    assert_error(clasificar(cliente), 503, "MODELO_NO_ENTRENADO")
+
+
+def test_modelo_sin_onnx_no_esta_disponible(cliente, monkeypatch, disco, assert_error):
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("mobilenet_v3", 0.9, onnx=False)
+    assert_error(clasificar(cliente), 503, "MODELO_NO_ENTRENADO")
+    assert_error(clasificar(cliente, modelo="mobilenet_v3"), 503, "MODELO_NO_ENTRENADO")
+
+
+def test_propio_con_modelos_elige_el_de_mayor_f1(cliente, monkeypatch, disco):
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("efficientnet_b0", 0.80)
+    disco("mobilenet_v3", 0.85)
+    disco("resnet18", 0.99, onnx=False)  # el mejor F1 pero sin descargar: no es el predeterminado
+    catalogo = cliente.get("/api/vision/modelos").json()
+    assert catalogo["predeterminado"] == "mobilenet_v3"
+    assert [modelo["nombre"] for modelo in catalogo["modelos"]] == ["efficientnet_b0", "mobilenet_v3", "resnet18"]
+    assert catalogo["modelos"][0] == {
+        "nombre": "efficientnet_b0", "arquitectura": "EFFICIENTNET_B0", "disponible": True,
+        "clases": list(proveedores.CLASES_PROPIAS),
+        "metricas": {"accuracy": 0.8, "f1_macro": 0.80, "ms_por_imagen": 20.0},
+    }
+    cuerpo = clasificar(cliente, recortar_rostro="false").json()
+    assert (cuerpo["modelo"], cuerpo["proveedor"]) == ("mobilenet_v3", "propio")
+
+
+# ---------------------------------------------------------------- /video
+
+def test_video_mock_cada_n(cliente, mock):
+    cuerpo = video(cliente, cada_n="3").json()
+    assert (cuerpo["proveedor"], cuerpo["frames_total"], cuerpo["frames_procesados"]) == ("mock", 90, 30)
+    assert [cuadro["indice"] for cuadro in cuerpo["cuadros"]] == list(range(0, 90, 3))
+    assert sum(cuerpo["resumen"].values()) == cuerpo["frames_procesados"]
+    assert cuerpo["fps_inferencia"] >= 5
+
+
+def test_video_mock_todos_los_cuadros_con_y_sin_rostro(cliente, mock):
+    cuerpo = video(cliente, MP4, "video/mp4").json()
+    assert cuerpo["frames_procesados"] == 90
+    sin_rostro = [cuadro for cuadro in cuerpo["cuadros"] if cuadro["rostro"] is None]
+    assert sin_rostro and all(cuadro["clase"] is None and cuadro["confianza"] is None for cuadro in sin_rostro)
+    assert cuerpo["resumen"]["sin_rostro"] == len(sin_rostro) == 3
+    assert cuerpo["cuadros"][1]["t_seg"] == pytest.approx(1 / 30, abs=1e-3)
+
+
+def test_video_cada_n_menor_que_1_es_422(cliente, mock, assert_error):
+    assert_error(video(cliente, cada_n="0"), 422, "VALIDACION")
+
+
+def test_video_tipo_no_soportado_es_415(cliente, mock, assert_error):
+    assert_error(video(cliente, b"\x00" * 64, "video/avi"), 415, "TIPO_NO_SOPORTADO")
+
+
+def test_video_propio_ilegible_con_cabecera_valida_es_400(cliente, monkeypatch, disco, assert_error):
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("mobilenet_v3", 0.85)
+    assert_error(video(cliente), 400, "SOLICITUD_INVALIDA")
+    assert_error(video(cliente, MP4, "video/mp4"), 400, "SOLICITUD_INVALIDA")
+
+
+# ---------------------------------------------------------------- /modelos y selección
+
+def test_modelos_mock_es_el_ejemplo_del_contrato(cliente, mock):
+    cuerpo = cliente.get("/api/vision/modelos").json()
+    assert (cuerpo["proveedor"], cuerpo["predeterminado"]) == ("mock", "efficientnet_b0")
+    assert [modelo["nombre"] for modelo in cuerpo["modelos"]] == ["mobilenet_v3", "efficientnet_b0"]
+
+
+def test_modelos_sin_carpeta(cliente, monkeypatch, tmp_path):
+    monkeypatch.delenv("PROVEEDOR_VISION", raising=False)
+    monkeypatch.setattr(proveedores, "DIR_MODELOS", tmp_path / "no_existe")
+    assert cliente.get("/api/vision/modelos").json() == {"proveedor": "azure_gemini", "predeterminado": None, "modelos": []}
+
+
+def test_proveedor_invalido_es_500(cliente, monkeypatch, assert_error):
+    monkeypatch.setenv("PROVEEDOR_VISION", "azure")
+    assert_error(cliente.get("/api/vision/modelos"), 500, "ERROR_INTERNO")

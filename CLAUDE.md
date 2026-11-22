@@ -16,6 +16,16 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   (`asistente_voz/proveedores.py`, `vision_facial/proveedores.py`). `mock` no necesita modelos ni credenciales.
 - Entrenamiento fuera de `backend/`: `entrenamiento_vision/` y `entrenamiento_voz/` (cada uno con `SPEC.md` y `DATASET.md`).
   La app solo carga archivos ONNX desde `backend/features/<feature>/modelos/` (no versionados: se publican en el Release).
+- **Reparto:** krd es **Dev 1 (visión)** (decidido el 2026-11-21: visión necesita menos GPU en Colab que el CTC). El otro
+  desarrollador es Dev 2 (voz e integración). Estado de Dev 1: V-01 herramientas listas (PR #35; faltan las capturas reales);
+  **V-02 pipeline listo** en `feature/v02-pipeline-vision` (desarrollado con FER-2013, que no se entrega). **V-03 exportación lista** en `feature/v03-modelo-a` (`exportar.py`; provisionales FER-2013
+  `*_fer2013_desarrollo` no versionados); falta entrenar con las capturas propias.
+  **V-04 comparación lista** en `feature/v04-comparacion` (`comparar.py`: justicia, McNemar, errores); falta con datos propios.
+  **V-05 inferencia lista** en `feature/v05-clasificador-propio` (`rostros.py`: YuNet MIT versionado; ONNX Runtime en CPU);
+  Pillow 13.0.0 en los dos `requirements.txt` (otra versión cambia el redimensionado). Falta recortar con YuNet las capturas al entrenar.
+  **V-06 video listo** en `feature/v06-video` (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`); falta
+  grabar el video propio y medir en el equipo de la demo. Entorno de
+  entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
 - Las lecciones de la Etapa 1 siguen valiendo: partición sin fuga (aquí **por persona**), selección solo con validación,
   prueba una vez, rangos con varias semillas, medir antes de afirmar.
 
@@ -117,6 +127,9 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
 | App de escritorio          | `python backend/main.py`                                          |
 | Solo API (desarrollo)      | `cd backend && uvicorn main:app --reload` → `/docs`               |
 | Pruebas                    | `cd backend && pytest`                                            |
+| Lint de Python             | `uvx ruff check backend herramientas` (reglas en `ruff.toml`; lo corre la CI) |
+| API sin modelos ni nube    | `PROVEEDOR_VOZ=mock PROVEEDOR_VISION=mock uvicorn main:app --reload` (desde `backend/`) |
+| CI                         | `.github/workflows/ci.yml`: pytest completo, ruff, lint, vitest y build en cada PR |
 | Entrenar un modelo         | `cd backend && python -m features.modelo_XX_<slug>.train`         |
 | Regenerar un notebook      | `python herramientas/notebooks/modelo_XX_<slug>.py` (necesita `nbclient` e `ipykernel`) |
 | Frontend (desarrollo)      | `cd frontend && npm run dev` (proxy `/api` → `:8000`)             |
@@ -297,6 +310,8 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
 | Interfaz Jarvis (React)      | Listo: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Probada con credenciales válidas y verificada en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
+| **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. Los modelos propios responden 503 hasta V-05, V-06 y A-05 |
+| Etapa 2: datos y modelos     | Pendiente: ver `specs/etapa2/backlog.md` |
 
 ## Documentación científica
 

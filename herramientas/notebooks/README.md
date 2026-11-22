@@ -26,3 +26,8 @@ Los 10 notebooks se ejecutaron en una sesión de Google Colab (Python 3.13, scik
 cada uno se descargó de su rama de GitHub junto con su `dataset.csv` (que quedó en `sample_data/`) y se corrieron todas sus celdas de código sin errores.
 Las cifras coinciden con `metricas.json`, salvo el último decimal en 03, 06 y 07 (los bosques cambian un poco entre versiones de scikit-learn; en el 07, con 56 pacientes de prueba, un poco más).
 Limitaciones de esa prueba: se ejecutó el código de las celdas con un script (sin las magias `%` y con el backend de gráficos `Agg`), no la interfaz del notebook, y no se probó la ruta de `files.upload()`.
+
+## Etapa 2: notebook de visión (V-02)
+`vision_v02.py` genera `entrenamiento_vision/notebook.ipynb` (transfer learning de expresiones, PyTorch). No usa `Cuaderno.guardar`:
+lo ejecuta con FER-2013 enlazado en `sample_data/fer2013` y necesita el entorno `venv-vision/` (torch, nbclient, ipykernel).
+Lo vigila `entrenamiento_vision/test_notebook.py` (mismos hiperparámetros que `train.py`).

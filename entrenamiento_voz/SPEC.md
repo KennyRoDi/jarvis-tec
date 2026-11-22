@@ -1,0 +1,52 @@
+# SPEC — Entrenamiento de voz con CTC (Etapa 2)
+
+> **Responsable:** Dev 2. Tareas A-01 a A-05 de `specs/etapa2/backlog.md`. Requisitos: `specs/etapa2/alcance_etapa2_spec.md` §3.1 y §3.3.
+
+## Objetivo
+
+Entrenar un reconocedor de voz con pérdida CTC con ≥ 100 audios propios y evaluarlo con WER y CER en validación no
+vista. Dos modelos: **A** (CNN + BiGRU desde cero, al estilo DeepSpeech2) y **B** (wav2vec2 / XLS-R autosupervisado
+ajustado con CTC). Exportar el elegido al contrato de archivos que carga la app.
+
+## Estructura
+
+```
+entrenamiento_voz/
+  SPEC.md                 este archivo
+  DATASET.md              documentación del conjunto (plantilla lista para llenar)
+  requirements.txt        dependencias de entrenamiento con versión fija (torch, torchaudio, transformers, jiwer…) — A-02
+  frases.txt              frases a grabar: comandos de Jarvis y frases libres (A-01)
+  verificar_datos.py      formato WAV 16 kHz mono, duración ≤ 15 s, transcripción normalizada, partición sin fuga (A-01)
+  train_ctc.py            --modelo desde_cero|xlsr; entrenar() pura + escritura aparte (A-02, A-03)
+  exportar.py             ONNX + vocabulario.json + featurizador.json + metricas.json (A-05)
+  notebook.ipynb          versión de Colab autocontenida
+  datos/crudos/           audios originales (no versionados) → se publican en el Release
+  datos/transcripciones.csv  archivo, hablante, frase_id, texto normalizado, partición (versionado)
+  salidas/                curvas de pérdida y ejemplos de decodificación (no versionados)
+```
+
+## Contrato de archivos con la app (`backend/features/asistente_voz/modelos/ctc/`)
+
+| Archivo | Contenido |
+|---|---|
+| `modelo.onnx` | Entrada: forma de onda `float32[1, T]` 16 kHz (modelo B) o espectrograma (modelo A, ver `featurizador.json`); salida log-probabilidades `[1, T', V]` (no versionado) |
+| `vocabulario.json` | Símbolos en el orden de la salida; índice 0 = blank de CTC; `" "` separa palabras |
+| `featurizador.json` | `{"tipo": "onda" \| "mel", "frecuencia": 16000, ...parámetros del mel}` |
+| `metricas.json` | `nombre`, `wer_val`, `cer_val`, curvas, ejemplos de aciertos y fallos, semilla |
+
+## Reglas
+
+- Normalización de texto única (`normalizar()` compartida con la evaluación): minúsculas, sin puntuación, números en
+  palabras, tildes conservadas o eliminadas, pero lo mismo en entrenamiento y evaluación.
+- La validación no comparte **frases** con el entrenamiento (si no, el WER mide memoria); si hay ≥ 3 hablantes, dejar uno fuera.
+- Reportar WER/CER crudo y, aparte, el acierto de **intención** tras la corrección contra los comandos (A-04).
+- No partir de un modelo ya ajustado para reconocer español: el modelo B parte de pesos autosupervisados.
+- Medir la latencia en el equipo de la demo **en la semana 1** con el modelo sin entrenar (no depende de los pesos).
+
+## Criterios de aceptación
+
+- [ ] ≥ 100 audios WAV 16 kHz mono con transcripción normalizada; `DATASET.md` completo
+- [ ] `verificar_datos.py` en verde (formato, duración, partición sin frases compartidas)
+- [ ] Modelo A y modelo B con curvas de pérdida y WER/CER de validación
+- [ ] Ejemplos de aciertos y fallos analizados; aumento de datos y preentrenamiento justificados
+- [ ] `TranscriptorPropio` (A-05) < 5 s para 5 s de audio en el equipo de la demo

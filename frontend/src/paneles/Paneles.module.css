@@ -1,0 +1,17 @@
+.panel {
+  height: 100%;
+  min-height: 0;
+}
+
+.pendiente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-10);
+  padding: var(--espacio-12);
+  font-size: var(--texto-s);
+  color: var(--color-texto);
+}
+
+.tenue {
+  color: var(--color-texto-tenue);
+}

@@ -400,7 +400,7 @@ Modelos propios de visión disponibles y sus métricas de prueba (de su `metrica
 ```json
 {
   "proveedor": "propio",
-  "predeterminado": "mobilenet_v3",
+  "predeterminado": "efficientnet_b0",
   "modelos": [
     {
       "nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": true,

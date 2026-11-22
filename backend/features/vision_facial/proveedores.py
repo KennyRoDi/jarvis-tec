@@ -1,0 +1,271 @@
+"""Proveedores de visión (specs/api_rest_spec.md §1.4 y §5). Se elige con PROVEEDOR_VISION.
+
+- `azure_gemini`: Azure Face + Gemini (Etapa 1) para `/emocion`. No clasifica imágenes ni video.
+- `propio`: detector YuNet + clasificadores ONNX del equipo (Etapa 2) en `modelos/<nombre>/`
+  (`modelo.onnx`, `clases.json`, `preproceso.json`, `metricas.json`), con ONNX Runtime en CPU (V-05) y video con OpenCV (V-06).
+- `mock`: respuestas fijas del contrato, sin credenciales ni modelos.
+"""
+import hashlib
+import json
+import os
+import statistics
+import time
+from pathlib import Path
+from typing import Protocol
+
+import numpy as np
+
+from core.errores import ApiError
+from features.vision_facial import azure_face, rostros, video
+from features.vision_facial.emociones import EMOCIONES, dominante, neutral, normalizar
+
+PROVEEDORES = ("azure_gemini", "propio", "mock")
+POR_DEFECTO = "azure_gemini"
+DIR_MODELOS = Path(__file__).parent / "modelos"
+CLASES_PROPIAS = ("felicidad", "tristeza", "sorpresa", "neutral")
+MAXIMO_ROSTROS = 3  # como en azure_gemini: del 4.º en adelante, neutral y clasificado = False
+
+RECTANGULO_MOCK = {"x": 120, "y": 80, "ancho": 160, "alto": 160}
+PUNTAJES_MOCK = {"felicidad": 0.91, "tristeza": 0.01, "enojo": 0.0, "sorpresa": 0.05,
+                 "miedo": 0.0, "desprecio": 0.0, "disgusto": 0.0, "neutral": 0.03}
+MODELOS_MOCK = [
+    {"nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": True, "clases": list(CLASES_PROPIAS),
+     "metricas": {"accuracy": 0.86, "f1_macro": 0.85, "ms_por_imagen": 18.4}},
+    {"nombre": "efficientnet_b0", "arquitectura": "EfficientNet-B0", "disponible": True, "clases": list(CLASES_PROPIAS),
+     "metricas": {"accuracy": 0.88, "f1_macro": 0.87, "ms_por_imagen": 41.0}},
+]
+
+
+# ------------------------------------------------------------------ interfaces
+
+class AnalizadorEmocion(Protocol):
+    """Detecta rostros y devuelve la lista `rostros` de `/emocion` (8 claves, `clasificado`)."""
+    nombre: str
+
+    def analizar(self, contenido: bytes) -> list[dict]: ...
+
+
+class ClasificadorImagen(Protocol):
+    """Clasifica una imagen (o el rostro más grande) con un modelo propio. Respuesta de `/clasificar` sin
+    `proveedor` ni `latencia_ms` (los agrega el router)."""
+    nombre: str
+    clases: list[str]
+
+    def clasificar(self, contenido: bytes, recortar_rostro: bool) -> dict: ...
+
+    def clasificar_video(self, contenido: bytes, cada_n: int) -> dict: ...
+
+
+def proveedor_activo() -> str:
+    nombre = os.getenv("PROVEEDOR_VISION", POR_DEFECTO).strip().lower() or POR_DEFECTO
+    if nombre not in PROVEEDORES:
+        raise ApiError(500, "ERROR_INTERNO", f"PROVEEDOR_VISION inválido: '{nombre}' (use {', '.join(PROVEEDORES)}).")
+    return nombre
+
+
+# ------------------------------------------------------------------ emoción (/emocion)
+
+class AnalizadorAzureGemini:
+    nombre = "azure_gemini"
+
+    def analizar(self, contenido: bytes) -> list[dict]:
+        return azure_face.detectar_emociones(contenido)
+
+
+class AnalizadorMock:
+    nombre = "mock"
+
+    def analizar(self, contenido: bytes) -> list[dict]:
+        return [{"rectangulo": dict(RECTANGULO_MOCK), "emocion_dominante": "felicidad", "clasificado": True,
+                 "puntajes": {emocion: PUNTAJES_MOCK[emocion] for emocion in EMOCIONES}}]
+
+
+class AnalizadorPropio:
+    """YuNet + el clasificador predeterminado; las 4 clases propias se copian a las 8 claves (el resto en 0)."""
+    nombre = "propio"
+
+    def analizar(self, contenido: bytes) -> list[dict]:
+        modelo = clasificador("propio", None)  # 503 si no hay modelos descargados
+        imagen = rostros.abrir(contenido)
+        rectangulos = rostros.detectar(imagen)
+        if not rectangulos:
+            return []
+        margen = modelo.preproceso["recorte_margen"]
+        clasificados = modelo.puntajes([rostros.recortar(imagen, rectangulo, margen)
+                                        for rectangulo in rectangulos[:MAXIMO_ROSTROS]])
+        resultado = []
+        for indice, rectangulo in enumerate(rectangulos):
+            clasificado = indice < len(clasificados)
+            puntajes = normalizar(clasificados[indice]) if clasificado else neutral()
+            resultado.append({"rectangulo": rectangulo, "emocion_dominante": dominante(puntajes),
+                              "clasificado": clasificado, "puntajes": puntajes})
+        return resultado
+
+
+def analizador() -> AnalizadorEmocion:
+    return {"azure_gemini": AnalizadorAzureGemini, "propio": AnalizadorPropio, "mock": AnalizadorMock}[proveedor_activo()]()
+
+
+# ------------------------------------------------------------------ catálogo de modelos propios
+
+def _leer_json(ruta: Path) -> dict:
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def modelos_en_disco() -> list[dict]:
+    """Modelos de `modelos/<nombre>/` con su `metricas.json`; `disponible` si además existe `modelo.onnx`."""
+    if not DIR_MODELOS.is_dir():
+        return []
+    modelos = []
+    for carpeta in sorted(ruta for ruta in DIR_MODELOS.iterdir() if (ruta / "metricas.json").is_file()):
+        metricas = _leer_json(carpeta / "metricas.json")
+        clases = _leer_json(carpeta / "clases.json") if (carpeta / "clases.json").is_file() else []
+        modelos.append({
+            "nombre": carpeta.name,
+            "arquitectura": metricas.get("arquitectura"),
+            "disponible": (carpeta / "modelo.onnx").is_file(),
+            "clases": clases,
+            "metricas": {clave: metricas.get(clave) for clave in ("accuracy", "f1_macro", "ms_por_imagen")},
+        })
+    return modelos
+
+
+def predeterminado(modelos: list[dict]) -> str | None:
+    """El disponible con mayor F1 macro de prueba."""
+    disponibles = [modelo for modelo in modelos if modelo["disponible"]]
+    if not disponibles:
+        return None
+    return max(disponibles, key=lambda modelo: modelo["metricas"].get("f1_macro") or 0.0)["nombre"]
+
+
+def catalogo() -> dict:
+    """Cuerpo de `GET /api/vision/modelos`."""
+    activo = proveedor_activo()
+    modelos = [dict(modelo) for modelo in MODELOS_MOCK] if activo == "mock" else modelos_en_disco()
+    return {"proveedor": activo, "predeterminado": predeterminado(modelos), "modelos": modelos}
+
+
+# ------------------------------------------------------------------ clasificación (/clasificar y /video)
+
+def _puntajes_mock(clases: list[str], semilla: bytes) -> tuple[str, dict[str, float]]:
+    """Clase determinista según el contenido, con 0.91 de confianza y el resto repartido."""
+    elegida = clases[hashlib.sha256(semilla).digest()[0] % len(clases)]
+    resto = round(0.09 / (len(clases) - 1), 4)
+    return elegida, {clase: (0.91 if clase == elegida else resto) for clase in clases}
+
+
+class ClasificadorMock:
+    def __init__(self, info: dict):
+        self.nombre, self.clases = info["nombre"], info["clases"]
+
+    def clasificar(self, contenido: bytes, recortar_rostro: bool) -> dict:
+        clase, puntajes = _puntajes_mock(self.clases, contenido)
+        return {"modelo": self.nombre, "rostro": dict(RECTANGULO_MOCK) if recortar_rostro else None,
+                "clase": clase, "confianza": puntajes[clase], "puntajes": puntajes}
+
+    def clasificar_video(self, contenido: bytes, cada_n: int) -> dict:
+        """Video simulado de 3 s a 30 FPS: neutral, luego felicidad, y el último cuadro de cada segundo sin rostro."""
+        fps, total = 30.0, 90
+        cuadros, resumen = [], {}
+        for indice in range(0, total, cada_n):
+            posicion = indice % 30
+            sin_rostro = posicion == 29
+            clase = None if sin_rostro else ("neutral" if posicion < 20 else "felicidad")
+            cuadros.append({"indice": indice, "t_seg": round(indice / fps, 3),
+                            "rostro": None if sin_rostro else dict(RECTANGULO_MOCK),
+                            "clase": clase, "confianza": None if sin_rostro else 0.82})
+            resumen[clase or "sin_rostro"] = resumen.get(clase or "sin_rostro", 0) + 1
+        return {"modelo": self.nombre, "fps_origen": fps, "frames_total": total, "frames_procesados": len(cuadros),
+                "fps_inferencia": 27.4, "latencia_ms_media": 36.5, "cuadros": cuadros, "resumen": resumen}
+
+
+_SESIONES: dict[tuple[str, int], object] = {}  # (ruta, mtime) → InferenceSession: se carga una vez por archivo
+
+
+def _sesion(ruta: Path):
+    clave = (str(ruta), ruta.stat().st_mtime_ns)
+    if clave not in _SESIONES:
+        import onnxruntime as ort
+        try:
+            _SESIONES[clave] = ort.InferenceSession(str(ruta), providers=["CPUExecutionProvider"])
+        except Exception as error:  # archivo dañado o incompleto
+            raise ApiError(500, "ERROR_INTERNO", f"No se pudo cargar el modelo de visión '{ruta.parent.name}'.") from error
+    return _SESIONES[clave]
+
+
+def softmax(logits: np.ndarray) -> np.ndarray:
+    exponentes = np.exp(logits - logits.max(axis=1, keepdims=True))
+    return exponentes / exponentes.sum(axis=1, keepdims=True)
+
+
+class ClasificadorPropio:
+    def __init__(self, info: dict):
+        self.nombre, self.clases = info["nombre"], info["clases"]
+        self.carpeta = DIR_MODELOS / info["nombre"]
+        self.preproceso = _leer_json(self.carpeta / "preproceso.json")
+        rostros.validar_preproceso(self.preproceso)
+
+    def puntajes(self, imagenes: list) -> list[dict[str, float]]:
+        """Probabilidades de cada imagen (ya recortada) en el orden de `clases.json`."""
+        sesion = _sesion(self.carpeta / "modelo.onnx")
+        entrada = rostros.preprocesar(imagenes, self.preproceso)
+        logits = sesion.run(None, {sesion.get_inputs()[0].name: entrada})[0]
+        if logits.shape != (len(imagenes), len(self.clases)):
+            raise ApiError(500, "ERROR_INTERNO", f"El modelo '{self.nombre}' devolvió {logits.shape[1:]} salidas "
+                           f"y clases.json tiene {len(self.clases)} clases.")
+        probabilidades = softmax(logits.astype(np.float64))
+        return [{clase: float(fila[indice]) for indice, clase in enumerate(self.clases)} for fila in probabilidades]
+
+    def _clasificar_imagen(self, imagen, recortar_rostro: bool) -> dict:
+        """`rostro`, `clase`, `confianza` y `puntajes` de una imagen PIL (todo `None` / `{}` si no hay rostro)."""
+        rostro = None
+        if recortar_rostro:
+            detectados = rostros.detectar(imagen)
+            if not detectados:
+                return {"rostro": None, "clase": None, "confianza": None, "puntajes": {}}
+            rostro = rostros.mas_grande(detectados)
+            imagen = rostros.recortar(imagen, rostro, self.preproceso["recorte_margen"])
+        puntajes = self.puntajes([imagen])[0]
+        clase = max(self.clases, key=lambda nombre: puntajes[nombre])
+        return {"rostro": rostro, "clase": clase, "confianza": puntajes[clase], "puntajes": puntajes}
+
+    def clasificar(self, contenido: bytes, recortar_rostro: bool) -> dict:
+        return {"modelo": self.nombre, **self._clasificar_imagen(rostros.abrir(contenido), recortar_rostro)}
+
+    def clasificar_video(self, contenido: bytes, cada_n: int) -> dict:
+        """El rostro más grande de uno de cada `cada_n` cuadros. Los tiempos cuentan detección + clasificación, no la
+        decodificación del video (contrato §5)."""
+        lectura = video.Lectura()
+        cuadros, tiempos, resumen = [], [], {}
+        for indice, imagen in video.cuadros(contenido, cada_n, lectura):
+            inicio = time.perf_counter()
+            resultado = self._clasificar_imagen(imagen, recortar_rostro=True)
+            tiempos.append(time.perf_counter() - inicio)
+            cuadros.append({"indice": indice, "t_seg": lectura.t_seg(indice), "rostro": resultado["rostro"],
+                            "clase": resultado["clase"], "confianza": resultado["confianza"]})
+            clave = resultado["clase"] or "sin_rostro"
+            resumen[clave] = resumen.get(clave, 0) + 1
+        segundos = sum(tiempos)
+        return {"modelo": self.nombre, "fps_origen": lectura.fps_origen, "frames_total": lectura.total,
+                "frames_procesados": len(cuadros),
+                "fps_inferencia": round(len(cuadros) / segundos, 1) if segundos > 0 else 0.0,
+                "latencia_ms_media": round(statistics.fmean(tiempos) * 1000, 1),
+                "cuadros": cuadros, "resumen": resumen}
+
+
+def clasificador(activo: str, nombre: str | None) -> ClasificadorImagen:
+    """Clasificador `nombre` (o el predeterminado). 404 si no existe; 503 si no hay modelos propios disponibles."""
+    if activo == "mock":
+        modelos, implementacion = MODELOS_MOCK, ClasificadorMock
+    else:
+        modelos, implementacion = modelos_en_disco(), ClasificadorPropio
+    nombre = nombre or predeterminado(modelos)
+    if nombre is None:
+        raise ApiError(503, "MODELO_NO_ENTRENADO", "No hay modelos de visión propios descargados en "
+                       f"{DIR_MODELOS} (o use PROVEEDOR_VISION=mock).", {"proveedor": activo})
+    info = next((modelo for modelo in modelos if modelo["nombre"] == nombre), None)
+    if info is None:
+        raise ApiError(404, "NO_ENCONTRADO", f"No existe el modelo de visión '{nombre}'.")
+    if not info["disponible"]:
+        raise ApiError(503, "MODELO_NO_ENTRENADO", f"El modelo de visión '{nombre}' no está descargado.", {"proveedor": activo})
+    return implementacion(info)

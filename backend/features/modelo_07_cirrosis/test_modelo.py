@@ -6,7 +6,6 @@ import pytest
 from pydantic import ValidationError
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 
 from core.modelos import REGISTRO, cargar_artefacto, leer_metricas

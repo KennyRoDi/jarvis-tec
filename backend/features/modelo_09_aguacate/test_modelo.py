@@ -1,6 +1,6 @@
 """Pruebas del modelo 09 · aguacate (specs/api_rest_spec.md §3). Usan el modelo entrenado real."""
 import shutil
-from datetime import date, timedelta
+from datetime import date
 
 import joblib
 import matplotlib.pyplot as plt

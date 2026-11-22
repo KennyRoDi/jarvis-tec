@@ -10,7 +10,6 @@ from pydantic import ValidationError
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import train_test_split
 
 from core.modelos import REGISTRO, cargar_artefacto, leer_metricas, predecir_con_pipeline
 from features.modelo_02_autos import train
