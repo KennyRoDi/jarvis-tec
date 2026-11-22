@@ -17,15 +17,19 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
 - Entrenamiento fuera de `backend/`: `entrenamiento_vision/` y `entrenamiento_voz/` (cada uno con `SPEC.md` y `DATASET.md`).
   La app solo carga archivos ONNX desde `backend/features/<feature>/modelos/` (no versionados: se publican en el Release).
 - **Reparto:** krd es **Dev 1 (visión)** (decidido el 2026-11-21: visión necesita menos GPU en Colab que el CTC). El otro
-  desarrollador es Dev 2 (voz e integración). Estado de Dev 1: V-01 herramientas listas (PR #35; faltan las capturas reales);
-  **V-02 pipeline listo** en `feature/v02-pipeline-vision` (desarrollado con FER-2013, que no se entrega). **V-03 exportación lista** en `feature/v03-modelo-a` (`exportar.py`; provisionales FER-2013
-  `*_fer2013_desarrollo` no versionados); falta entrenar con las capturas propias.
-  **V-04 comparación lista** en `feature/v04-comparacion` (`comparar.py`: justicia, McNemar, errores); falta con datos propios.
-  **V-05 inferencia lista** en `feature/v05-clasificador-propio` (`rostros.py`: YuNet MIT versionado; ONNX Runtime en CPU);
-  Pillow 13.0.0 en los dos `requirements.txt` (otra versión cambia el redimensionado). Falta recortar con YuNet las capturas al entrenar.
-  **V-06 video listo** en `feature/v06-video` (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`); falta
-  grabar el video propio y medir en el equipo de la demo. Entorno de
+  desarrollador es Dev 2 (voz e integración). **Base y V-01 a V-06 fusionados en `main` el 2026-11-21** (PR #33 y #41; #34 a #40
+  quedaron fusionados sobre sus ramas base, ver "Fusionar una pila"). Herramientas y código listos, desarrollados con los
+  provisionales FER-2013 (`*_fer2013_desarrollo`, no versionados; FER-2013 no se entrega):
+  V-01 captura (`capturar.py`, manifiesto por persona), V-02 pipeline (`train.py`), V-03 exportación (`exportar.py`),
+  V-04 comparación (`comparar.py`: justicia, McNemar, errores), V-05 inferencia (`rostros.py`: YuNet MIT versionado; ONNX
+  Runtime en CPU; Pillow 13.0.0 en los dos `requirements.txt`, otra versión cambia el redimensionado), V-06 video
+  (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`).
+  **Falta, con datos propios:** las capturas reales; recortarlas con YuNet al entrenar; entrenar, exportar y comparar; grabar el
+  video propio y medirlo en el equipo de la demo. Siguiente tarea: V-07 (paneles). Entorno de
   entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
+- **Fusionar una pila:** de abajo hacia arriba y cambiando cada PR a base `main` **antes** de fusionarlo, comprobando que el
+  cambio se aplicó: `gh pr edit --base` falla por la API de Projects classic (2026-11-21). Mirar la base con `gh pr view N --json baseRefName`;
+  la alternativa (aún sin probar) es `gh api -X PATCH repos/KennyRoDi/jarvis-tec/pulls/N -f base=main`. Al terminar, `git diff origin/main origin/<punta>` debe quedar vacío.
 - Las lecciones de la Etapa 1 siguen valiendo: partición sin fuga (aquí **por persona**), selección solo con validación,
   prueba una vez, rangos con varias semillas, medir antes de afirmar.
 
@@ -310,7 +314,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
 | Interfaz Jarvis (React)      | Listo: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Probada con credenciales válidas y verificada en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
-| **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. Los modelos propios responden 503 hasta V-05, V-06 y A-05 |
+| **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. La visión propia funciona desde V-05 y V-06 (en `main`); la voz propia responde 503 hasta A-05 |
 | Etapa 2: datos y modelos     | Pendiente: ver `specs/etapa2/backlog.md` |
 
 ## Documentación científica
