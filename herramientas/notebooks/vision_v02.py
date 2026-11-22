@@ -70,7 +70,7 @@ print("Dispositivo:", DISPOSITIVO, "| torch", torch.__version__)""")
 
 c.md("""### Parámetros
 
-- `FUENTE`: `"fer2013"` (desarrollo, se descarga de Kaggle) o `"propio"` (conjunto del equipo, subir `vision_propio.zip` con `crudos/` y `manifiesto.csv`).
+- `FUENTE`: `"fer2013"` (desarrollo, se descarga de Kaggle) o `"propio"` (conjunto del equipo, subir `vision_propio.zip` con `manifiesto.csv`, `recortes.csv` y `recortes/`: los rostros ya recortados con `recortar.py`, igual que hace la app con YuNet).
 - Los hiperparámetros de las dos fases son los de `train.py`. En CPU se usan menos imágenes y épocas para que el notebook termine en minutos.""")
 c.code("""FUENTE = "fer2013"   # "fer2013" o "propio"
 CLASES = ["felicidad", "tristeza", "sorpresa", "neutral"]
@@ -156,7 +156,14 @@ def muestras_propio(raiz):
         personas.setdefault(fila["persona"], set()).add(fila["particion"])
     fugas = [p for p, partes in personas.items() if len(partes) > 1]
     assert not fugas, f"Fuga: personas en más de una partición: {fugas}"
-    return [(raiz / "crudos" / f["ruta"], f["clase"], f["particion"], f["persona"]) for f in filas]
+    # La app clasifica el rostro recortado (YuNet + margen), no la foto entera: se entrena con los recortes de
+    # recortar.py. Las fotos sin rostro (recorte vacío) se descartan, como en datos.desde_manifiesto.
+    with open(raiz / "recortes.csv", newline="", encoding="utf-8") as archivo:
+        recortes = {f["ruta"]: f for f in csv.DictReader(archivo)}
+    desactualizadas = [f["ruta"] for f in filas if recortes.get(f["ruta"], {}).get("sha256") != f["sha256"]]
+    assert not desactualizadas, f"Recortes desactualizados: volver a correr recortar.py ({desactualizadas[:3]})"
+    return [(raiz / "recortes" / recortes[f["ruta"]]["recorte"], f["clase"], f["particion"], f["persona"])
+            for f in filas if recortes[f["ruta"]]["recorte"]]
 
 MUESTRAS = muestras_fer2013(RAIZ_DATOS, POR_CLASE, POR_CLASE_PRUEBA) if FUENTE == "fer2013" else muestras_propio(RAIZ_DATOS)
 PARTICIONES = ["entrenamiento", "validacion", "prueba"]

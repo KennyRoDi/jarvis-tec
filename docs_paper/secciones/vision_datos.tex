@@ -33,7 +33,10 @@ Pillow; (2) detección del rostro con YuNet~\cite{Wu2023yunet} (umbral 0.9, NMS 
 (3) recorte con un margen del 15\,\% del ancho y del alto del rostro; y (4) redimensionado bilineal a
 $224\times224$ y normalización con la media y la desviación de ImageNet~\cite{Deng2009imagenet}. Se fijó la versión
 de Pillow en ambos entornos porque otra versión cambia el redimensionado en 1/255 en el 18\,\% de los píxeles, lo
-bastante para que la aplicación y el entrenamiento no vean la misma entrada.
+bastante para que la aplicación y el entrenamiento no vean la misma entrada. Los pasos 2 y 3 usan, en ambos, el
+mismo módulo de código, y una prueba automática comprueba que el recorte guardado para entrenar produce exactamente el
+tensor que la aplicación obtiene de la foto original. Las \VisionSinRostro{} fotos en que YuNet no encontró un rostro se
+descartaron, como hace la aplicación, y no se cuentan en la Tabla~\ref{tab:vision-datos}.
 
 \textbf{Video de prueba.} Se grabó al menos un video (\VisionVideoSeg{}\,s a \VisionVideoFPSOrigen{} cuadros por
 segundo) de una persona que \emph{no} está en el entrenamiento, con las cuatro expresiones. No se versiona porque es

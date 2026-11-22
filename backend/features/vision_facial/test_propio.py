@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from features.vision_facial import proveedores, rostros
+from features.vision_facial import proveedores, recorte, rostros
 from features.vision_facial.emociones import EMOCIONES
 from features.vision_facial.pruebas.generar_modelo_prueba import PESOS, SESGO
 from features.vision_facial.test_proveedores_vision import PREPROCESO_PRUEBA, disco  # noqa: F401
@@ -101,7 +101,7 @@ def test_detectar_ordena_de_izquierda_a_derecha_y_descarta_vacios(monkeypatch):
             filas = np.array([[150, 1, 20, 20], [10, 30, 30, 30], [300, 5, 10, 10], [60, 5, 25, 25]], dtype=np.float32)
             return 1, np.hstack([filas, np.zeros((4, 11), dtype=np.float32)])
 
-    monkeypatch.setattr(rostros, "_yunet", Falso)
+    monkeypatch.setattr(recorte, "_yunet", Falso)
     assert [rostro["x"] for rostro in rostros.detectar(Image.new("RGB", (200, 60)))] == [10, 60, 150]
 
 
@@ -114,7 +114,7 @@ def test_detectar_envia_bgr_a_yunet(monkeypatch):
             assert tuple(imagen[0, 0]) == (3, 2, 1)
             return 1, None
 
-    monkeypatch.setattr(rostros, "_yunet", Falso)
+    monkeypatch.setattr(recorte, "_yunet", Falso)
     assert rostros.detectar(Image.new("RGB", (4, 4), (1, 2, 3))) == []
 
 
