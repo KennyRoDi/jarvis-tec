@@ -1,0 +1,2 @@
+# Dependencias de entrenamiento de visión (no las necesita la app). Se amplía en V-02 con torch, torchvision y onnx.
+opencv-python==5.1.0.95  # capturar.py (webcam) y, en V-02, el detector YuNet
