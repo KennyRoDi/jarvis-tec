@@ -1,0 +1,191 @@
+% Diapositivas de la presentación final (10 minutos). Beamer, 16:9. Compilar desde esta carpeta (Overleaf: subir
+% docs_paper/ completo y docs_latex/referencias.bib, y elegir este archivo como principal).
+% Visión (V-09, Dev 1): completas; las cifras salen de ../generado/ (entrenamiento_vision/paper.py).
+% Voz y demo (A-09, Dev 2): marcadas con \pendiente{}.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\graphicspath{{../figuras/}}
+\input{../generado/vision_cifras}
+
+\newcommand{\figuravision}[2]{\IfFileExists{../figuras/#1}{\includegraphics[width=#2]{#1}}%
+  {\fbox{\parbox[c][3cm][c]{#2}{\centering\footnotesize Figura pendiente:\\\texttt{#1}}}}}
+
+\title[JarvisTEC]{JarvisTEC: un asistente de escritorio con modelos propios de visión y voz}
+\subtitle{Proyecto final, Inteligencia Artificial}
+\author{\pendiente{nombres del equipo}}
+\institute{Tecnológico de Costa Rica, Sede San Carlos}
+\date{II Semestre 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ------------------------------------------------------------------ contexto (≈ 1 min)
+\begin{frame}{Del asistente con APIs al asistente con modelos propios}
+  \begin{itemize}
+    \item \textbf{Etapa 1:} rostros con Azure Face, emoción con Gemini, voz con Azure Speech y diez modelos clásicos.
+    \item \textbf{Etapa 2:} modelos entrenados por el equipo los \emph{reemplazan} dentro de la misma aplicación:
+      \begin{itemize}
+        \item visión: clasificador de expresión facial con transfer learning;
+        \item voz: reconocimiento con pérdida CTC.
+      \end{itemize}
+    \item Tareas nuevas: clasificar imágenes, video cuadro a cuadro y cámara en vivo, con métricas a la vista.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Arquitectura: proveedores intercambiables}
+  \centering
+  \begin{tikzpicture}[caja/.style={draw,rounded corners,align=center,minimum height=8mm,font=\small},
+                      >={Stealth}, node distance=6mm and 10mm]
+    \node[caja] (ui) {Interfaz React\\(PyWebView)};
+    \node[caja, right=of ui] (api) {FastAPI\\\texttt{/api/vision}, \texttt{/api/voz}};
+    \node[caja, above right=2mm and 10mm of api] (propio) {\texttt{propio}\\ONNX Runtime};
+    \node[caja, right=10mm of api] (azure) {\texttt{azure}\\(Etapa 1)};
+    \node[caja, below right=2mm and 10mm of api] (mock) {\texttt{mock}\\sin modelos};
+    \draw[->] (ui) -- (api);
+    \draw[->] (api) -- (propio); \draw[->] (api) -- (azure); \draw[->] (api) -- (mock);
+  \end{tikzpicture}
+  \vspace{4mm}
+  \begin{itemize}
+    \item \texttt{PROVEEDOR\_VISION} y \texttt{PROVEEDOR\_VOZ} eligen el proveedor; la respuesta no cambia de forma.
+    \item \texttt{mock} es el plan B de la demostración.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ visión (≈ 4 min)
+\begin{frame}{Visión: datos propios y partición por persona}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \VisionImagenes{} imágenes de \VisionPersonas{} personas, con consentimiento firmado.
+        \item 4 expresiones posadas: felicidad, tristeza, sorpresa y neutral.
+        \item La partición asigna \textbf{personas}, no fotos: nadie está en dos particiones (prueba en la CI).
+        \item Deduplicación por SHA-256.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\footnotesize
+      \input{../generado/vision_tabla_datos}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visión: la misma cadena en el entrenamiento y en la aplicación}
+  \centering
+  \begin{tikzpicture}[paso/.style={draw,rounded corners,align=center,font=\small,minimum height=10mm,text width=24mm},
+                      >={Stealth}, node distance=5mm]
+    \node[paso] (a) {Imagen\\RGB (Pillow)};
+    \node[paso, right=of a] (b) {YuNet\\rostro mayor};
+    \node[paso, right=of b] (c) {Recorte\\margen 15\,\%};
+    \node[paso, right=of c] (d) {$224\times224$\\norm. ImageNet};
+    \node[paso, right=of d] (e) {Clasificador\\ONNX};
+    \draw[->] (a) -- (b); \draw[->] (b) -- (c); \draw[->] (c) -- (d); \draw[->] (d) -- (e);
+  \end{tikzpicture}
+  \vspace{5mm}
+  \begin{itemize}
+    \item YuNet~\cite{Wu2023yunet}: detector de rostros de milisegundos, licencia MIT.
+    \item Pillow fijado en la misma versión: otra versión cambia el redimensionado en el 18\,\% de los píxeles.
+    \item El aumento de datos se aplica solo al entrenar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Visión: dos redes preentrenadas, ajuste fino en dos fases}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item MobileNetV3-L~\cite{Howard2019mobilenetv3} y EfficientNet-B0~\cite{Tan2019efficientnet}, preentrenadas en ImageNet.
+        \item Misma partición, semilla e hiperparámetros.
+        \item AdamW~\cite{Loshchilov2019adamw}, entropía cruzada, lote 32.
+        \item Se elige la época con mejor F1 macro de \emph{validación}; la prueba se usa una sola vez.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \begin{tabular}{lll}
+        \toprule
+        Fase & Qué se entrena & LR \\
+        \midrule
+        1. Cabeza & capa nueva (3 ép.) & $10^{-3}$ \\
+        2. Ajuste & + 3 últimos bloques & $10^{-4}$ \\
+                  & (≤ 6 ép., paciencia 3) & \\
+        \bottomrule
+      \end{tabular}
+      \vspace{3mm}
+
+      Aumento: recorte 80--100\,\%, espejo, rotación $\pm 10^\circ$, brillo, contraste y saturación.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visión: resultados por clase en la prueba}
+  \centering\footnotesize
+  \input{../generado/vision_tabla_clases}
+  \vspace{4mm}
+  \begin{itemize}
+    \item McNemar exacto~\cite{McNemar1947}: $p = \VisionMcNemarP{}$ (\VisionMcNemarSoloA{} contra \VisionMcNemarSoloB{}
+          imágenes en que solo acierta uno de los dos).
+    \item Dejando fuera una persona, el F1 macro va de \VisionPersonaMinA{} a \VisionPersonaMaxA{} (MobileNetV3-L) y de
+          \VisionPersonaMinB{} a \VisionPersonaMaxB{} (EfficientNet-B0).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Visión: dónde se equivocan}
+  \centering
+  \figuravision{vision_confusion_mobilenet_v3.png}{0.3\textwidth}\hspace{2mm}%
+  \figuravision{vision_confusion_efficientnet_b0.png}{0.3\textwidth}\hspace{2mm}%
+  \figuravision{vision_errores.png}{0.34\textwidth}
+
+  \vspace{3mm}
+  \pendiente{par más confundido y causa observada (iluminación, pose, expresión ambigua)}
+\end{frame}
+
+\begin{frame}{Visión: latencia y video en el equipo de la demostración}
+  \centering\footnotesize
+  \input{../generado/vision_tabla_latencia}
+  \vspace{4mm}
+  \begin{itemize}
+    \item Medido en \VisionEquipo{}, CPU, ONNX Runtime~\cite{ONNXRuntime}; requisito: $\geq 5$ FPS.
+    \item Video propio de una persona fuera del entrenamiento: \VisionFPSA{} FPS (MobileNetV3-L) y \VisionFPSB{} FPS
+          (EfficientNet-B0), incluida la detección del rostro.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ voz y demo (Dev 2, ≈ 4 min)
+\begin{frame}{Voz: reconocimiento con CTC}
+  \pendiente{Dev 2 (A-09): datos de audio, modelo CTC, WER y CER en validación, latencia de un audio corto}
+\end{frame}
+
+\begin{frame}{Demostración en vivo}
+  \pendiente{Dev 2 (A-09): guion de la demo; plan B con \texttt{PROVEEDOR\_VISION=mock} o \texttt{azure\_gemini}}
+\end{frame}
+
+% ------------------------------------------------------------------ cierre (≈ 1 min)
+\begin{frame}{Conclusiones y limitaciones de la parte de visión}
+  \begin{itemize}
+    \item \pendiente{modelo elegido para la demostración y por qué (diferencia significativa o latencia)}
+    \item Pocas personas: la cifra de una sola partición no es la típica; por eso se reporta el rango por persona.
+    \item Expresiones \emph{posadas}, en pocas condiciones de luz: no se espera el mismo rendimiento con
+          expresiones espontáneas.
+    \item El video y las fotos son datos personales: no se publican.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Referencias}
+  \footnotesize
+  \bibliographystyle{IEEEtran}
+  \bibliography{../../docs_latex/referencias}
+\end{frame}
+
+\end{document}
