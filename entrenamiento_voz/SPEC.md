@@ -14,9 +14,10 @@ ajustado con CTC). Exportar el elegido al contrato de archivos que carga la app.
 entrenamiento_voz/
   SPEC.md                 este archivo
   DATASET.md              documentación del conjunto: fuente, procedimiento, formato y partición
-  requirements.txt        dependencias de entrenamiento con versión fija (torch, torchaudio, transformers, jiwer…) — A-02
+  requirements.txt        dependencias de entrenamiento con versión fija (torch, transformers, onnx…; se suman las de A-02)
   frases.txt              frases a grabar (particion | texto): comandos de Jarvis y frases generales (A-01)
   verificar_datos.py      formato WAV 16 kHz mono, duración de 0.5 a 15 s, transcripción normalizada, partición sin fuga (A-01)
+  medir_latencia.py       latencia en CPU de los candidatos sin entrenar → latencia_sin_entrenar.json (semana 1)
   test_verificar_datos.py sus pruebas: `cd entrenamiento_voz && pytest` (la CI solo corre `backend/`)
   train_ctc.py            --modelo desde_cero|xlsr; entrenar() pura + escritura aparte (A-02, A-03)
   exportar.py             ONNX + vocabulario.json + featurizador.json + metricas.json (A-05)
@@ -43,6 +44,23 @@ entrenamiento_voz/
 - Reportar WER/CER crudo y, aparte, el acierto de **intención** tras la corrección contra los comandos (A-04).
 - No partir de un modelo ya ajustado para reconocer español: el modelo B parte de pesos autosupervisados.
 - Medir la latencia en el equipo de la demo **en la semana 1** con el modelo sin entrenar (no depende de los pesos).
+
+## Latencia sin entrenar (2026-11-22)
+
+`medir_latencia.py` en el equipo de la demo (Windows 11, AMD de 16 hilos lógicos, 8 hilos de torch, solo CPU): pesos
+preentrenados + capa CTC al azar de 30 símbolos, audio real de validación, 2 pasadas de calentamiento y 10 medidas.
+Incluye normalizar la onda y la decodificación voraz; no incluye convertir el audio a WAV ni la petición HTTP.
+
+| Modelo | Parámetros | ONNX | 5 s de audio, ONNX Runtime (mediana / p95) | 10 s, ONNX Runtime | 5 s, PyTorch |
+|---|---|---|---|---|---|
+| XLS-R 300M (modelo B) | 315.5 M | 1.2 GB | 0.71 / 0.84 s | 1.49 / 2.14 s | 0.92 / 1.15 s |
+| wav2vec2-base (plan B) | 94.4 M | 360 MB | 0.34 / 0.40 s | 0.61 / 0.64 s | 0.46 / 0.64 s |
+
+- **Decisión: XLS-R 300M sigue como modelo B.** Transcribe 5 s en 0.84 s en el peor caso medido, unas 6 veces dentro del
+  límite de 5 s; wav2vec2-base queda como respaldo si la latencia con el modelo entrenado o en la app (ffmpeg, HTTP) sube.
+- El ONNX exportado da las mismas salidas que PyTorch (diferencia máxima 2.5·10⁻⁵ en los logits; la misma letra en cada cuadro).
+- Con 10 medidas, el p95 es prácticamente el máximo. El ONNX de XLS-R pesa 1.2 GB: va al Release, no a git; si molesta
+  para instalar, la cuantización a int8 lo reduce a cerca de la cuarta parte (a medir su efecto en el WER).
 
 ## Criterios de aceptación
 

@@ -1,0 +1,152 @@
+{
+  "descripcion": "Latencia de inferencia en CPU sin entrenar (pesos preentrenados + capa CTC al azar). Incluye normalizar la onda y la decodificación voraz (argmax); no incluye convertir el audio a WAV.",
+  "fecha": "2026-11-22",
+  "equipo": {
+    "sistema": "Windows 11",
+    "procesador": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "nucleos_logicos": 16,
+    "hilos_torch": 8,
+    "python": "3.14.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.24.0",
+    "onnxruntime": "1.32.0"
+  },
+  "audio": "audios de validación seguidos hasta la duración indicada",
+  "repeticiones": 10,
+  "calentamiento": 2,
+  "limite_s": 5.0,
+  "modelos": {
+    "facebook/wav2vec2-xls-r-300m": {
+      "parametros_millones": 315.5,
+      "onnx_mb": 1203.9,
+      "por_duracion": {
+        "3": {
+          "pytorch": {
+            "mediana_s": 0.4781,
+            "p95_s": 0.5201,
+            "minimo_s": 0.4511,
+            "maximo_s": 0.5201,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.159
+          },
+          "onnxruntime": {
+            "mediana_s": 0.3653,
+            "p95_s": 0.5541,
+            "minimo_s": 0.3185,
+            "maximo_s": 0.5541,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.122
+          }
+        },
+        "5": {
+          "pytorch": {
+            "mediana_s": 0.9191,
+            "p95_s": 1.1478,
+            "minimo_s": 0.8997,
+            "maximo_s": 1.1478,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.184
+          },
+          "onnxruntime": {
+            "mediana_s": 0.7113,
+            "p95_s": 0.8363,
+            "minimo_s": 0.6861,
+            "maximo_s": 0.8363,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.142
+          }
+        },
+        "10": {
+          "pytorch": {
+            "mediana_s": 1.6773,
+            "p95_s": 2.2094,
+            "minimo_s": 1.347,
+            "maximo_s": 2.2094,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.168
+          },
+          "onnxruntime": {
+            "mediana_s": 1.4906,
+            "p95_s": 2.1346,
+            "minimo_s": 1.097,
+            "maximo_s": 2.1346,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.149
+          }
+        }
+      }
+    },
+    "facebook/wav2vec2-base": {
+      "parametros_millones": 94.4,
+      "onnx_mb": 360.3,
+      "por_duracion": {
+        "3": {
+          "pytorch": {
+            "mediana_s": 0.2865,
+            "p95_s": 0.3499,
+            "minimo_s": 0.2495,
+            "maximo_s": 0.3499,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.095
+          },
+          "onnxruntime": {
+            "mediana_s": 0.1716,
+            "p95_s": 0.1875,
+            "minimo_s": 0.1649,
+            "maximo_s": 0.1875,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.057
+          }
+        },
+        "5": {
+          "pytorch": {
+            "mediana_s": 0.4612,
+            "p95_s": 0.6441,
+            "minimo_s": 0.4035,
+            "maximo_s": 0.6441,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.092
+          },
+          "onnxruntime": {
+            "mediana_s": 0.3425,
+            "p95_s": 0.4004,
+            "minimo_s": 0.3115,
+            "maximo_s": 0.4004,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.069
+          }
+        },
+        "10": {
+          "pytorch": {
+            "mediana_s": 0.8295,
+            "p95_s": 0.9123,
+            "minimo_s": 0.7973,
+            "maximo_s": 0.9123,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.083
+          },
+          "onnxruntime": {
+            "mediana_s": 0.6061,
+            "p95_s": 0.6424,
+            "minimo_s": 0.5711,
+            "maximo_s": 0.6424,
+            "n": 10,
+            "cumple_5_s": true,
+            "factor_tiempo_real": 0.061
+          }
+        }
+      }
+    }
+  }
+}
