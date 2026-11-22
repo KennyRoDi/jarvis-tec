@@ -20,7 +20,10 @@ entrenamiento_vision/
   test_datos.py           fuga por persona y por hash, mínimo de imágenes, clases por partición (CI)
   datos/personas.csv      persona,fecha_consentimiento (identificadores anónimos, versionado)
   datos/particion_personas.csv  opcional: persona,particion fijadas a mano
-  datos.py                fuentes: manifiesto propio (verificado) y FER-2013 de desarrollo (V-02, listo)
+  recortar.py             recorte del rostro con YuNet y el código de la app (vision_facial/recorte.py) antes de entrenar;
+                          datos/recortes/ (no versionado) y datos/recortes.csv; descarta y cuenta las fotos sin rostro (C1)
+  test_recortar.py        mismo módulo y margen que la app, recorte guardado = entrada de la app, desactualizados (CI)
+  datos.py                fuentes: manifiesto propio con sus recortes (verificado) y FER-2013 de desarrollo (V-02, listo)
   modelos.py              MobileNetV3-Large / EfficientNet-B0 con la última capa nueva; congelado en dos fases (V-02, listo)
   train.py                experimento() pura + guardar(); selección con validación, prueba una vez, latencia,
                           validación dejando fuera una persona (--por-persona) (V-02, listo)
@@ -116,6 +119,10 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
    (varias sesiones cortas con luz y fondo distintos; objetivo ≥ 6 personas y ~75 imágenes por clase en total).
 3. `python entrenamiento_vision/particionar.py`: escribe `datos/manifiesto.csv`, imprime la tabla para `DATASET.md`
    y falla si hay fuga o faltan imágenes. Versionar el manifiesto; las imágenes van al Release.
+4. `python entrenamiento_vision/recortar.py`: recorta el rostro de cada foto como la app (YuNet, el más grande, margen 0.15),
+   descarta las que no tienen rostro e informa cuántas por persona y clase. `train.py --fuente propio` entrena **solo** con
+   estos recortes y falla si faltan o son de otra versión del manifiesto (volver a correrlo). Versionar `recortes.csv`.
+   Para Colab, `vision_propio.zip` lleva `manifiesto.csv`, `recortes.csv` y `recortes/`.
 
 ## Criterios de aceptación
 
