@@ -57,7 +57,7 @@ Leyenda: Listo · En curso · Pendiente · Por definir (requiere decisión del p
 | Requisito | Cómo se cumple | Estado |
 |---|---|---|
 | Una sola aplicación: imagen, video cuadro a cuadro, audio a texto | Modos de la interfaz; endpoints §4 y §5 de [api_rest_spec](../api_rest_spec.md) | En curso (base con mocks) |
-| Video ≥ 5 FPS, medido y reportado | `POST /api/vision/video` (`fps_inferencia`) y cámara en vivo | Pendiente |
+| Video ≥ 5 FPS, medido y reportado | `POST /api/vision/video` (`fps_inferencia`) y cámara en vivo | En curso: endpoint y `medir_video.py` listos; falta medir el video propio en el equipo de la demo |
 | Audio corto en < 5 s, medido y reportado | `POST /api/voz/transcribir` (`latencia_ms`) | Pendiente |
 | README y archivo de dependencias | `README.md`, `requirements.txt`, descarga de modelos desde el Release | En curso |
 
