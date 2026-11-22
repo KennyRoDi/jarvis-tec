@@ -91,15 +91,44 @@ def cargador(muestras, config: Config, entrenamiento: bool) -> DataLoader:
 
 # ---------------------------------------------------------------- evaluación
 
-def predecir(modelo: nn.Module, muestras, config: Config) -> tuple[np.ndarray, np.ndarray]:
-    """Etiquetas reales y predichas (sin aumento)."""
+def _inferir(modelo: nn.Module, muestras, config: Config) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Etiquetas reales, predichas y probabilidad (softmax) de la predicha, en el orden de `muestras` (sin aumento)."""
     modelo.eval()
-    reales, predichas = [], []
+    reales, predichas, confianzas = [], [], []
     with torch.no_grad():
         for imagenes, etiquetas in cargador(muestras, config, entrenamiento=False):
-            predichas.append(modelo(imagenes.to(config.dispositivo)).argmax(1).cpu().numpy())
+            probabilidades = modelo(imagenes.to(config.dispositivo)).softmax(1).cpu()
+            confianza, predicha = probabilidades.max(1)
+            predichas.append(predicha.numpy())
+            confianzas.append(confianza.numpy())
             reales.append(etiquetas.numpy())
-    return np.concatenate(reales), np.concatenate(predichas)
+    return np.concatenate(reales), np.concatenate(predichas), np.concatenate(confianzas)
+
+
+def predecir(modelo: nn.Module, muestras, config: Config) -> tuple[np.ndarray, np.ndarray]:
+    """Etiquetas reales y predichas (sin aumento)."""
+    reales, predichas, _ = _inferir(modelo, muestras, config)
+    return reales, predichas
+
+
+def ruta_relativa(ruta: Path) -> str:
+    """Relativa a `entrenamiento_vision/` si está dentro (así se compara entre máquinas); si no, la absoluta."""
+    try:
+        return Path(ruta).resolve().relative_to(CARPETA).as_posix()
+    except ValueError:
+        return Path(ruta).as_posix()
+
+
+def evaluar_prueba(modelo: nn.Module, muestras, config: Config) -> dict:
+    """`metricas()` de la prueba más la predicción de cada imagen (para el análisis de errores y la prueba pareada
+    de V-04). Se llama una sola vez, después de elegir el modelo."""
+    reales, predichas, confianzas = _inferir(modelo, muestras, config)
+    resultado = metricas(reales, predichas)
+    resultado["predicciones"] = [
+        {"ruta": ruta_relativa(muestra.ruta), "persona": muestra.persona, "real": datos.CLASES[int(real)],
+         "predicha": datos.CLASES[int(predicha)], "confianza": round(float(confianza), 4)}
+        for muestra, real, predicha, confianza in zip(muestras, reales, predichas, confianzas, strict=True)]
+    return resultado
 
 
 def metricas(reales: np.ndarray, predichas: np.ndarray) -> dict:
@@ -230,7 +259,7 @@ def experimento(muestras, config: Config, fuente: str, por_persona: bool = False
         "historial": resultado["historial"],
         "mejor_epoca": resultado["mejor"],
         "validacion": metricas(*predecir(modelo, grupos["validacion"], config)),
-        "prueba": metricas(*predecir(modelo, grupos["prueba"], config)),  # una sola vez, después de elegir
+        "prueba": evaluar_prueba(modelo, grupos["prueba"], config),  # una sola vez, después de elegir
         "ms_por_imagen_torch": medir_latencia(modelo, config),
         "dispositivo": config.dispositivo,
     }
