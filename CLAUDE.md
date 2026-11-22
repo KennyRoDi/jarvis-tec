@@ -301,7 +301,8 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Interfaz Jarvis (React)      | Listo: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Probada con credenciales válidas y verificada en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
 | **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. Los modelos propios responden 503 hasta V-05, V-06 y A-05 |
-| Etapa 2: datos y modelos     | Pendiente: ver `specs/etapa2/backlog.md` |
+| Etapa 2: datos y modelos     | En curso: ver `specs/etapa2/backlog.md` |
+| Etapa 2: voz, modelo A (A-02) | Listo (2026-11-22): CNN + BiGRU con CTC, CER val 0.141 / WER 0.467 / intención 0.60 (mediana de 5 semillas; rango CER 0.137–0.215), `entrenamiento_voz/SPEC.md` |
 
 ## Documentación científica
 
