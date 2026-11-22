@@ -32,6 +32,8 @@ entrenamiento_vision/
                           exacto y ≥ 5 errores con imagen (errores.png + errores.md) (V-04, listo; falta con datos propios)
   test_comparar.py        justicia, McNemar con valores conocidos, selección de errores (sin torch: corre en la CI)
   notebook.ipynb          versión de Colab de V-02, autocontenida (listo; se regenera con herramientas/notebooks/vision_v02.py)
+  paper.py                tablas y macros de cifras para docs_paper/generado/ desde los resultados propios (V-09)
+  test_paper.py           cifras copiadas tal cual, huecos marcados, FER-2013 rechazado (CI)
   test_notebook.py        notebook válido, ejecutado, sin importar del repo y con los hiperparámetros de train.py (CI)
   datos/crudos/           imágenes originales (no versionadas; .gitignore) → se publican en el Release
   datos/manifiesto.csv    versionado: es lo que fija la partición

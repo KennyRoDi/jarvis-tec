@@ -1,0 +1,26 @@
+% Compila solo las secciones de visión con IEEEtran, para revisarlas antes del ensamblado (A-09, Dev 2).
+% No es el paper: main.tex (A-09) debe tener el mismo preámbulo mínimo (paquetes y \input{generado/vision_cifras}).
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{url}
+\input{generado/vision_cifras}
+
+\begin{document}
+\title{JarvisTEC: secciones de visión (borrador)}
+\author{\IEEEauthorblockN{Dev 1}}
+\maketitle
+
+\section{Visión}
+\input{secciones/vision_datos}
+\input{secciones/vision_modelos}
+\input{secciones/vision_resultados}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../docs_latex/referencias}
+\end{document}

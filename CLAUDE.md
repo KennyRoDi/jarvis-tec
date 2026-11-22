@@ -26,7 +26,11 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`).
   **Falta, con datos propios:** las capturas reales; recortarlas con YuNet al entrenar; entrenar, exportar y comparar; grabar el
   video propio y medirlo en el equipo de la demo. **V-07 paneles listos** en `feature/v07-paneles-vision` (`frontend/src/paneles/PanelImagen*` y
-  `PanelVideo*`); falta probar la grabación y la pestaña En vivo con una cámara física. Entorno de
+  `PanelVideo*`); falta probar la grabación y la pestaña En vivo con una cámara física. **V-09** en
+  `feature/v09-paper-vision`: secciones de visión (`docs_paper/secciones/vision_*.tex`) y diapositivas Beamer
+  (`docs_paper/diapositivas/`); **las cifras nunca se escriben a mano**: `python entrenamiento_vision/paper.py` genera
+  `docs_paper/generado/` desde los resultados propios (rechaza FER-2013) y marca lo que falta con `\pendiente{}`. Falta
+  compilar en Overleaf (no hay LaTeX local) y regenerar y redactar la interpretación con los datos propios. Entorno de
   entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
 - **Fusionar una pila:** de abajo hacia arriba y cambiando cada PR a base `main` **antes** de fusionarlo, comprobando que el
   cambio se aplicó: `gh pr edit --base` falla por la API de Projects classic (2026-11-21). Mirar la base con `gh pr view N --json baseRefName`;
