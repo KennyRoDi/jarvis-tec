@@ -114,9 +114,19 @@ def _leer_json(ruta: Path) -> dict:
     return json.loads(ruta.read_text(encoding="utf-8"))
 
 
+AVISO_DESARROLLO = "Modelo de DESARROLLO (carpeta *_desarrollo): no usar sus cifras como resultados."
+
+
+def puede_ser_predeterminado(modelo: dict) -> bool:
+    """Disponible, sin `advertencia` y con F1 macro de validación: sin esa cifra no hay base para elegirlo."""
+    return (modelo["disponible"] and not modelo.get("advertencia")
+            and modelo["metricas"].get("f1_macro_validacion") is not None)
+
+
 def modelos_en_disco() -> list[dict]:
     """Modelos de `modelos/<nombre>/` con su `metricas.json`; `disponible` si además existe `modelo.onnx`.
-    `advertencia` es la de `metricas.json` (p. ej. los provisionales de FER-2013) o `None`."""
+    `advertencia` es la de `metricas.json` (p. ej. los provisionales de FER-2013) o `None`. Una carpeta `*_desarrollo` siempre
+    lleva advertencia, aunque su `metricas.json` no la traiga (editado a mano o exportado antes de A1), igual que en `paper.py`."""
     if not DIR_MODELOS.is_dir():
         return []
     modelos = []
@@ -131,7 +141,7 @@ def modelos_en_disco() -> list[dict]:
             "metricas": {"accuracy": metricas.get("accuracy"), "f1_macro": metricas.get("f1_macro"),
                          "f1_macro_validacion": (metricas.get("validacion") or {}).get("f1_macro"),
                          "ms_por_imagen": metricas.get("ms_por_imagen")},
-            "advertencia": metricas.get("advertencia") or None,
+            "advertencia": metricas.get("advertencia") or (AVISO_DESARROLLO if carpeta.name.endswith("_desarrollo") else None),
         })
     return modelos
 
@@ -140,11 +150,12 @@ def predeterminado(modelos: list[dict]) -> str | None:
     """El disponible y sin `advertencia` con mayor F1 macro de **validación** (A1 de la auditoría del 2026-11-21).
 
     Elegir por la prueba la usaría para seleccionar, y un modelo de desarrollo (FER-2013) nunca debe quedar elegido sin
-    pedirlo: si solo hay modelos con advertencia, no hay predeterminado y hay que nombrar el modelo (o responde 503)."""
-    candidatos = [modelo for modelo in modelos if modelo["disponible"] and not modelo.get("advertencia")]
+    pedirlo: si solo hay modelos con advertencia, no hay predeterminado y hay que nombrar el modelo (o responde 503). Un modelo
+    sin F1 de validación tampoco lo es: tratarlo como 0.0 lo dejaría elegido sin base cuando es el único."""
+    candidatos = [modelo for modelo in modelos if puede_ser_predeterminado(modelo)]
     if not candidatos:
         return None
-    return max(candidatos, key=lambda modelo: modelo["metricas"].get("f1_macro_validacion") or 0.0)["nombre"]
+    return max(candidatos, key=lambda modelo: modelo["metricas"]["f1_macro_validacion"])["nombre"]
 
 
 def catalogo() -> dict:
@@ -270,10 +281,10 @@ def clasificador(activo: str, nombre: str | None) -> ClasificadorImagen:
         modelos, implementacion = modelos_en_disco(), ClasificadorPropio
     nombre = nombre or predeterminado(modelos)
     if nombre is None:
-        de_desarrollo = [modelo["nombre"] for modelo in modelos if modelo["disponible"] and modelo.get("advertencia")]
-        if de_desarrollo:
-            raise ApiError(503, "MODELO_NO_ENTRENADO", "Solo hay modelos de visión de desarrollo "
-                           f"({', '.join(de_desarrollo)}): no se usan sin pedirlos por nombre.", {"proveedor": activo})
+        excluidos = [modelo["nombre"] for modelo in modelos if modelo["disponible"]]
+        if excluidos:
+            raise ApiError(503, "MODELO_NO_ENTRENADO", "Ningún modelo de visión puede ser el predeterminado (de desarrollo "
+                           f"o sin F1 de validación: {', '.join(excluidos)}); nómbrelo para usarlo.", {"proveedor": activo})
         raise ApiError(503, "MODELO_NO_ENTRENADO", "No hay modelos de visión propios descargados en "
                        f"{DIR_MODELOS} (o use PROVEEDOR_VISION=mock).", {"proveedor": activo})
     info = next((modelo for modelo in modelos if modelo["nombre"] == nombre), None)

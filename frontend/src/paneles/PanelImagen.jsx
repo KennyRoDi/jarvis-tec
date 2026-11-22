@@ -6,7 +6,7 @@ import { clasificarImagen } from '../api/cliente'
 import { Panel } from '../componentes/comunes/Panel'
 import { MensajeError, RecuadroRostro, ResultadoClasificacion, SelectorModelo } from './PanelImagenVideo.comun'
 import { capturarCuadro, etiquetaClase, mensajeError, useCamaraCompartida, useModelosVision } from './PanelImagenVideo.hooks'
-import { validarArchivo } from './PanelVideo.logica'
+import { tituloComparacion, validarArchivo } from './PanelVideo.logica'
 import ESTILOS from './PanelImagenVideo.module.css'
 
 export function PanelImagen() {
@@ -119,7 +119,8 @@ export function PanelImagen() {
           {resultados.length > 1 ? (
             <div className={ESTILOS.comparacion}>
               {resultados.map((resultado) => (
-                <ResultadoClasificacion key={resultado.modelo} resultado={resultado} titulo={resultado.modelo.toUpperCase()} />
+                <ResultadoClasificacion key={resultado.modelo} resultado={resultado}
+                  titulo={tituloComparacion(disponibles, resultado.modelo)} />
               ))}
             </div>
           ) : (

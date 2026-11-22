@@ -120,3 +120,9 @@ export function modeloInicial(catalogo) {
 export function advertenciaDe(disponibles, modelo) {
   return disponibles.find((info) => info.nombre === modelo)?.advertencia ?? null
 }
+
+/** Título de un resultado en la comparación: el nombre y, si es de desarrollo, la marca (el aviso del selector solo
+ * cubre el modelo elegido, y en la comparación aparecen todos). */
+export function tituloComparacion(disponibles, modelo) {
+  return modelo.toUpperCase() + (advertenciaDe(disponibles, modelo) ? ' · MODELO DE DESARROLLO' : '')
+}

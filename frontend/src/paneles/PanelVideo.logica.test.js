@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   advertenciaDe, crearMedidorFps, cuadroEnTiempo, modeloInicial, filasPuntajes, filasResumen, LIMITE_IMAGEN, LIMITE_VIDEO, recuadroRelativo,
-  tipoGrabacion, validarArchivo,
+  tipoGrabacion, tituloComparacion, validarArchivo,
 } from './PanelVideo.logica'
 
 describe('validarArchivo', () => {
@@ -130,5 +130,16 @@ describe('modeloInicial y advertenciaDe (A1)', () => {
     expect(advertenciaDe([desarrollo, propio], desarrollo.nombre)).toBe('FER-2013: DESARROLLO')
     expect(advertenciaDe([desarrollo, propio], 'mobilenet_v3')).toBeNull()
     expect(advertenciaDe([], null)).toBeNull()
+  })
+})
+
+describe('tituloComparacion (A1)', () => {
+  const disponibles = [
+    { nombre: 'mobilenet_v3_fer2013_desarrollo', advertencia: 'FER-2013: DESARROLLO' },
+    { nombre: 'mobilenet_v3', advertencia: null },
+  ]
+  it('marca solo los modelos de desarrollo', () => {
+    expect(tituloComparacion(disponibles, 'mobilenet_v3_fer2013_desarrollo')).toBe('MOBILENET_V3_FER2013_DESARROLLO · MODELO DE DESARROLLO')
+    expect(tituloComparacion(disponibles, 'mobilenet_v3')).toBe('MOBILENET_V3')
   })
 })
