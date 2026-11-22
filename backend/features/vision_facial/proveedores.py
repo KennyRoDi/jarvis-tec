@@ -2,19 +2,21 @@
 
 - `azure_gemini`: Azure Face + Gemini (Etapa 1) para `/emocion`. No clasifica imágenes ni video.
 - `propio`: detector YuNet + clasificadores ONNX del equipo (Etapa 2) en `modelos/<nombre>/`
-  (`modelo.onnx`, `clases.json`, `preproceso.json`, `metricas.json`), con ONNX Runtime en CPU (V-05; el video es V-06).
+  (`modelo.onnx`, `clases.json`, `preproceso.json`, `metricas.json`), con ONNX Runtime en CPU (V-05) y video con OpenCV (V-06).
 - `mock`: respuestas fijas del contrato, sin credenciales ni modelos.
 """
 import hashlib
 import json
 import os
+import statistics
+import time
 from pathlib import Path
 from typing import Protocol
 
 import numpy as np
 
 from core.errores import ApiError
-from features.vision_facial import azure_face, rostros
+from features.vision_facial import azure_face, rostros, video
 from features.vision_facial.emociones import EMOCIONES, dominante, neutral, normalizar
 
 PROVEEDORES = ("azure_gemini", "propio", "mock")
@@ -145,11 +147,6 @@ def catalogo() -> dict:
 
 # ------------------------------------------------------------------ clasificación (/clasificar y /video)
 
-def _pendiente(tarea: str) -> ApiError:
-    return ApiError(503, "MODELO_NO_ENTRENADO", f"La inferencia con el modelo de visión propio aún no está implementada "
-                    f"(tarea {tarea}).", {"proveedor": "propio"})
-
-
 def _puntajes_mock(clases: list[str], semilla: bytes) -> tuple[str, dict[str, float]]:
     """Clase determinista según el contenido, con 0.91 de confianza y el resto repartido."""
     elegida = clases[hashlib.sha256(semilla).digest()[0] % len(clases)]
@@ -219,21 +216,41 @@ class ClasificadorPropio:
         probabilidades = softmax(logits.astype(np.float64))
         return [{clase: float(fila[indice]) for indice, clase in enumerate(self.clases)} for fila in probabilidades]
 
-    def clasificar(self, contenido: bytes, recortar_rostro: bool) -> dict:
-        imagen = rostros.abrir(contenido)
+    def _clasificar_imagen(self, imagen, recortar_rostro: bool) -> dict:
+        """`rostro`, `clase`, `confianza` y `puntajes` de una imagen PIL (todo `None` / `{}` si no hay rostro)."""
         rostro = None
         if recortar_rostro:
             detectados = rostros.detectar(imagen)
             if not detectados:
-                return {"modelo": self.nombre, "rostro": None, "clase": None, "confianza": None, "puntajes": {}}
+                return {"rostro": None, "clase": None, "confianza": None, "puntajes": {}}
             rostro = rostros.mas_grande(detectados)
             imagen = rostros.recortar(imagen, rostro, self.preproceso["recorte_margen"])
         puntajes = self.puntajes([imagen])[0]
         clase = max(self.clases, key=lambda nombre: puntajes[nombre])
-        return {"modelo": self.nombre, "rostro": rostro, "clase": clase, "confianza": puntajes[clase], "puntajes": puntajes}
+        return {"rostro": rostro, "clase": clase, "confianza": puntajes[clase], "puntajes": puntajes}
+
+    def clasificar(self, contenido: bytes, recortar_rostro: bool) -> dict:
+        return {"modelo": self.nombre, **self._clasificar_imagen(rostros.abrir(contenido), recortar_rostro)}
 
     def clasificar_video(self, contenido: bytes, cada_n: int) -> dict:
-        raise _pendiente("V-06")
+        """El rostro más grande de uno de cada `cada_n` cuadros. Los tiempos cuentan detección + clasificación, no la
+        decodificación del video (contrato §5)."""
+        lectura = video.Lectura()
+        cuadros, tiempos, resumen = [], [], {}
+        for indice, imagen in video.cuadros(contenido, cada_n, lectura):
+            inicio = time.perf_counter()
+            resultado = self._clasificar_imagen(imagen, recortar_rostro=True)
+            tiempos.append(time.perf_counter() - inicio)
+            cuadros.append({"indice": indice, "t_seg": lectura.t_seg(indice), "rostro": resultado["rostro"],
+                            "clase": resultado["clase"], "confianza": resultado["confianza"]})
+            clave = resultado["clase"] or "sin_rostro"
+            resumen[clave] = resumen.get(clave, 0) + 1
+        segundos = sum(tiempos)
+        return {"modelo": self.nombre, "fps_origen": lectura.fps_origen, "frames_total": lectura.total,
+                "frames_procesados": len(cuadros),
+                "fps_inferencia": round(len(cuadros) / segundos, 1) if segundos > 0 else 0.0,
+                "latencia_ms_media": round(statistics.fmean(tiempos) * 1000, 1),
+                "cuadros": cuadros, "resumen": resumen}
 
 
 def clasificador(activo: str, nombre: str | None) -> ClasificadorImagen:

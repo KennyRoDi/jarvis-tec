@@ -52,3 +52,11 @@ El aumento de datos es solo para el entrenamiento.
 | Archivo | Duración | FPS | Persona o escena | ¿Está en el entrenamiento? |
 |---|---|---|---|---|
 | _por completar_ | | | | No |
+
+El video no se versiona (es un dato personal: misma regla de consentimiento que las fotos). Grabarlo con la webcam
+(mp4 o webm, 10–30 s, las 4 expresiones), en el equipo de la demo medir con
+
+    cd backend && python -m features.vision_facial.medir_video ruta/al/video.mp4
+
+y versionar el `entrenamiento_vision/latencia.json` que escribe (equipo, FPS del video y latencia de la cámara por modelo,
+`cumple_5_fps`). Sin el video propio ni la máquina de la demo, el archivo no se genera: no sirve una medición de otro equipo.

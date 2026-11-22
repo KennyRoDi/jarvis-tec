@@ -22,7 +22,9 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   `*_fer2013_desarrollo` no versionados); falta entrenar con las capturas propias.
   **V-04 comparación lista** en `feature/v04-comparacion` (`comparar.py`: justicia, McNemar, errores); falta con datos propios.
   **V-05 inferencia lista** en `feature/v05-clasificador-propio` (`rostros.py`: YuNet MIT versionado; ONNX Runtime en CPU);
-  Pillow 13.0.0 en los dos `requirements.txt` (otra versión cambia el redimensionado). Falta recortar con YuNet las capturas al entrenar. Entorno de
+  Pillow 13.0.0 en los dos `requirements.txt` (otra versión cambia el redimensionado). Falta recortar con YuNet las capturas al entrenar.
+  **V-06 video listo** en `feature/v06-video` (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`); falta
+  grabar el video propio y medir en el equipo de la demo. Entorno de
   entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
 - Las lecciones de la Etapa 1 siguen valiendo: partición sin fuga (aquí **por persona**), selección solo con validación,
   prueba una vez, rangos con varias semillas, medir antes de afirmar.

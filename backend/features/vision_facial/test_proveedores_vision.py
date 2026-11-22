@@ -171,12 +171,11 @@ def test_video_tipo_no_soportado_es_415(cliente, mock, assert_error):
     assert_error(video(cliente, b"\x00" * 64, "video/avi"), 415, "TIPO_NO_SOPORTADO")
 
 
-def test_video_propio_queda_pendiente_v06(cliente, monkeypatch, disco, assert_error):
+def test_video_propio_ilegible_con_cabecera_valida_es_400(cliente, monkeypatch, disco, assert_error):
     monkeypatch.setenv("PROVEEDOR_VISION", "propio")
     disco("mobilenet_v3", 0.85)
-    respuesta = video(cliente)
-    assert_error(respuesta, 503, "MODELO_NO_ENTRENADO")
-    assert "V-06" in respuesta.json()["error"]["mensaje"]
+    assert_error(video(cliente), 400, "SOLICITUD_INVALIDA")
+    assert_error(video(cliente, MP4, "video/mp4"), 400, "SOLICITUD_INVALIDA")
 
 
 # ---------------------------------------------------------------- /modelos y selección
