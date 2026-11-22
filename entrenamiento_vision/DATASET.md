@@ -34,8 +34,18 @@ Partición **por persona** (70/15/15 aproximado): _listar qué personas van en c
 
 ## Preprocesamiento
 
-_Por completar_: detección con YuNet, recorte con 15 % de margen, tamaño final, normalización, aumento de datos
-(solo en entrenamiento).
+Lo que hace la app (`backend/features/vision_facial/rostros.py`, V-05) y debe hacer igual el entrenamiento:
+
+1. Abrir con Pillow y `convert("RGB")` (sin rotar por EXIF, como `datos.abrir`).
+2. Detectar con YuNet (`face_detection_yunet_2023mar.onnx`, umbral 0.9, NMS 0.3) y tomar el rostro de mayor área.
+3. Recortar con `recorte_margen` (0.15) de cada lado, proporcional al ancho y al alto del rostro, sin salirse de la imagen.
+4. Redimensionar a 224 × 224 con el bilineal de Pillow (`T.Resize` sobre una imagen PIL), `× 1/255` y normalizar con la
+   media y la desviación de ImageNet.
+
+Los pasos 1 y 4 coinciden con la transformación de evaluación de `train.py` hasta 7e-7 **solo con la misma versión de
+Pillow** (13.0.0 en los dos `requirements.txt`: con 12.3.0 el redimensionado difiere en 1/255 en el 18 % de los píxeles).
+_Pendiente con las capturas propias_: aplicar los pasos 2 y 3 a las fotos antes de entrenar (FER-2013 ya viene recortado).
+El aumento de datos es solo para el entrenamiento.
 
 ## Video de prueba
 

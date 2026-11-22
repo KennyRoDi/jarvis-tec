@@ -20,7 +20,9 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   desarrollador es Dev 2 (voz e integración). Estado de Dev 1: V-01 herramientas listas (PR #35; faltan las capturas reales);
   **V-02 pipeline listo** en `feature/v02-pipeline-vision` (desarrollado con FER-2013, que no se entrega). **V-03 exportación lista** en `feature/v03-modelo-a` (`exportar.py`; provisionales FER-2013
   `*_fer2013_desarrollo` no versionados); falta entrenar con las capturas propias.
-  **V-04 comparación lista** en `feature/v04-comparacion` (`comparar.py`: justicia, McNemar, errores); falta con datos propios. Entorno de
+  **V-04 comparación lista** en `feature/v04-comparacion` (`comparar.py`: justicia, McNemar, errores); falta con datos propios.
+  **V-05 inferencia lista** en `feature/v05-clasificador-propio` (`rostros.py`: YuNet MIT versionado; ONNX Runtime en CPU);
+  Pillow 13.0.0 en los dos `requirements.txt` (otra versión cambia el redimensionado). Falta recortar con YuNet las capturas al entrenar. Entorno de
   entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
 - Las lecciones de la Etapa 1 siguen valiendo: partición sin fuga (aquí **por persona**), selección solo con validación,
   prueba una vez, rangos con varias semillas, medir antes de afirmar.

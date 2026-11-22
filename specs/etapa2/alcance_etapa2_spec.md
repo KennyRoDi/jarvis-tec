@@ -16,7 +16,7 @@ Leyenda: Listo · En curso · Pendiente · Por definir (requiere decisión del p
 |---|---|---|
 | Qué clasifican las imágenes | Expresión facial, 4 clases: `felicidad`, `tristeza`, `sorpresa`, `neutral` | Reemplaza a Azure + Gemini sin cambiar el contrato §5. Con 8 clases y ~300 imágenes quedarían < 40 por clase; desprecio y disgusto son difíciles de posar |
 | Arquitecturas de visión | MobileNetV3 y EfficientNet-B0 (misma partición, mismas semillas) | Distintas en tamaño y costo; ambas viables en CPU a ≥ 5 FPS |
-| Detección de rostro | YuNet (`cv2.FaceDetectorYN`, Apache-2.0) como **preprocesamiento** | Reemplaza la detección de Azure; no es el clasificador evaluado. Confirmar con el profesor |
+| Detección de rostro | YuNet (`cv2.FaceDetectorYN`, modelo de opencv_zoo con licencia MIT) como **preprocesamiento** | Reemplaza la detección de Azure; no es el clasificador evaluado. Confirmar con el profesor |
 | Voz | Modelo A: CNN + BiGRU desde cero (CTC). Modelo B: wav2vec2 / XLS-R **autosupervisado** ajustado con CTC | El PDF admite preentrenamiento si se justifica. No partir de un modelo ya ajustado para ASR en español (el entrenamiento quedaría vacío). Confirmar con el profesor |
 | Inferencia en la app | ONNX Runtime en CPU; torch solo para entrenar | Instalación más liviana en Windows y latencia predecible |
 | Proveedor por defecto | `azure` / `azure_gemini` hasta que existan los modelos propios; luego `propio` | Mantiene funcionando la Etapa 1 durante el desarrollo |
