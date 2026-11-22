@@ -1,4 +1,5 @@
 """C1: el entrenamiento ve el mismo recorte del rostro que la app. Sin torch (corre en la CI de la app)."""
+import shutil
 import sys
 from pathlib import Path
 
@@ -69,13 +70,31 @@ def test_recorta_el_mas_grande_y_descarta_sin_rostro(tmp_path):
     registro = recortar.recortar_todo(filas, tmp_path / "crudos", tmp_path / "recortes", DetectorFalso)
     assert [fila["ruta"] for fila in registro] == [fila["ruta"] for fila in filas]
     con_rostro = next(fila for fila in registro if fila["ruta"] == "p01/felicidad/0.jpg")
-    assert con_rostro["recorte"] == "p01/felicidad/0.png"
+    assert con_rostro["recorte"] == "p01/felicidad/0.jpg.png"
     assert (con_rostro["x"], con_rostro["ancho"], con_rostro["alto"]) == (10, 8, 10)
-    assert Image.open(tmp_path / "recortes" / "p01/felicidad/0.png").size == (8, 10)
+    assert Image.open(tmp_path / "recortes" / "p01/felicidad/0.jpg.png").size == (8, 10)
     sin_rostro = next(fila for fila in registro if fila["ruta"] == "p01/tristeza/0.jpg")
-    assert sin_rostro["recorte"] == "" and not (tmp_path / "recortes" / "p01/tristeza/0.png").exists()
+    assert sin_rostro["recorte"] == "" and not (tmp_path / "recortes" / "p01/tristeza/0.jpg.png").exists()
     por_ruta = {fila["ruta"]: fila for fila in registro}
     assert recortar.descartes(filas, por_ruta) == {("p01", "tristeza"): 9}
+
+
+def test_la_huella_cambia_con_el_margen_y_con_recorte_py(tmp_path):
+    """Cambiar el margen, los umbrales de YuNet (viven en recorte.py) o el detector invalida los recortes viejos."""
+    assert recortar.huella() == recortar.huella(recortar.MARGEN) != recortar.huella(0.2)
+    copia = tmp_path / "recorte.py"
+    (tmp_path / "yunet").mkdir()
+    shutil.copy(recortar.RECORTE_APP.parent / "yunet" / "face_detection_yunet_2023mar.onnx", tmp_path / "yunet")
+    copia.write_text(recortar.RECORTE_APP.read_text(encoding="utf-8"), encoding="utf-8")
+    assert recortar.huella(recorte=copia) == recortar.huella()
+    copia.write_text(recortar.RECORTE_APP.read_text(encoding="utf-8").replace("UMBRAL_DETECCION = 0.9", "UMBRAL_DETECCION = 0.8"),
+                     encoding="utf-8")
+    assert recortar.huella(recorte=copia) != recortar.huella()
+
+
+def test_misma_base_con_otra_extension_no_se_pisa(tmp_path):
+    """`a.jpg` y `a.png` (hashes distintos) tienen recortes distintos: antes ambos iban a `a.png`."""
+    assert recortar.ruta_recorte("p01/felicidad/a.jpg") != recortar.ruta_recorte("p01/felicidad/a.png")
 
 
 def test_registro_ida_y_vuelta(tmp_path):
@@ -83,7 +102,7 @@ def test_registro_ida_y_vuelta(tmp_path):
     registro = recortar.recortar_todo(filas, tmp_path / "crudos", tmp_path / "recortes", DetectorFalso)
     recortar.escribir_registro(registro, tmp_path / "recortes.csv")
     leido = recortar.leer_registro(tmp_path / "recortes.csv")
-    assert leido["p02/sorpresa/3.jpg"]["recorte"] == "p02/sorpresa/3.png"
+    assert leido["p02/sorpresa/3.jpg"]["recorte"] == "p02/sorpresa/3.jpg.png"
     assert leido["p02/sorpresa/3.jpg"]["sha256"] == next(f["sha256"] for f in filas if f["ruta"] == "p02/sorpresa/3.jpg")
     with pytest.raises(particionar.ErrorDatos, match="recortar.py"):
         recortar.leer_registro(tmp_path / "no_existe.csv")
@@ -100,14 +119,18 @@ def test_desde_manifiesto_entrena_con_los_recortes(tmp_path):
     assert {muestra.particion for muestra in muestras if muestra.persona == "p05"} == {"validacion"}
 
 
-@pytest.mark.parametrize("cambio", ["falta", "otra_foto"])
+@pytest.mark.parametrize("cambio", ["falta", "otra_foto", "otro_margen", "sin_huella"])
 def test_recortes_desactualizados_no_se_entrenan(tmp_path, cambio):
     filas = manifiesto(tmp_path / "crudos")
-    registro = {f["ruta"]: f for f in recortar.recortar_todo(filas, tmp_path / "crudos", tmp_path / "recortes", DetectorFalso)}
+    margen = 0.25 if cambio == "otro_margen" else recortar.MARGEN
+    registro = {f["ruta"]: f for f in recortar.recortar_todo(filas, tmp_path / "crudos", tmp_path / "recortes",
+                                                              DetectorFalso, margen)}
     if cambio == "falta":
         del registro[filas[5]["ruta"]]
-    else:
+    elif cambio == "otra_foto":
         registro[filas[5]["ruta"]] = {**registro[filas[5]["ruta"]], "sha256": "0" * 64}
+    elif cambio == "sin_huella":  # un recortes.csv de antes de la huella
+        registro[filas[5]["ruta"]] = {clave: valor for clave, valor in registro[filas[5]["ruta"]].items() if clave != "huella"}
     with pytest.raises(particionar.ErrorDatos, match="desactualizados"):
         datos.desde_manifiesto(filas, tmp_path / "recortes", registro)
 

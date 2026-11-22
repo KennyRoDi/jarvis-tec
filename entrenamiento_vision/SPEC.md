@@ -100,7 +100,7 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
 ## Notebook de Colab (V-02)
 
 - `notebook.ipynb`: subirlo a Colab con GPU y ejecutar todo. `FUENTE = "fer2013"` descarga FER-2013 con `kagglehub` (o pide
-  `fer2013.zip`); `FUENTE = "propio"` pide `vision_propio.zip` con `crudos/` y `manifiesto.csv`. Con GPU usa 3 + 6 épocas y
+  `fer2013.zip`); `FUENTE = "propio"` pide `vision_propio.zip` con `manifiesto.csv`, `recortes.csv` y `recortes/`. Con GPU usa 3 + 6 épocas y
   1000 imágenes por clase de FER-2013; en CPU, 2 + 2 y 200.
 - Las salidas guardadas son de CPU con FER-2013 (solo desarrollo). La validación coincide exactamente con `train.py` con
   la misma configuración (MobileNetV3: 0.4001, 0.4988, 0.4920, 0.5292); la prueba difiere porque el notebook usa 100
@@ -121,7 +121,8 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
    y falla si hay fuga o faltan imágenes. Versionar el manifiesto; las imágenes van al Release.
 4. `python entrenamiento_vision/recortar.py`: recorta el rostro de cada foto como la app (YuNet, el más grande, margen 0.15),
    descarta las que no tienen rostro e informa cuántas por persona y clase. `train.py --fuente propio` entrena **solo** con
-   estos recortes y falla si faltan o son de otra versión del manifiesto (volver a correrlo). Versionar `recortes.csv`.
+   estos recortes y falla si faltan, si son de otra versión del manifiesto o si se hicieron con otro `recorte.py`,
+   otro YuNet u otro margen (columna `huella`; volver a correrlo). Versionar `recortes.csv`.
    Para Colab, `vision_propio.zip` lleva `manifiesto.csv`, `recortes.csv` y `recortes/`.
 
 ## Criterios de aceptación

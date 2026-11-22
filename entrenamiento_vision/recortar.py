@@ -5,10 +5,12 @@ La app no clasifica la foto entera: detecta con YuNet, toma el rostro más grand
 describen lo que corre en la demo. Este guion aplica **el mismo código** de la app (`vision_facial/recorte.py`, cargado
 por su ruta para no depender de FastAPI) a cada imagen del manifiesto y escribe:
 
-- `datos/recortes/<ruta>.png`: el recorte, sin pérdida (PNG), de modo que la transformación de evaluación de `train.py`
+- `datos/recortes/<ruta>.png` (`a.jpg` → `a.jpg.png`, para que `a.jpg` y `a.png` no compartan recorte): el recorte, sin pérdida (PNG), de modo que la transformación de evaluación de `train.py`
   sobre él da el mismo tensor que la app sobre la foto original;
-- `datos/recortes.csv`: `ruta, sha256, recorte, x, y, ancho, alto` (vacíos si no hay rostro). El `sha256` es el de la foto
-  original: si el manifiesto cambia, `datos.desde_manifiesto` detecta que los recortes están desactualizados.
+- `datos/recortes.csv`: `ruta, sha256, recorte, x, y, ancho, alto, huella` (vacíos si no hay rostro). El `sha256` es el de
+  la foto original: si el manifiesto cambia, `datos.desde_manifiesto` detecta que los recortes están desactualizados. La
+  `huella` resume cómo se recortó (código de `recorte.py`, que fija los umbrales de YuNet, el modelo YuNet y el margen):
+  si cualquiera cambia, los recortes viejos ya no son los de la app y también se rechazan.
 
 Las fotos sin rostro se **descartan** (la app tampoco las clasifica) y se informan por persona y clase. Termina con
 error si, tras descartarlas, el conjunto deja de cumplir el SPEC (mínimo de imágenes, todas las clases en cada partición).
@@ -17,6 +19,7 @@ error si, tras descartarlas, el conjunto deja de cumplir el SPEC (mínimo de im�
 """
 import argparse
 import csv
+import hashlib
 import importlib.util
 import sys
 from collections import Counter
@@ -32,7 +35,7 @@ RECORTES = CARPETA / "datos" / "recortes"
 REGISTRO = CARPETA / "datos" / "recortes.csv"
 RECORTE_APP = CARPETA.parent / "backend" / "features" / "vision_facial" / "recorte.py"
 MARGEN = 0.15   # fracción del ancho y del alto del rostro; `exportar.py` lo escribe en preproceso.json (recorte_margen)
-COLUMNAS = ("ruta", "sha256", "recorte", "x", "y", "ancho", "alto")
+COLUMNAS = ("ruta", "sha256", "recorte", "x", "y", "ancho", "alto", "huella")
 
 
 def recorte_app():
@@ -41,6 +44,15 @@ def recorte_app():
     modulo = importlib.util.module_from_spec(especificacion)
     especificacion.loader.exec_module(modulo)
     return modulo
+
+
+def huella(margen: float = MARGEN, recorte: Path = RECORTE_APP) -> str:
+    """Resumen de todo lo que decide el recorte: `recorte.py` (detector y umbrales), el ONNX de YuNet y el margen."""
+    resumen = hashlib.sha256()
+    resumen.update(recorte.read_bytes())
+    resumen.update((recorte.parent / "yunet" / "face_detection_yunet_2023mar.onnx").read_bytes())
+    resumen.update(repr(float(margen)).encode())
+    return resumen.hexdigest()[:16]
 
 
 def abrir(ruta: Path) -> Image.Image:
@@ -59,16 +71,18 @@ def recortar_imagen(imagen: Image.Image, modulo, margen: float = MARGEN) -> tupl
 
 
 def ruta_recorte(ruta: str) -> str:
-    return str(Path(ruta).with_suffix(".png").as_posix())
+    """Conserva la extensión original: `a.jpg` → `a.jpg.png`, así dos fotos con el mismo nombre no se pisan."""
+    return Path(ruta).as_posix() + ".png"
 
 
 def recortar_todo(filas: list[dict], crudos: Path, destino: Path, modulo, margen: float = MARGEN,
                   progreso: Callable[[int, int], None] | None = None) -> list[dict]:
     """Recorta cada fila del manifiesto en `destino` y devuelve las filas del registro (en el orden del manifiesto)."""
-    registro = []
+    registro, firma = [], huella(margen)
     for indice, fila in enumerate(filas, start=1):
         rostro, recorte = recortar_imagen(abrir(crudos / fila["ruta"]), modulo, margen)
-        entrada = {"ruta": fila["ruta"], "sha256": fila["sha256"], "recorte": "", "x": "", "y": "", "ancho": "", "alto": ""}
+        entrada = {"ruta": fila["ruta"], "sha256": fila["sha256"], "recorte": "", "x": "", "y": "", "ancho": "", "alto": "",
+                   "huella": firma}
         if rostro is not None:
             relativa = ruta_recorte(fila["ruta"])
             (destino / relativa).parent.mkdir(parents=True, exist_ok=True)
@@ -96,14 +110,19 @@ def leer_registro(ruta: Path = REGISTRO) -> dict[str, dict]:
         return {fila["ruta"]: fila for fila in csv.DictReader(archivo)}
 
 
-def conservadas(filas: list[dict], registro: dict[str, dict]) -> list[dict]:
-    """Las filas del manifiesto con rostro. Falla si a alguna le falta su recorte o el recorte es de otra foto."""
+def conservadas(filas: list[dict], registro: dict[str, dict], esperada: str | None = None) -> list[dict]:
+    """Las filas del manifiesto con rostro. Falla si a alguna le falta su recorte, si el recorte es de otra foto o si se
+    hizo con otro recorte (`huella` distinta de `esperada`, por omisión la del código y el margen actuales)."""
+    esperada = huella() if esperada is None else esperada
     faltan = [fila["ruta"] for fila in filas if fila["ruta"] not in registro]
-    distintas = [fila["ruta"] for fila in filas if fila["ruta"] in registro and registro[fila["ruta"]]["sha256"] != fila["sha256"]]
-    if faltan or distintas:
-        ejemplos = ", ".join((faltan + distintas)[:3])
-        raise particionar.ErrorDatos(f"Recortes desactualizados ({len(faltan)} sin recorte, {len(distintas)} de otra foto; "
-                                     f"p. ej. {ejemplos}): volver a correr `recortar.py`.")
+    presentes = [fila["ruta"] for fila in filas if fila["ruta"] in registro]
+    originales = {fila["ruta"]: fila["sha256"] for fila in filas}
+    distintas = [ruta for ruta in presentes if registro[ruta]["sha256"] != originales[ruta]]
+    viejas = [ruta for ruta in presentes if ruta not in distintas and registro[ruta].get("huella") != esperada]
+    if faltan or distintas or viejas:
+        ejemplos = ", ".join((faltan + distintas + viejas)[:3])
+        raise particionar.ErrorDatos(f"Recortes desactualizados ({len(faltan)} sin recorte, {len(distintas)} de otra foto, "
+                                     f"{len(viejas)} con otro recorte o margen; p. ej. {ejemplos}): volver a correr `recortar.py`.")
     return [fila for fila in filas if registro[fila["ruta"]]["recorte"]]
 
 

@@ -80,6 +80,39 @@ def test_preproceso_reproduce_la_transformacion_de_evaluacion(exportado, tmp_pat
     np.testing.assert_allclose(manual, esperado, atol=1e-5)
 
 
+def test_entrenamiento_y_app_dan_el_mismo_tensor_del_recorte(tmp_path, monkeypatch):
+    """Cadena completa (C1): la transformación de evaluación de `train.py` sobre el PNG que guarda `recortar.py` es lo
+    mismo que `rostros.preprocesar` de la app, con el `preproceso.json` de `exportar.py`, sobre el recorte de la foto.
+    venv-vision no tiene FastAPI: `core.errores` (solo define el error que lanza la app) se sustituye si falta."""
+    import importlib.util
+    import sys
+    import types
+
+    pytest.importorskip("cv2")
+    import recortar
+    backend = Path(__file__).resolve().parents[1] / "backend"
+    if importlib.util.find_spec("fastapi") is None:
+        errores = types.ModuleType("core.errores")
+        errores.ApiError = type("ApiError", (Exception,), {})
+        monkeypatch.setitem(sys.modules, "core", types.ModuleType("core"))
+        monkeypatch.setitem(sys.modules, "core.errores", errores)
+    monkeypatch.syspath_prepend(str(backend))
+    from features.vision_facial import rostros
+    original = (backend / "features" / "vision_facial" / "muestras" / "rostro.jpg").read_bytes()
+    imagen = rostros.abrir(original)
+    config = exportar.preproceso(224)
+    de_la_app = rostros.preprocesar([rostros.recortar(imagen, rostros.mas_grande(rostros.detectar(imagen)),
+                                                      config["recorte_margen"])], config)[0]
+    (tmp_path / "crudos" / "p01" / "felicidad").mkdir(parents=True)
+    (tmp_path / "crudos" / "p01" / "felicidad" / "0.jpg").write_bytes(original)
+    registro = recortar.recortar_todo([{"ruta": "p01/felicidad/0.jpg", "sha256": "0"}], tmp_path / "crudos",
+                                      tmp_path / "recortes", recortar.recorte_app())
+    del_entrenamiento = train.transformaciones(224, entrenamiento=False)(
+        datos.abrir(tmp_path / "recortes" / registro[0]["recorte"])).numpy()
+    assert de_la_app.shape == del_entrenamiento.shape == (3, 224, 224)
+    np.testing.assert_allclose(del_entrenamiento, de_la_app, atol=1e-5, rtol=0)
+
+
 def test_metricas_para_la_app(exportado):
     metricas = leer(exportado, "metricas.json")
     assert (metricas["accuracy"], metricas["f1_macro"]) == (0.75, 0.7)  # de la prueba, no de la validación (0.6)

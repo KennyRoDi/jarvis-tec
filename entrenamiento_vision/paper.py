@@ -212,7 +212,8 @@ def leer_todo(carpeta: Path = CARPETA) -> tuple:
         with ruta_manifiesto.open(encoding="utf-8", newline="") as archivo:
             manifiesto = list(csv.DictReader(archivo))
     sin_rostro = None
-    if manifiesto and (carpeta / "datos" / "recortes.csv").is_file():
+    if manifiesto:
+        # Sin recortes.csv se contarían fotos con las que nunca se entrenó (C1): leer_registro falla con ErrorDatos.
         registro = recortar.leer_registro(carpeta / "datos" / "recortes.csv")
         conservadas = recortar.conservadas(manifiesto, registro)  # falla si los recortes están desactualizados
         sin_rostro, manifiesto = len(manifiesto) - len(conservadas), conservadas
