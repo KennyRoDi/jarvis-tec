@@ -12,6 +12,8 @@
 | `entrenamiento.py` | Métricas de regresión y clasificación, `guardar_figura`, `guardar_modelo` (joblib + metricas.json) |
 | `serie.py`         | Características de una serie de cierres (solo con datos pasados) y `recursiva`: predicción a varios días (modelos 01 y 10) |
 | `escritorio.py`    | Concede cámara y micrófono a la ventana PyWebView                                      |
+| `subidas.py`       | `leer_subida`: tipo declarado, límite de tamaño (413) y primeros bytes (400) de imagen, audio y video (spec §1.3; Etapa 2) |
+| `latencia.py`      | `medir(operacion, proveedor)` y `resumen()`: últimas 200 latencias por operación (spec §2; Etapa 2) |
 
 ## Invariantes
 

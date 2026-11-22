@@ -76,8 +76,9 @@ def _error_gemini(error: Exception) -> ApiError:
     return ApiError(502, "SERVICIO_EXTERNO", "Gemini no pudo clasificar la emoción.", {"proveedor": "gemini", "status": codigo})
 
 
-def puntajes_de_rostros(contenido: bytes, rectangulos: list[dict]) -> list[dict[str, float]]:
-    """Los 8 puntajes normalizados de cada rectángulo (como mucho MAXIMO_ROSTROS), en el mismo orden."""
+def puntajes_de_rostros(contenido: bytes, rectangulos: list[dict]) -> list[dict[str, float] | None]:
+    """Los 8 puntajes normalizados de cada rectángulo (como mucho MAXIMO_ROSTROS), en el mismo orden.
+    `None` para un rostro que Gemini no clasificó (respuesta más corta que la lista de recortes)."""
     from google.genai import types
 
     clave, modelo = verificar_credenciales()
@@ -106,4 +107,4 @@ def puntajes_de_rostros(contenido: bytes, rectangulos: list[dict]) -> list[dict[
         raise _error_gemini(error) from error
 
     lista = datos if isinstance(datos, list) else []
-    return [normalizar(lista[indice] if indice < len(lista) else {}) for indice in range(len(rectangulos))]
+    return [normalizar(lista[indice]) if indice < len(lista) else None for indice in range(len(rectangulos))]

@@ -16,7 +16,7 @@ from sklearn.svm import SVC
 from core.modelos import REGISTRO, cargar_artefacto, leer_metricas, predecir_con_pipeline
 from features.modelo_03_vino import train
 from features.modelo_03_vino.router import CARPETA, ORDEN, UMBRAL_POCO_CONCLUYENTE, Entrada
-from features.modelo_03_vino.train import (NUMERICAS, OBJETIVO, SEMILLA, VARIABLES, agrupar_calidad, candidatos, cargar_datos, dividir, elegibles, entender,
+from features.modelo_03_vino.train import (NUMERICAS, OBJETIVO, VARIABLES, agrupar_calidad, candidatos, cargar_datos, dividir, elegibles, entender,
                                            entrenar, explorar, sin_duplicados)
 
 URL = "/api/modelos/vino/predecir"

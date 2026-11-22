@@ -1,16 +1,18 @@
-"""Feature: asistente de voz (Dev B). Contrato: specs/api_rest_spec.md §4."""
+"""Feature: asistente de voz (Dev 2 en la Etapa 2). Contrato: specs/api_rest_spec.md §4."""
 from typing import Literal
 
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import BaseModel, Field
 
+from core import latencia
 from core.errores import ApiError
+from core.subidas import LIMITE_AUDIO, TIPOS_AUDIO, leer_subida
+from features.asistente_voz import proveedores, speech
 from features.asistente_voz.comandos import interpretar
-from features.asistente_voz.speech import transcribir_audio
 
 router = APIRouter(tags=["Asistente de voz"])
 
-TIPOS_AUDIO = ("audio/webm", "audio/wav", "audio/x-wav", "audio/wave", "audio/ogg")
+MAX_DURACION_S = 15
 
 
 Emocion = Literal["felicidad", "tristeza", "enojo", "sorpresa", "miedo", "desprecio", "disgusto", "neutral"]
@@ -21,15 +23,33 @@ class Comando(BaseModel):
     emocion: Emocion | None = Field(None, description="Última emoción dominante detectada (§5)")
 
 
+# `def` y no `async def`: la conversión (ffmpeg) y los proveedores son síncronos; FastAPI corre estos endpoints en
+# un pool de hilos y así no bloquean al resto de la API (p. ej. el video o la cámara mientras se transcribe).
 @router.post("/api/voz/transcribir")
-async def transcribir(audio: UploadFile = File(...), idioma: str = Form("es-CR")):
-    tipo = (audio.content_type or "").split(";")[0].strip()
-    if tipo not in TIPOS_AUDIO:
-        raise ApiError(415, "TIPO_NO_SOPORTADO", f"Formato de audio no soportado: '{tipo}'.")
-    contenido = await audio.read()
-    if not contenido:
-        raise ApiError(400, "SOLICITUD_INVALIDA", "El archivo de audio está vacío.")
-    return transcribir_audio(contenido, tipo, idioma)
+def transcribir(audio: UploadFile = File(...), idioma: str = Form("es-CR")):
+    contenido, tipo = leer_subida(audio, TIPOS_AUDIO, LIMITE_AUDIO, "audio")
+    transcriptor = proveedores.obtener()
+    wav = speech.a_wav_16k_mono(contenido, tipo)
+    duracion = speech.duracion_wav(wav)
+    if duracion > MAX_DURACION_S:
+        raise ApiError(413, "ARCHIVO_DEMASIADO_GRANDE", f"El audio dura {duracion:.1f} s; el máximo es {MAX_DURACION_S} s.",
+                       {"max_duracion_s": MAX_DURACION_S})
+    with latencia.medir("voz.transcribir", transcriptor.nombre) as medicion:
+        texto, confianza = transcriptor.transcribir(wav, idioma)
+    return {
+        "texto": texto, "confianza": confianza, "idioma": idioma, "proveedor": transcriptor.nombre,
+        "duracion_s": round(duracion, 2), "latencia_ms": medicion["ms"],
+    }
+
+
+@router.get("/api/voz/info")
+def info_voz():
+    return {
+        "proveedor": proveedores.proveedor_activo(),
+        "proveedores": list(proveedores.PROVEEDORES),
+        "modelo": proveedores.info_modelo(),
+        "max_duracion_s": MAX_DURACION_S,
+    }
 
 
 @router.post("/api/asistente/comando")

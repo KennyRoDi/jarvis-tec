@@ -73,6 +73,20 @@ El usuario siempre puede leer el texto completo:
 
 ---
 
+## Etapa 2: modos de la interfaz unificada
+
+`paneles/modos.js` define los modos (Asistente, Imagen, Video, Audio, Métricas); `SelectorModo` los muestra como
+pestañas y el modo vive en el store (`modo`, `setModo`). El modo Asistente es el HUD de la Etapa 1: al cambiar de modo
+se **oculta** (no se desmonta), así la cámara y el análisis de emoción siguen activos. Cada modo nuevo tiene su panel en
+`paneles/Panel*.jsx`, registrado con una línea en `paneles/index.js`; hasta su tarea del backlog muestra `PanelPendiente`.
+
+- Dueños: Imagen y Video, Dev 1 (V-07); Audio, Dev 2 (A-06); Métricas, Dev 2 (A-07). Ver `specs/etapa2/backlog.md`.
+- Endpoints nuevos en `api/cliente.js` (contrato v0.2): `clasificarImagen`, `clasificarVideo`, `listarModelosVision`,
+  `infoVoz`, `metricasLatencia`, con sus mocks en `api/mocks.js`. `mocks.test.js` exige que los mocks implementen
+  exactamente las funciones de `ENDPOINTS`.
+- Cada solicitud tiene tiempo límite (`TIEMPO_LIMITE_MS`, 20 s; el video, `TIEMPO_VIDEO_MS`, 180 s); al vencer se
+  rechaza con el código propio `TIEMPO_AGOTADO`.
+
 ## 1. Arquitectura y estructura de `src/`
 
 React 19 + Vite, JavaScript (sin TypeScript, como el scaffold). La lógica que no depende del DOM vive en

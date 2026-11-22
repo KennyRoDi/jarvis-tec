@@ -59,12 +59,18 @@ def detectar_emociones(contenido: bytes) -> list[dict]:
     if not rectangulos:
         return []  # sin rostros no se llama a Gemini
     clasificados = gemini.puntajes_de_rostros(contenido, rectangulos[: gemini.MAXIMO_ROSTROS])
-    puntajes = clasificados + [neutral()] * (len(rectangulos) - len(clasificados))
-    return [
-        {
-            "rectangulo": rectangulo,
-            "emocion_dominante": dominante(puntajes_rostro),
-            "puntajes": {emocion: puntajes_rostro[emocion] for emocion in EMOCIONES},
-        }
-        for rectangulo, puntajes_rostro in zip(rectangulos, puntajes)
-    ]
+    # Sin puntajes (del 4.º rostro en adelante, o si Gemini no devolvió ese rostro): neutral y clasificado = False
+    puntajes = clasificados + [None] * (len(rectangulos) - len(clasificados))
+    return [rostro(rectangulo, puntajes_rostro) for rectangulo, puntajes_rostro in zip(rectangulos, puntajes)]
+
+
+def rostro(rectangulo: dict, puntajes_rostro: dict | None) -> dict:
+    """Un elemento de `rostros` (§5). `puntajes_rostro=None` → no clasificado."""
+    clasificado = puntajes_rostro is not None
+    puntajes_rostro = puntajes_rostro if clasificado else neutral()
+    return {
+        "rectangulo": rectangulo,
+        "emocion_dominante": dominante(puntajes_rostro),
+        "clasificado": clasificado,
+        "puntajes": {emocion: puntajes_rostro[emocion] for emocion in EMOCIONES},
+    }

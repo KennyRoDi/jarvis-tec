@@ -19,3 +19,9 @@ export const SIN_CONEXION = 'SIN_CONEXION'
 
 export const errorSinConexion = () =>
   new ApiError(0, { codigo: SIN_CONEXION, mensaje: 'Sin conexión con el backend.', detalle: null })
+
+// Código propio del frontend: la solicitud superó su tiempo límite (cliente.js). No es un error de la spec.
+export const TIEMPO_AGOTADO = 'TIEMPO_AGOTADO'
+
+export const errorTiempoAgotado = (milisegundos) =>
+  new ApiError(0, { codigo: TIEMPO_AGOTADO, mensaje: `El backend no respondió en ${Math.round(milisegundos / 1000)} s.`, detalle: null })

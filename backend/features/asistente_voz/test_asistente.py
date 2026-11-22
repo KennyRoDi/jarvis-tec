@@ -232,7 +232,10 @@ def test_transcribir_simulado_exito(cliente, azure):
     })
     audio = wav_16k()
     cuerpo = cliente.post("/api/voz/transcribir", files={"audio": ("a.wav", audio, "audio/wav")}, data={"idioma": "es-MX"}).json()
-    assert cuerpo == {"texto": "Precio del bitcoin.", "confianza": 0.9312, "idioma": "es-MX"}
+    latencia_ms = cuerpo.pop("latencia_ms")
+    assert isinstance(latencia_ms, float) and latencia_ms >= 0
+    assert cuerpo == {"texto": "Precio del bitcoin.", "confianza": 0.9312, "idioma": "es-MX",
+                      "proveedor": "azure", "duracion_s": 0.5}
 
     solicitud = azure["solicitudes"][0]
     assert solicitud.url.host == "centralus.stt.speech.microsoft.com"
@@ -246,7 +249,8 @@ def test_transcribir_simulado_exito(cliente, azure):
 def test_transcribir_simulado_nomatch(cliente, azure):
     azure["respuesta"] = httpx.Response(200, json={"RecognitionStatus": "NoMatch"})
     cuerpo = cliente.post("/api/voz/transcribir", files={"audio": ("a.wav", wav_16k(), "audio/wav")}).json()
-    assert cuerpo == {"texto": "", "confianza": 0.0, "idioma": "es-CR"}
+    assert {clave: cuerpo[clave] for clave in ("texto", "confianza", "idioma", "proveedor")} == {
+        "texto": "", "confianza": 0.0, "idioma": "es-CR", "proveedor": "azure"}
 
 
 def test_transcribir_simulado_401_es_502(cliente, azure, assert_error):

@@ -1,0 +1,27 @@
+.selector {
+  display: flex;
+  gap: var(--espacio-10);
+  border-bottom: 1px solid var(--cian-a16);
+}
+
+.pestana {
+  padding: var(--espacio-10) var(--espacio-12);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--texto-s);
+  letter-spacing: var(--espaciado-14);
+  color: var(--color-texto-tenue);
+  cursor: pointer;
+}
+
+.pestana:hover,
+.pestana:focus-visible {
+  color: var(--color-cian-hover);
+}
+
+.activa {
+  border-bottom-color: var(--color-cian);
+  color: var(--color-cian);
+}
