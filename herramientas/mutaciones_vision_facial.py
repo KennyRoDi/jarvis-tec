@@ -1,6 +1,6 @@
-"""Mutaciones del proveedor propio de visión (V-05): rostros.py y proveedores.py. Uso desde backend/:
+"""Mutaciones del proveedor propio de visión (V-05): rostros.py, proveedores.py y video.py (V-05 y V-06). Uso desde backend/:
 python ../herramientas/mutar.py vision_facial 0 99"""
-R, P = "rostros.py", "proveedores.py"
+R, P, V = "rostros.py", "proveedores.py", "video.py"
 M = [
     (R, "BGR -> RGB a YuNet", "[:, :, ::-1]", ""),
     (R, "sin ordenar de izquierda a derecha", "key=lambda rostro: (rostro[\"x\"], rostro[\"y\"]))", "key=lambda rostro: 0)"),
@@ -44,4 +44,28 @@ M = [
      "puntajes = clasificados[indice] if clasificado else neutral()"),
     (P, "emoción sin margen", "margen = modelo.preproceso[\"recorte_margen\"]", "margen = 0.5"),
     (P, "emoción sin rostros no es lista vacía", "        if not rectangulos:\n            return []\n", ""),
+    (V, "FPS declarado sin límite superior", "<= self.fps_declarado <= FPS_CREIBLE[1]", "<= self.fps_declarado"),
+    (V, "FPS declarado sin límite inferior", "FPS_CREIBLE[0] <= self.fps_declarado", "0 < self.fps_declarado"),
+    (V, "FPS de las marcas sin restar 1", "(len(self.marcas) - 1) /", "len(self.marcas) /"),
+    (V, "FPS de las marcas desde 0", "(self.marcas[-1] - self.marcas[0])", "self.marcas[-1]"),
+    (V, "sin fallback de FPS", "        if len(self.marcas) >= 2 and self.marcas[-1] > self.marcas[0]:", "        if False:"),
+    (V, "t_seg por índice a 30 FPS", "return round(self.marcas[indice], 3)", "return round(indice / 30, 3)"),
+    (V, "cuadros en BGR", "cv2.cvtColor(cuadro, cv2.COLOR_BGR2RGB)", "cuadro"),
+    (V, "cada_n desfasado", "if indice % cada_n == 0:", "if (indice + 1) % cada_n == 0:"),
+    (V, "total sin contar los saltados", "                lectura.total += 1\n                if indice % cada_n == 0:",
+     "                if indice % cada_n == 0:\n                    lectura.total += 1"),
+    (V, "video sin cuadros no es 400", "    if lectura.total == 0:\n        raise _ilegible()\n", ""),
+    (V, "no se borra el temporal", "        os.remove(ruta)", "        pass"),
+    (P, "video sin recortar el rostro", "resultado = self._clasificar_imagen(imagen, recortar_rostro=True)",
+     "resultado = self._clasificar_imagen(imagen, recortar_rostro=False)"),
+    (P, "tiempo incluye la decodificación", "            inicio = time.perf_counter()\n            resultado", "            resultado"),
+    (P, "fps con frames_total", "round(len(cuadros) / segundos, 1)", "round(lectura.total / segundos, 1)"),
+    (P, "resumen sin sin_rostro", 'clave = resultado["clase"] or "sin_rostro"', 'clave = resultado["clase"]'),
+    (P, "frames_procesados = total", '"frames_procesados": len(cuadros)', '"frames_procesados": lectura.total'),
+    ("medir_video.py", "cumple con la mediana", '"cumple_5_fps": min(fps) >= FPS_MINIMO', '"cumple_5_fps": statistics.median(fps) >= FPS_MINIMO'),
+    ("medir_video.py", "cumple sin la cámara", " and 1000 / media_camara >= FPS_MINIMO", ""),
+    ("medir_video.py", "cumple con >", "min(fps) >= FPS_MINIMO", "min(fps) > FPS_MINIMO"),
+    ("medir_video.py", "no restaura PROVEEDOR_VISION", '            os.environ["PROVEEDOR_VISION"] = anterior', "            pass"),
+    ("medir_video.py", "webm enviado como mp4", '"video/webm" if', '"video/mp4" if'),
+    ("medir_video.py", "cámara sin cada_n", "for jpeg in jpegs(contenido, cada_n_camara):", "for jpeg in jpegs(contenido, 1):"),
 ]
