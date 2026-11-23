@@ -1,0 +1,298 @@
+{
+  "descripcion": "Acierto de intención con errores de transcripción simulados (A-04). Ver SPEC.md, 'Corrección'.",
+  "semilla": 2026,
+  "repeticiones": 10,
+  "tasas_de_error": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "umbrales": [
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "frases": {
+    "entrenamiento": 95,
+    "validacion": 35
+  },
+  "distractores": {
+    "entrenamiento": 15,
+    "validacion": 15
+  },
+  "umbral_elegido": 0.85,
+  "criterio": "en entrenamiento, entre los umbrales sin falsos positivos en ninguna tasa, el de mayor acierto de modelo promedio; con empate, el más alto. Solo con el acierto se elegía 0.70, con 3–12 % de falsos positivos en entrenamiento y 9–18 % en validación",
+  "resultados": {
+    "entrenamiento": {
+      "0.05": {
+        "exacta": {
+          "modelo": 0.5737,
+          "modelo_y_parametros": 0.5358,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.70": {
+          "modelo": 0.9537,
+          "modelo_y_parametros": 0.8537,
+          "falsos_positivos": 0.1233,
+          "confusiones": 0.0
+        },
+        "0.75": {
+          "modelo": 0.9758,
+          "modelo_y_parametros": 0.8768,
+          "falsos_positivos": 0.0433,
+          "confusiones": 0.0
+        },
+        "0.80": {
+          "modelo": 0.9747,
+          "modelo_y_parametros": 0.8789,
+          "falsos_positivos": 0.02,
+          "confusiones": 0.0
+        },
+        "0.85": {
+          "modelo": 0.9453,
+          "modelo_y_parametros": 0.8526,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.90": {
+          "modelo": 0.8642,
+          "modelo_y_parametros": 0.7832,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.95": {
+          "modelo": 0.66,
+          "modelo_y_parametros": 0.6168,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        }
+      },
+      "0.10": {
+        "exacta": {
+          "modelo": 0.4695,
+          "modelo_y_parametros": 0.4389,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.70": {
+          "modelo": 0.9463,
+          "modelo_y_parametros": 0.8021,
+          "falsos_positivos": 0.0867,
+          "confusiones": 0.0
+        },
+        "0.75": {
+          "modelo": 0.9442,
+          "modelo_y_parametros": 0.8032,
+          "falsos_positivos": 0.0533,
+          "confusiones": 0.0
+        },
+        "0.80": {
+          "modelo": 0.92,
+          "modelo_y_parametros": 0.7853,
+          "falsos_positivos": 0.0267,
+          "confusiones": 0.0
+        },
+        "0.85": {
+          "modelo": 0.8326,
+          "modelo_y_parametros": 0.7263,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.90": {
+          "modelo": 0.6895,
+          "modelo_y_parametros": 0.6189,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.95": {
+          "modelo": 0.5211,
+          "modelo_y_parametros": 0.4842,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        }
+      },
+      "0.20": {
+        "exacta": {
+          "modelo": 0.3389,
+          "modelo_y_parametros": 0.3326,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.70": {
+          "modelo": 0.8484,
+          "modelo_y_parametros": 0.7021,
+          "falsos_positivos": 0.03,
+          "confusiones": 0.0
+        },
+        "0.75": {
+          "modelo": 0.7937,
+          "modelo_y_parametros": 0.6705,
+          "falsos_positivos": 0.0167,
+          "confusiones": 0.0
+        },
+        "0.80": {
+          "modelo": 0.6789,
+          "modelo_y_parametros": 0.58,
+          "falsos_positivos": 0.01,
+          "confusiones": 0.0
+        },
+        "0.85": {
+          "modelo": 0.54,
+          "modelo_y_parametros": 0.4716,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.90": {
+          "modelo": 0.4168,
+          "modelo_y_parametros": 0.3874,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.95": {
+          "modelo": 0.3474,
+          "modelo_y_parametros": 0.3379,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        }
+      }
+    },
+    "validacion": {
+      "0.05": {
+        "exacta": {
+          "modelo": 0.6371,
+          "modelo_y_parametros": 0.6057,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.70": {
+          "modelo": 0.9229,
+          "modelo_y_parametros": 0.82,
+          "falsos_positivos": 0.18,
+          "confusiones": 0.0
+        },
+        "0.75": {
+          "modelo": 0.9143,
+          "modelo_y_parametros": 0.8171,
+          "falsos_positivos": 0.18,
+          "confusiones": 0.0
+        },
+        "0.80": {
+          "modelo": 0.92,
+          "modelo_y_parametros": 0.8229,
+          "falsos_positivos": 0.14,
+          "confusiones": 0.0
+        },
+        "0.85": {
+          "modelo": 0.9457,
+          "modelo_y_parametros": 0.8514,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.90": {
+          "modelo": 0.8829,
+          "modelo_y_parametros": 0.8,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.95": {
+          "modelo": 0.7029,
+          "modelo_y_parametros": 0.6514,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        }
+      },
+      "0.10": {
+        "exacta": {
+          "modelo": 0.5229,
+          "modelo_y_parametros": 0.5114,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.70": {
+          "modelo": 0.9314,
+          "modelo_y_parametros": 0.8057,
+          "falsos_positivos": 0.1067,
+          "confusiones": 0.0
+        },
+        "0.75": {
+          "modelo": 0.9143,
+          "modelo_y_parametros": 0.7943,
+          "falsos_positivos": 0.1067,
+          "confusiones": 0.0
+        },
+        "0.80": {
+          "modelo": 0.8857,
+          "modelo_y_parametros": 0.7771,
+          "falsos_positivos": 0.1,
+          "confusiones": 0.0
+        },
+        "0.85": {
+          "modelo": 0.8286,
+          "modelo_y_parametros": 0.7457,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.90": {
+          "modelo": 0.6914,
+          "modelo_y_parametros": 0.6314,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.95": {
+          "modelo": 0.5571,
+          "modelo_y_parametros": 0.5257,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        }
+      },
+      "0.20": {
+        "exacta": {
+          "modelo": 0.44,
+          "modelo_y_parametros": 0.4343,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.70": {
+          "modelo": 0.84,
+          "modelo_y_parametros": 0.6857,
+          "falsos_positivos": 0.0867,
+          "confusiones": 0.0
+        },
+        "0.75": {
+          "modelo": 0.7686,
+          "modelo_y_parametros": 0.6457,
+          "falsos_positivos": 0.0667,
+          "confusiones": 0.0
+        },
+        "0.80": {
+          "modelo": 0.6743,
+          "modelo_y_parametros": 0.5971,
+          "falsos_positivos": 0.04,
+          "confusiones": 0.0
+        },
+        "0.85": {
+          "modelo": 0.5543,
+          "modelo_y_parametros": 0.5171,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.90": {
+          "modelo": 0.48,
+          "modelo_y_parametros": 0.4714,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        },
+        "0.95": {
+          "modelo": 0.4429,
+          "modelo_y_parametros": 0.4371,
+          "falsos_positivos": 0.0,
+          "confusiones": 0.0
+        }
+      }
+    }
+  }
+}
