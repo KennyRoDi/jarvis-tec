@@ -15,6 +15,8 @@ import math
 import sys
 from pathlib import Path
 
+import capturar
+
 CARPETA = Path(__file__).resolve().parent
 SALIDAS = CARPETA / "salidas"
 EXPORTADOS = CARPETA.parent / "backend" / "features" / "vision_facial" / "modelos"
@@ -139,7 +141,11 @@ def seleccionar_errores(a: dict, b: dict, cantidad: int = 8) -> list[dict]:
     return [{clave: valor for clave, valor in candidato.items() if not clave.startswith("_")} for candidato in elegidos]
 
 
-def figura_errores(errores: list[dict], nombre_a: str, nombre_b: str, ruta: Path) -> None:
+def figura_errores(errores: list[dict], nombre_a: str, nombre_b: str, ruta: Path,
+                   con_permiso: set[str] | None = None) -> None:
+    """Una celda por error, con la imagen solo si la persona aceptó aparecer en figuras (`con_permiso`, de
+    `capturar.permisos`; A7). Las demás quedan en blanco con el aviso, para que la numeración siga a `errores.md`.
+    Con `persona` vacía (FER-2013, conjunto público de desarrollo) se muestra la imagen."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -152,8 +158,11 @@ def figura_errores(errores: list[dict], nombre_a: str, nombre_b: str, ruta: Path
         eje.axis("off")
     for indice, (error, eje) in enumerate(zip(errores, ejes.flat)):
         ruta_imagen = Path(error["ruta"]) if Path(error["ruta"]).is_absolute() else CARPETA / error["ruta"]
-        with Image.open(ruta_imagen) as imagen:
-            eje.imshow(imagen.convert("RGB"))
+        if error.get("persona") and error["persona"] not in (con_permiso or set()):
+            eje.text(0.5, 0.5, f"{error['persona']}: sin permiso\npara figuras", ha="center", va="center", fontsize=9)
+        else:
+            with Image.open(ruta_imagen) as imagen:
+                eje.imshow(imagen.convert("RGB"))
         marca = {True: "ok", False: "ERROR"}
         eje.set_title(f"#{indice + 1} real: {error['real']}\n"
                       f"{nombre_a}: {error['a']['predicha']} ({error['a']['confianza']:.2f}) "
@@ -241,7 +250,8 @@ def main(argumentos: list[str] | None = None) -> int:
     (destino / "comparacion.md").write_text(tabla_md, encoding="utf-8")
     (destino / "errores.md").write_text(errores_md, encoding="utf-8")
     if salida["errores"]:
-        figura_errores(salida["errores"], salida["a"], salida["b"], destino / "errores.png")
+        con_permiso = {persona for persona, aceptados in capturar.permisos().items() if "figuras" in aceptados}
+        figura_errores(salida["errores"], salida["a"], salida["b"], destino / "errores.png", con_permiso)
     print(tabla_md)
     for clave in ("aviso_errores", "advertencia"):
         if clave in salida:

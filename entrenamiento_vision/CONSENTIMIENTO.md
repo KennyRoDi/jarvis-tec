@@ -1,7 +1,11 @@
 # Consentimiento informado — conjunto de expresiones faciales (plantilla)
 
 > Imprimir, firmar y guardar **fuera del repositorio**. En el repositorio solo se registra el identificador anónimo
-> y la fecha en `datos/personas.csv` (`persona,fecha_consentimiento`, p. ej. `p01,2026-11-24`).
+> y la fecha en `datos/personas.csv`, con una columna `si`/`no` por cada casilla de abajo (salvo la primera, que
+> es la condición para capturar): `persona,fecha_consentimiento,publicar,video,figuras`, p. ej. `p01,2026-11-24,si,no,si`.
+> Una casilla en blanco cuenta como **no**. `comparar.py` solo muestra en `errores.png` (la figura del artículo) a
+> quienes tienen `figuras=si`; el video de prueba y las fotos del Release solo pueden ser de quienes tienen `video=si`
+> y `publicar=si`. Los videos (`*.mp4`, `*.webm`, `*.mov`) nunca se versionan.
 
 **Proyecto:** JarvisTEC, curso de Inteligencia Artificial, II Semestre 2026, TEC San Carlos.
 

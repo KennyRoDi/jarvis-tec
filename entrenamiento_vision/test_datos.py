@@ -238,3 +238,20 @@ def test_persona_sin_consentimiento_se_rechaza(tmp_path):
 
 def test_nombre_archivo():
     assert capturar.nombre_archivo("p01", "sorpresa", datetime(2026, 11, 24, 9, 5, 7), 3) == "p01_sorpresa_20261124090507_003.jpg"
+
+
+def test_permisos_solo_con_la_casilla_marcada(tmp_path):
+    """A7: una casilla en blanco, ausente o distinta de `si` cuenta como no; sin fecha no hay permisos."""
+    registro = tmp_path / "personas.csv"
+    registro.write_text("persona,fecha_consentimiento,publicar,video,figuras\n"
+                        "p01,2026-11-24,si,no,Sí\np02,2026-11-24,,si,\np03,,si,si,si\n")
+    assert capturar.permisos(registro) == {"p01": {"publicar", "figuras"}, "p02": {"video"}}
+    antiguo = tmp_path / "antiguo.csv"
+    antiguo.write_text("persona,fecha_consentimiento\np01,2026-11-24\n")
+    assert capturar.permisos(antiguo) == {"p01": set()}
+    assert capturar.permisos(tmp_path / "no_existe.csv") == {}
+
+
+def test_el_registro_versionado_tiene_las_columnas_de_permisos():
+    encabezado = capturar.PERSONAS.read_text(encoding="utf-8").splitlines()[0]
+    assert encabezado.split(",") == ["persona", "fecha_consentimiento", *capturar.PERMISOS]
