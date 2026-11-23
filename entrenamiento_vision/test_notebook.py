@@ -102,7 +102,9 @@ def test_mismas_clases_normalizacion_y_mapeo(codigo):
 
 def test_congela_las_batchnorm_y_verifica_la_fuga_por_persona(codigo):
     assert "_BatchNorm" in codigo and "modo_entrenamiento(modelo)" in codigo
-    assert "Fuga: personas en más de una partición" in codigo
+    assert 'for clave in ("persona", "sha256")' in codigo and "Fuga: {clave}" in codigo
+    # Tras descartar las fotos sin rostro se vuelve a exigir el SPEC (mínimo y todas las clases en cada partición).
+    assert "errores = verificar(quedan)" in codigo and "minimo=200" in codigo
 
 
 def test_datos_en_sample_data_kaggle_o_subida(codigo):
