@@ -1,0 +1,30 @@
+{
+  "repositorio": "KennyRoDi/jarvis-tec",
+  "etiqueta": "modelos-etapa2-v1",
+  "archivos": [
+    {
+      "ruta": "asistente_voz/modelos/ctc/featurizador.json",
+      "nombre_release": "asistente_voz--modelos--ctc--featurizador.json",
+      "bytes": 111,
+      "sha256": "fdaac2679ff0c5cea5bd061fd4b9deb3b3b78c9a4e6ac3ec6649267b5726eedf"
+    },
+    {
+      "ruta": "asistente_voz/modelos/ctc/metricas.json",
+      "nombre_release": "asistente_voz--modelos--ctc--metricas.json",
+      "bytes": 25819,
+      "sha256": "b7cb18b1040e92b512a8bc7eb732b4948d3b8b68f4a8409673ef49a43ff16f03"
+    },
+    {
+      "ruta": "asistente_voz/modelos/ctc/modelo.onnx",
+      "nombre_release": "asistente_voz--modelos--ctc--modelo.onnx",
+      "bytes": 1262397113,
+      "sha256": "13cea347ba30be7f3c0e2dd079ef25f9dadeed9db29a35584fcf9061d18c0756"
+    },
+    {
+      "ruta": "asistente_voz/modelos/ctc/vocabulario.json",
+      "nombre_release": "asistente_voz--modelos--ctc--vocabulario.json",
+      "bytes": 142,
+      "sha256": "5bc54869e6a8f29191440752f64f0b9e49ddc4c26a31bc48eb2a430ff847c28f"
+    }
+  ]
+}

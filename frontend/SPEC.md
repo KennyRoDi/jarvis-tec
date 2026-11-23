@@ -104,6 +104,30 @@ hooks en `PanelImagenVideo.hooks.js` y la lógica pura, con pruebas, en `PanelVi
 - La cámara es el stream de la sesión (`flujos/medios.js`): el panel no lo libera, porque el modo Asistente sigue montado.
 - Tipo y tamaño se validan antes de subir (10 MB por imagen, 100 MB por video).
 
+### Modo Audio (A-06, Dev 2)
+
+`PanelAudio.jsx` (vista), `PanelAudio.logica.js` (lógica pura) y `PanelAudio.test.js` (vitest, incluida una pasada por
+los mocks del contrato).
+
+- **Entrada:** grabar con el micrófono o cargar un archivo. La grabación se inicia y se detiene con un clic, no
+  manteniendo pulsado como en el asistente; reutiliza `audio/grabadora.js` y se corta sola a los 15 s. El archivo
+  se valida antes de subirlo: WAV, WebM u OGG, de 5 MB como máximo (§1.3).
+- **Qué muestra:**
+  - el texto, la confianza, el proveedor y la duración;
+  - la latencia del servidor (`latencia_ms`) y la de ida y vuelta medida en el navegador;
+  - qué comando entendería el asistente (`/api/asistente/comando`, solo interpretar, sin ejecutar el modelo);
+  - un reproductor para escuchar lo enviado;
+  - la cabecera, con el proveedor activo y el CER y WER del modelo propio (`/api/voz/info`).
+- **Enviar al asistente:** vuelve al modo Asistente y ejecuta el texto como un comando escrito (`enviarTexto`), con la
+  última emoción detectada.
+- **Historial:** las últimas 5 transcripciones. Se pierde al cambiar de modo, porque el panel se desmonta.
+- **Verificación** (2026-11-23, `PROVEEDOR_VOZ=propio`, en el navegador del entorno de desarrollo):
+  - un WAV del conjunto de validación se transcribió y, al enviarlo, el asistente ejecutó el modelo de bitcoin;
+  - un MP3 se rechazó con su mensaje;
+  - la vista se comprobó también a 960×600, el tamaño mínimo;
+  - **queda pendiente probar la grabación con el micrófono en la ventana de Windows**, porque el navegador de
+    desarrollo bloquea el micrófono.
+
 ## 1. Arquitectura y estructura de `src/`
 
 React 19 + Vite, JavaScript (sin TypeScript, como el scaffold). La lógica que no depende del DOM vive en

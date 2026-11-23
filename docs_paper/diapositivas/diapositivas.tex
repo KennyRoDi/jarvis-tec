@@ -1,7 +1,7 @@
 % Diapositivas de la presentación final (10 minutos). Beamer, 16:9. Compilar desde esta carpeta (Overleaf: subir
 % docs_paper/ completo y docs_latex/referencias.bib, y elegir este archivo como principal).
 % Visión (V-09, Dev 1): completas; las cifras salen de ../generado/ (entrenamiento_vision/paper.py).
-% Voz y demo (A-09, Dev 2): marcadas con \pendiente{}.
+% Voz y demo (A-09, Dev 2): cifras de ../generado/voz_cifras.tex (entrenamiento_voz/paper.py); guion en ../guion_demo.md.
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -16,9 +16,10 @@
 \setbeamertemplate{bibliography item}{\insertbiblabel}
 \graphicspath{{../figuras/}}
 \input{../generado/vision_cifras}
+\input{../generado/voz_cifras}
 
 \newcommand{\figuravision}[2]{\IfFileExists{../figuras/#1}{\includegraphics[width=#2]{#1}}%
-  {\fbox{\parbox[c][3cm][c]{#2}{\centering\footnotesize Figura pendiente:\\\texttt{#1}}}}}
+  {\fbox{\parbox[c][3cm][c]{#2}{\centering\footnotesize Figura pendiente:\\\texttt{\detokenize{#1}}}}}}
 
 \title[JarvisTEC]{JarvisTEC: un asistente de escritorio con modelos propios de visión y voz}
 \subtitle{Proyecto final, Inteligencia Artificial}
@@ -164,11 +165,48 @@
 
 % ------------------------------------------------------------------ voz y demo (Dev 2, ≈ 4 min)
 \begin{frame}{Voz: reconocimiento con CTC}
-  \pendiente{Dev 2 (A-09): datos de audio, modelo CTC, WER y CER en validación, latencia de un audio corto}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \VozAudios{} audios propios (\VozMinutos{} min): comandos de los 10 modelos; \VozAudiosValidacion{} de
+              validación con frases \emph{no vistas}.
+        \item Pérdida CTC~\cite{Graves2006ctc}: no hace falta alinear letra por letra.
+        \item A: CNN + BiGRU desde cero. B: XLS-R 300M~\cite{Babu2022xlsr} con ajuste fino.
+        \item En la app: ONNX en CPU, \VozLatenciaCincoMediana{}\,s para 5\,s de audio (p95 \VozLatenciaCincoPNoventaCinco{}\,s).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering\footnotesize
+      \begin{tabular}{lrrr}
+        \toprule
+        Modelo & CER & WER & Intención \\
+        \midrule
+        A (desde cero) & \VozCerA{} & \VozWerA{} & \VozIntencionA{} \\
+        B (XLS-R) & \VozCerB{} & \VozWerB{} & \VozIntencionB{} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{2mm}
+      Validación, mediana de 5 semillas.
+
+      \vspace{3mm}
+      \raggedright
+      \textbf{Limitación:} \VozHablantes{} solo hablante; con otra voz falla.
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Demostración en vivo}
-  \pendiente{Dev 2 (A-09): guion de la demo; plan B con \texttt{PROVEEDOR\_VISION=mock} o \texttt{azure\_gemini}}
+  \begin{enumerate}
+    \item \textbf{Asistente:} la emoción por cámara con el modelo propio.
+    \item \textbf{Imagen} y \textbf{video:} clase, confianza y FPS.
+    \item \textbf{Audio:} una frase que el modelo no oyó al entrenar $\rightarrow$ texto, latencia e intención
+          $\rightarrow$ el asistente consulta el modelo.
+    \item \textbf{Métricas:} mediana y p95 de lo recién hecho, frente al objetivo.
+  \end{enumerate}
+  \vspace{3mm}
+  \footnotesize Plan B sin depurar en vivo: audios grabados de respaldo, \texttt{PROVEEDOR\_VOZ=azure},
+  \texttt{PROVEEDOR\_VISION=azure\_gemini} o \texttt{mock}. Cada respuesta declara su proveedor.
 \end{frame}
 
 % ------------------------------------------------------------------ cierre (≈ 1 min)

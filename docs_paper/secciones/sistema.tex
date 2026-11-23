@@ -1,0 +1,42 @@
+% Sección de la aplicación integrada (A-09, Dev 2). Se incluye desde main.tex con \input{secciones/sistema}.
+
+\section{Aplicación integrada}
+\label{sec:sistema}
+
+\textbf{Arquitectura.} La aplicación es una ventana de escritorio (PyWebView) que carga una interfaz React servida por
+un servidor FastAPI en el mismo proceso, de modo que la interfaz y la API comparten origen. El contrato de la API se
+escribió antes que el código y es la única fuente de verdad entre ambos lados; cada modelo o servicio vive en su propia
+carpeta del servidor y se registra solo, sin tocar el punto de entrada. La interfaz tiene cinco modos: el
+\emph{Asistente} de la Etapa~1 (cámara, voz y los diez modelos), \emph{Imagen}, \emph{Video}, \emph{Audio} y
+\emph{Métricas}.
+
+\textbf{Proveedores intercambiables.} El reconocimiento de voz y el análisis visual se eligen con una variable de
+entorno: \texttt{propio} (los modelos de este trabajo), los servicios en la nube de la Etapa~1 (Azure Speech, y Azure
+Face con Gemini) o \texttt{mock} (respuestas fijas del contrato). Todos devuelven la misma respuesta, así que la
+interfaz no cambia y los modelos propios \emph{reemplazan} a los servicios dentro del mismo asistente: una orden
+hablada se transcribe con el modelo~B, se corrige contra los comandos y ejecuta el modelo de aprendizaje automático
+correspondiente. Con \texttt{propio} la aplicación no necesita credenciales de nube.
+
+\textbf{Inferencia en CPU.} Los modelos se entrenan con PyTorch y se exportan a ONNX; la aplicación los ejecuta con ONNX
+Runtime~\cite{ONNXRuntime} en la CPU. Antes de dar por buena la exportación de voz, se transcribieron las frases de
+validación con ONNX Runtime y se exigió el mismo texto que con PyTorch en las \VozAudiosValidacion{} frases. El modelo de
+voz (1.2\,GB) se carga al arrancar el servidor, en segundo plano, para que la primera orden no espere esa carga. Los
+modelos no se versionan con el código: se publican en un \emph{release} del repositorio y un guion los descarga y
+comprueba su huella SHA-256.
+
+\begin{table}[t]
+  \centering
+  \caption{Latencia de voz a texto con el modelo B en el equipo de la demostración (CPU, \VozHilos{} hilos; 20 medidas
+  tras 2 de calentamiento). Solo la inferencia, sin la subida del archivo.}
+  \label{tab:voz-latencia}
+  \footnotesize
+  \input{generado/voz_tabla_latencia}
+\end{table}
+
+\textbf{Latencia.} El servidor registra la duración de cada inferencia, y el modo \emph{Métricas} muestra en vivo la
+mediana y el percentil 95 por operación y proveedor, junto con el objetivo del enunciado. Las cifras de este artículo
+salen, en cambio, de un guion que llama a los mismos puntos de la API con muestras fijas en el equipo de la
+demostración. Un audio de 5\,s se transcribe en \VozLatenciaCincoMediana{}\,s de mediana (p95
+\VozLatenciaCincoPNoventaCinco{}\,s), muy por debajo del límite de 5\,s (Tabla~\ref{tab:voz-latencia}). La medida varía
+entre sesiones del mismo equipo, por lo que se repite justo antes de la demostración. La
+velocidad del video y la latencia por imagen se reportan en la Sección~\ref{sec:vision-resultados}.

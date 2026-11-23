@@ -1,0 +1,40 @@
+% Sección de modelos de voz (A-09, Dev 2). Se incluye desde main.tex con \input{secciones/voz_modelos}.
+
+\subsection{Reconocedores con CTC}
+\label{sec:voz-modelos}
+
+Ambos modelos producen, para cada cuadro de tiempo, una distribución sobre los 28 símbolos y se entrenan con la pérdida
+CTC~\cite{Graves2006ctc}, que suma la probabilidad de todas las alineaciones entre los cuadros y la transcripción, sin
+necesidad de saber dónde empieza cada letra. La salida se decodifica de forma voraz: el símbolo más probable de cada
+cuadro, juntando repeticiones y quitando los \emph{blanks}.
+
+\textbf{Modelo A, desde cero.} Es una versión reducida de DeepSpeech2~\cite{Amodei2016deepspeech2}: espectrograma
+log-mel de 80 bandas (ventana de 25\,ms, salto de 10\,ms), dos convoluciones $3\times3$ con paso 2, dos GRU
+bidireccionales de 192 unidades y una capa lineal, con 1.4~millones de parámetros. Se eligió pequeña a propósito: con
+cinco minutos de audio, una red grande solo memoriza. Se entrena en CPU con AdamW~\cite{Loshchilov2019adamw}.
+
+\textbf{Modelo B, con preentrenamiento.} XLS-R de 300~millones de parámetros~\cite{Babu2022xlsr} se preentrenó con
+436\,000 horas de habla sin transcribir en 128 idiomas, con el objetivo contrastivo de wav2vec~2.0~\cite{Baevski2020wav2vec2}.
+No está ajustado para reconocer ningún idioma: sabe representar el habla, pero no escribir. Se le agrega una capa
+lineal nueva con los 28 símbolos y se ajusta con CTC: las convoluciones de entrada quedan congeladas y, durante las
+cinco primeras épocas, solo aprende la capa nueva, porque sus gradientes iniciales, aleatorios, dañarían lo
+preentrenado. La justificación del preentrenamiento es la escasez de datos: el modelo A debe aprender a la vez qué es
+un fonema y cómo se escribe, mientras que XLS-R ya trae representaciones aprendidas de miles de voces y solo debe
+asociarlas con letras. Se ajusta en una GPU \VozEquipoGPU{} (unos \VozMinutosSemillaB{} minutos por semilla).
+
+\textbf{Aumento de datos.} Ambos modelos ven en cada época una versión distinta de cada audio: cambio de velocidad
+($\times 0.9$, $1.0$ o $1.1$) y ruido blanco con una relación señal-ruido de 15 a 30\,dB en la mitad de los casos. El
+modelo A suma SpecAugment~\cite{Park2019specaugment} sobre el espectrograma; el B usa el enmascaramiento temporal
+propio de XLS-R sobre sus representaciones internas.
+
+\textbf{Selección sin fuga.} La validación no decide nada. Se apartan \VozFrasesAjuste{} de las frases de entrenamiento
+como conjunto de \emph{ajuste}, se entrena con las restantes y se elige el número de épocas con menor CER de ajuste;
+luego se reentrena con todas las frases de entrenamiento durante esas épocas y se evalúa \emph{una sola vez} en
+validación. Los hiperparámetros se fijaron antes de entrenar. Como una sola corrida puede ser afortunada, el
+procedimiento completo se repitió con cinco semillas y se reporta la mediana y el rango. Una prueba automática reentrena
+la semilla publicada y exige las mismas cifras, de modo que los resultados son reproducibles bit a bit en el mismo
+equipo.
+
+\textbf{Acierto de intención.} Al asistente le importa menos la ortografía que el comando. Por eso se mide también la
+fracción de frases de validación que, tras la corrección aproximada contra los comandos (similitud de Levenshtein
+$\ge 0.85$ sobre tramos de palabras), activan el mismo modelo de aprendizaje automático que la frase real.

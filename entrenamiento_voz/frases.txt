@@ -1,0 +1,126 @@
+# Frases a grabar (tarea A-01). Formato: particion | texto. El número de frase (frase_id) es el orden de la línea,
+# sin contar comentarios ni líneas vacías: no reordenar ni borrar frases ya grabadas (agregar al final).
+# Validación = 2 frases por modelo que no aparecen en el entrenamiento (partición por frase, sin fuga).
+# Los números se escriben en palabras; los comandos salen de MODELO_INFO["comandos"] de cada modelo.
+
+# Bitcoin
+entrenamiento | jarvis precio del bitcoin
+entrenamiento | jarvis cuál será el precio del bitcoin mañana
+entrenamiento | precio del bitcoin en tres días
+entrenamiento | bitcoin mañana
+entrenamiento | jarvis tipo de cambio del bitcoin
+entrenamiento | quiero saber el precio del bitcoin pasado mañana
+entrenamiento | dame el precio del bitcoin dentro de cinco días
+validacion | jarvis dime el precio del bitcoin en siete días
+validacion | jarvis cómo estará el precio del bitcoin en dos días
+
+# Autos
+entrenamiento | jarvis precio de un auto
+entrenamiento | precio de un carro usado
+entrenamiento | cuánto vale mi carro
+entrenamiento | jarvis cuánto vale mi carro si lo vendo
+entrenamiento | quiero saber el precio de un auto de segunda
+entrenamiento | dime el precio de un carro con cuatro años de uso
+validacion | jarvis dime el precio de un carro deportivo
+validacion | calcula el precio de un auto que tiene dos dueños
+
+# Vino
+entrenamiento | jarvis calidad del vino
+entrenamiento | clasificar vino tinto
+entrenamiento | clasificar vino blanco
+entrenamiento | qué tan bueno es el vino
+entrenamiento | jarvis qué tan bueno es el vino tinto
+entrenamiento | dime la calidad del vino blanco
+validacion | quiero clasificar vino blanco
+validacion | jarvis analiza la calidad del vino tinto
+
+# Churn
+entrenamiento | jarvis el cliente se va
+entrenamiento | abandono de cliente
+entrenamiento | jarvis predice el churn
+entrenamiento | se va a pasar de compañía
+entrenamiento | este cliente se va a pasar de compañía
+entrenamiento | calcula el riesgo de abandono de cliente
+validacion | jarvis cuál es el churn de este cliente
+validacion | quiero saber si el cliente se va
+
+# ACV
+entrenamiento | jarvis riesgo de derrame
+entrenamiento | riesgo de acv
+entrenamiento | accidente cerebrovascular
+entrenamiento | jarvis cuál es mi riesgo de acv
+entrenamiento | calcula el riesgo de derrame de mi abuela
+entrenamiento | probabilidad de un accidente cerebrovascular
+validacion | jarvis qué tan alto es el riesgo de derrame
+validacion | dime el riesgo de un accidente cerebrovascular
+
+# Hepatitis
+entrenamiento | jarvis tipo de hepatitis
+entrenamiento | diagnóstico de hepatitis
+entrenamiento | estado del hígado
+entrenamiento | jarvis cómo está el estado del hígado
+entrenamiento | quiero un diagnóstico de hepatitis
+entrenamiento | qué tipo de hepatitis tiene el paciente
+validacion | revisa el estado del hígado del paciente
+validacion | jarvis dame el diagnóstico de hepatitis
+
+# Cirrosis
+entrenamiento | jarvis etapa de cirrosis
+entrenamiento | tipo de cirrosis
+entrenamiento | estadio de la cirrosis
+entrenamiento | jarvis en qué etapa de cirrosis está el paciente
+entrenamiento | calcula el estadio de la cirrosis
+entrenamiento | qué tipo de cirrosis es
+validacion | dime la etapa de cirrosis del paciente
+validacion | jarvis cuál es el estadio de la cirrosis
+
+# Grasa corporal
+entrenamiento | jarvis grasa corporal
+entrenamiento | porcentaje de grasa
+entrenamiento | masa corporal
+entrenamiento | jarvis cuál es mi porcentaje de grasa
+entrenamiento | calcula mi grasa corporal
+entrenamiento | quiero saber mi masa corporal
+validacion | dime el porcentaje de grasa corporal
+validacion | jarvis estima mi grasa corporal
+
+# Aguacate
+entrenamiento | jarvis precio del aguacate
+entrenamiento | cuánto cuesta el aguacate
+entrenamiento | precio de aguacate orgánico
+entrenamiento | precio del aguacate convencional en estados unidos
+entrenamiento | cuánto cuesta el aguacate en chicago
+entrenamiento | precio del aguacate orgánico en houston
+entrenamiento | jarvis precio del aguacate para el quince de marzo
+entrenamiento | precio de aguacate convencional en todo el país
+validacion | cuánto cuesta el aguacate en denver en enero
+validacion | jarvis cuánto cuesta el aguacate orgánico en boston
+
+# Acciones (S&P 500)
+entrenamiento | jarvis precio de la acción de apple
+entrenamiento | precio de la acción de microsoft
+entrenamiento | precio de la acción de amazon mañana
+entrenamiento | jarvis cómo va la bolsa
+entrenamiento | la bolsa de google en tres días
+entrenamiento | precio de la acción de microsoft en cinco días
+entrenamiento | precio de la acción de google pasado mañana
+entrenamiento | jarvis cómo está la bolsa hoy
+validacion | dame el precio de la acción de amazon
+validacion | jarvis precio de la acción de apple en dos días
+
+# Generales (activación y modos de la interfaz)
+entrenamiento | jarvis
+entrenamiento | hola jarvis
+entrenamiento | buenos días jarvis
+entrenamiento | jarvis qué modelos tienes
+entrenamiento | jarvis abre la cámara
+entrenamiento | jarvis cambia al modo de video
+entrenamiento | jarvis cambia al modo de audio
+entrenamiento | jarvis muestra las métricas
+entrenamiento | jarvis clasifica esta imagen
+entrenamiento | jarvis cancela
+entrenamiento | jarvis repite la respuesta
+entrenamiento | jarvis apaga el micrófono
+entrenamiento | jarvis ayuda
+entrenamiento | gracias jarvis
+entrenamiento | hasta luego jarvis

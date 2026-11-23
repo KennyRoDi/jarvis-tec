@@ -4,17 +4,21 @@ Asistente personal de escritorio estilo "Jarvis" que reconoce la emoción del us
 comandos por voz y responde consultando 10 modelos de aprendizaje automático expuestos por un API REST.
 
 Proyecto del curso **Inteligencia Artificial** — I Semestre 2026, Ingeniería en Computación,
-Instituto Tecnológico de Costa Rica, Campus Tecnológico Local San Carlos.
+Instituto Tecnológico de Costa Rica, Campus Tecnológico Local San Carlos. En la **Etapa 2** (II Semestre 2026), modelos
+propios de voz y de visión reemplazan a los servicios en la nube, y la interfaz suma los modos Imagen, Video, Audio y Métricas.
 
 ## Arquitectura
 
 ```
-┌──────────────────────────── App de escritorio (PyWebView) ────────────────────────────┐
-│  Interfaz web (React)  ──fetch /api/*──►  FastAPI (hilo en segundo plano, :8000)       │
-│                                            ├─ features/asistente_voz  → Google Speech  │
-│                                            ├─ features/vision_facial  → Azure + Vision │
-│                                            └─ features/modelo_01 … modelo_10 (sklearn) │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────── App de escritorio (PyWebView) ─────────────────────────────────┐
+│  Interfaz web (React)  ──fetch /api/*──►  FastAPI (hilo en segundo plano, :8000)            │
+│                                            ├─ features/asistente_voz  → CTC propio (ONNX)   │
+│                                            │                            o Azure Speech      │
+│                                            ├─ features/vision_facial  → modelos propios     │
+│                                            │                            o Azure Face+Gemini │
+│                                            ├─ features/metricas       → latencias medidas   │
+│                                            └─ features/modelo_01 … modelo_10 (sklearn)      │
+└─────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 | Capa              | Tecnología                                                   |
@@ -22,10 +26,13 @@ Instituto Tecnológico de Costa Rica, Campus Tecnológico Local San Carlos.
 | Escritorio        | PyWebView                                                    |
 | API REST          | FastAPI + Uvicorn                                            |
 | Machine Learning  | scikit-learn, pandas, NumPy                                  |
-| Voz a texto       | Azure AI Speech (REST de audio corto)                        |
-| Emociones         | Azure Face (detección) + Gemini (emoción)               |
+| Voz a texto       | Modelo propio: XLS-R 300M ajustado con CTC, en ONNX Runtime (Etapa 2); Azure AI Speech (Etapa 1) |
+| Emociones e imágenes | Modelos propios con transfer learning, en ONNX (Etapa 2); Azure Face + Gemini (Etapa 1) |
 | Interfaz          | React (Vite)                                                 |
 | Documentación     | LaTeX (Overleaf)                                             |
+
+El proveedor de voz y el de visión se eligen en `backend/.env` (`PROVEEDOR_VOZ=propio|azure|mock`,
+`PROVEEDOR_VISION=propio|azure_gemini|mock`). Con `propio` no hacen falta credenciales de nube.
 
 El desarrollo sigue tres metodologías:
 
@@ -51,18 +58,38 @@ El desarrollo sigue tres metodologías:
 
 ## Instalación
 
-Requisitos: **Python 3.12+** (NumPy 2.5 no corre en 3.10 ni 3.11) y Node.js 20.19+.
+Requisitos: **Python 3.12+** (NumPy 2.5 no corre en 3.10 ni 3.11), Node.js 20.19+ y unos 2 GB libres para los modelos.
+Probado en Windows 11; PyWebView usa Edge WebView2, que ya viene con Windows.
 
-```bash
-# Backend
+### Windows (PowerShell), sin credenciales de nube
+
+```powershell
+# 1. Dependencias de Python
 python -m venv venv
-source venv/bin/activate                 # Windows: venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp backend/.env.example backend/.env     # completar credenciales de Azure y Gemini
 
-# Frontend
-cd frontend && npm install
+# 2. Modelos propios (no están en git: se bajan del Release y se comprueba su SHA-256).
+#    Mientras el repositorio sea privado: gh auth login (una vez) o $env:GITHUB_TOKEN
+python herramientas\descargar_modelos.py
+
+# 3. Configuración: copiar la plantilla; ya trae PROVEEDOR_VOZ=propio
+Copy-Item backend\.env.example backend\.env
+
+# 4. Interfaz
+cd frontend; npm install; npm run build; cd ..
+
+# 5. Abrir la app
+python backend\main.py
 ```
+
+- **Descarga de los modelos:** `descargar_modelos.py` lee `herramientas/modelos.json`, baja solo lo que falta o no
+  coincide y se puede volver a correr sin riesgo. Un archivo cortado o alterado nunca queda donde la app lo cargaría.
+  `--solo asistente_voz` baja solo el modelo de voz, que pesa 1.2 GB.
+- **Sin los modelos** la app arranca igual: el proveedor `propio` responde 503 con un mensaje claro y el resto funciona.
+- **Para usar Azure y Gemini** (Etapa 1): completar sus credenciales en `backend/.env` y elegir
+  `PROVEEDOR_VOZ=azure` y `PROVEEDOR_VISION=azure_gemini`.
+- **Linux o macOS:** los mismos pasos, con `source venv/bin/activate` y `cp` en lugar de `Copy-Item`.
 
 ## Uso
 
@@ -76,6 +103,17 @@ cd frontend && npm install
 | Entrenar un modelo         | `cd backend && python -m features.modelo_02_autos.train`      |
 | Pruebas                    | `cd backend && pytest`                                        |
 | Regenerar datasets (Kaggle) | `pip install kaggle && bash data/descargar_datasets.sh`      |
+| Descargar los modelos propios | `python herramientas/descargar_modelos.py`                 |
+| Medir la latencia (paper)  | `python herramientas/bench/medir_latencia.py` → `herramientas/bench/latencia.json` |
+| Entrenar el modelo de voz  | Ver [`entrenamiento_voz/SPEC.md`](entrenamiento_voz/SPEC.md) (necesita GPU NVIDIA) |
+
+### Publicar modelos nuevos en el Release (quien entrena)
+
+```powershell
+python herramientas\descargar_modelos.py --generar asistente_voz/modelos/ctc   # actualiza modelos.json e imprime el comando
+gh release upload modelos-etapa2-v1 --repo KennyRoDi/jarvis-tec --clobber "<carpeta que imprime>"/*
+```
+Después se hace commit de `herramientas/modelos.json`. Las huellas del manifiesto deben coincidir con los archivos subidos.
 
 ## Modelos de Machine Learning
 
@@ -100,3 +138,17 @@ Cada carpeta de trabajo tiene un `SPEC.md` con su objetivo, tareas y criterios d
 [`specs/alcance_spec.md`](specs/alcance_spec.md) relaciona cada requisito del enunciado con su carpeta.
 
 Ver [`CONTRIBUTING.md`](CONTRIBUTING.md): flujo spec → feature, ramas, Conventional Commits y pull requests.
+
+## Licencia
+
+El código es [MIT](LICENSE). No cubre los datos ni los modelos de terceros, que conservan las suyas:
+- los datasets de Kaggle de la Etapa 1 (CC0, ODbL o "copyright-authors"; ver `specs/modelos_spec.md`);
+- los pesos preentrenados de XLS-R, MobileNetV3, EfficientNet-B0 y YuNet.
+
+Los audios y las imágenes propios de la Etapa 2 se usan con el consentimiento de las personas y no se publican.
+
+## Versiones
+
+- Etiqueta `etapa-1`: la entrega de la Etapa 1 (I Semestre 2026).
+- Release `modelos-etapa2-v1`: los modelos propios de la Etapa 2, que baja `herramientas/descargar_modelos.py`. Mientras
+  el repositorio sea privado, la descarga usa tu sesión de GitHub (`gh auth login` una vez) o un `GITHUB_TOKEN`.

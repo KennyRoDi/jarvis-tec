@@ -22,3 +22,15 @@ Las mutaciones se listan en `mutaciones_<carpeta del modelo>.py` (ver `mutacione
 cd backend && ../venv/bin/python ../herramientas/mutar.py modelo_05_acv 0 13      # mutaciones 0..12
 ```
 Siempre restaura los archivos al terminar. Un mutante "NO DETECTADA" exige una prueba nueva o declararlo equivalente.
+
+## `bench/medir_latencia.py` — latencia en el equipo de la demo (A-07)
+
+Llama a los endpoints reales dentro del mismo proceso (sin servidor) con las muestras del repositorio y escribe
+`bench/latencia.json`: mediana, p95, mínimo y máximo de `latencia_ms` por operación, tras descartar el calentamiento.
+
+```bash
+python herramientas/bench/medir_latencia.py --voz propio --vision propio               # 20 repeticiones + 2 de calentamiento
+python herramientas/bench/medir_latencia.py --voz propio --vision propio --video mi_video.mp4   # además ≥ 5 FPS del video
+```
+Un proveedor sin modelo descargado (503) queda en `omitidas` con su motivo. Con `--vision azure_gemini` cada llamada
+gasta cuota gratuita: usar pocas repeticiones. Cerrar otras aplicaciones pesadas antes de medir.

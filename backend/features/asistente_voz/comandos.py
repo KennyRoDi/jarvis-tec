@@ -1,8 +1,10 @@
 """Asociación de un texto libre ("JarvisTEC precio del bitcoin para mañana") con un modelo de ML.
 
-Cada modelo declara sus frases en MODELO_INFO["comandos"]; se elige la frase más larga contenida en el texto.
-Los parámetros se deducen del texto solo para los campos que el `Entrada` del modelo declara (SPEC.md, tarea 2),
-y el tono de `respuesta_texto` depende de la emoción (SPEC.md, "Tono según la emoción").
+Cada modelo declara sus frases en MODELO_INFO["comandos"]. Se elige la frase más larga contenida en el texto como
+palabras completas; si ninguna aparece tal cual, la más parecida a un tramo del texto (corrección contra los comandos,
+tarea A-04: el reconocedor propio puede escribir "presio del bitcon"). Los parámetros se deducen del texto solo para
+los campos que el `Entrada` del modelo declara (SPEC.md, tarea 2), y el tono de `respuesta_texto` depende de la emoción
+(SPEC.md, "Tono según la emoción").
 """
 import importlib
 import re
@@ -12,6 +14,11 @@ from datetime import date, timedelta
 from core.modelos import REGISTRO
 
 PALABRAS_ACTIVACION = ("jarvistec", "jarvis tec", "jarvis")
+
+# Similitud mínima (1 − distancia de edición / largo) para aceptar un comando que no aparece tal cual. Elegida con
+# `experimento_intencion.py` sobre las frases de entrenamiento y errores simulados (ver SPEC.md, "Corrección"): es la
+# de mayor acierto sin falsos positivos. Con 0.85, un comando de 6 letras o menos ("bolsa", "churn") solo se acepta exacto.
+UMBRAL_SIMILITUD = 0.85
 
 NUMEROS = {
     "un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8,
@@ -122,20 +129,80 @@ def con_tono(texto: str, emocion: str | None) -> str:
     return f"{apertura} {texto}" if apertura else texto
 
 
-def interpretar(texto: str, emocion: str | None = None) -> dict:
+def distancia_edicion(primera: str, segunda: str) -> int:
+    """Levenshtein: cuántas letras hay que insertar, borrar o cambiar para pasar de una cadena a la otra."""
+    if len(primera) < len(segunda):
+        primera, segunda = segunda, primera
+    fila_anterior = list(range(len(segunda) + 1))
+    for posicion, letra in enumerate(primera, start=1):
+        fila_actual = [posicion]
+        for columna, otra_letra in enumerate(segunda, start=1):
+            fila_actual.append(min(fila_anterior[columna] + 1,  # borrar
+                                   fila_actual[columna - 1] + 1,  # insertar
+                                   fila_anterior[columna - 1] + (letra != otra_letra)))  # cambiar (o igual)
+        fila_anterior = fila_actual
+    return fila_anterior[-1]
+
+
+def similitud(primera: str, segunda: str) -> float:
+    """1 si son iguales y 0 si no comparten nada: 1 − distancia de edición / largo de la más larga."""
+    largo = max(len(primera), len(segunda))
+    return 1 - distancia_edicion(primera, segunda) / largo if largo else 1.0
+
+
+def _comandos_normalizados() -> list[tuple]:
+    return [(modelo, frase) for modelo in REGISTRO.values()
+            for frase in (normalizar(comando) for comando in modelo.info.get("comandos", [])) if frase]
+
+
+def comando_exacto(limpio: str):
+    """(modelo, frase) de la frase más larga que aparece en el texto como palabras completas: "bolsa" no está en
+    "embolsado". None si ninguna aparece."""
+    dichas = [(modelo, frase) for modelo, frase in _comandos_normalizados()
+              if re.search(rf"\b{re.escape(frase)}\b", limpio)]
+    return max(dichas, key=lambda par: len(par[1])) if dichas else None
+
+
+def comando_aproximado(limpio: str, umbral: float = UMBRAL_SIMILITUD):
+    """(modelo, frase, similitud) del comando más parecido a un tramo de palabras seguidas del texto, si llega al
+    umbral. El tramo tiene una palabra más o menos que el comando, porque el reconocedor puede juntar o separar
+    palabras ("bit coin"). Con empate gana el comando más largo. None si ninguno llega."""
+    palabras = limpio.split()
+    mejor = None
+    for modelo, frase in _comandos_normalizados():
+        largo_frase = len(frase.split())
+        for largo_tramo in {max(1, largo_frase - 1), largo_frase, largo_frase + 1}:
+            for inicio in range(len(palabras) - largo_tramo + 1):
+                tramo = " ".join(palabras[inicio:inicio + largo_tramo])
+                if 1 - abs(len(tramo) - len(frase)) / max(len(tramo), len(frase)) < umbral:
+                    continue  # la diferencia de largo ya basta para no llegar al umbral
+                parecido = similitud(tramo, frase)
+                if parecido >= umbral and (mejor is None or (parecido, len(frase)) > (mejor[2], len(mejor[1]))):
+                    mejor = (modelo, frase, parecido)
+    return mejor
+
+
+def asociar_modelo(limpio: str, umbral: float = UMBRAL_SIMILITUD):
+    """Modelo del comando dicho: primero la coincidencia exacta y, si no hay, la aproximada. None si no hay ninguna."""
+    if encontrado := comando_exacto(limpio):
+        return encontrado[0]
+    if encontrado := comando_aproximado(limpio, umbral):
+        return encontrado[0]
+    return None
+
+
+def limpiar(texto: str) -> str:
+    """Texto normalizado y sin la palabra de activación del inicio ("JarvisTEC, ..." → "...")."""
     limpio = normalizar(texto)
     for palabra in PALABRAS_ACTIVACION:
         if limpio.startswith(palabra + " "):
-            limpio = limpio[len(palabra) + 1:]
-            break
+            return limpio[len(palabra) + 1:]
+    return limpio
 
-    mejor, largo = None, 0
-    for modelo in REGISTRO.values():
-        for comando in modelo.info.get("comandos", []):
-            frase = normalizar(comando)
-            if frase and frase in limpio and len(frase) > largo:
-                mejor, largo = modelo, len(frase)
 
+def interpretar(texto: str, emocion: str | None = None, umbral: float = UMBRAL_SIMILITUD) -> dict:
+    limpio = limpiar(texto)
+    mejor = asociar_modelo(limpio, umbral)
     if mejor is None:
         return {
             "reconocido": False,

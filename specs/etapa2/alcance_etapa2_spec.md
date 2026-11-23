@@ -69,7 +69,7 @@ Leyenda: Listo · En curso · Pendiente · Por definir (requiere decisión del p
 | Código documentado con README, dependencias e instrucciones | raíz del repo, CI en `.github/workflows/ci.yml` | En curso |
 | Conjuntos de datos preprocesados y documentados | `entrenamiento_*/DATASET.md` + Release | Pendiente |
 | Paper de 6 a 8 páginas, dos columnas, IEEE | `docs_paper/` | En curso: secciones de visión (V-09) listas con cifras generadas; falta el ensamblado (A-09) |
-| Presentación de 10 minutos | `docs_paper/diapositivas/` (Dev 1) y guion de demo (Dev 2) | En curso: visión lista con cifras pendientes; voz y demo de Dev 2 |
+| Presentación de 10 minutos | `docs_paper/diapositivas/` (Dev 1) y `docs_paper/guion_demo.md` (Dev 2) | En curso: diapositivas de voz y demo listas y guion con plan B; faltan las cifras de visión y el ensayo cronometrado |
 
 ## Integridad académica
 
