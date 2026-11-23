@@ -21,7 +21,7 @@
 - Origen de las frases: `frases.txt`, 100 frases: 85 con los comandos de los 10 modelos de la Etapa 1 (todas activan su modelo con `comandos.interpretar`) y 15 generales (activación y modos de la interfaz). 20 de validación, 2 por modelo.
 - Grabación: con una herramienta de apoyo local (Python + `sounddevice`, no incluida en el repositorio). Mostraba cada frase de `frases.txt` en orden, grababa con el micrófono hasta que el hablante indicaba el final, permitía escuchar y repetir, y rechazaba o avisaba las tomas de menos de 0.5 s o más de 15 s, saturadas (pico ≥ 32 000 de 32 767) o casi en silencio (volumen medio < −45 dBFS). Cada toma aceptada se guardó como `datos/crudos/NNN_hXX.wav` (número de frase y hablante) y se anotó en `datos/transcripciones.csv` (archivo, hablante, frase_id, texto, texto_normalizado, particion, duracion_s).
 - Normalización: la misma regla que `asistente_voz/comandos.normalizar` de la app: minúsculas, sin tildes ni signos, espacios simples ("mañana" → "manana"). Los números se escriben en palabras en `frases.txt`.
-- Revisión: _por completar_ (quién escucha y corrige cada transcripción).
+- Revisión: el propio hablante escuchó cada toma al grabarla y la repitió si no coincidía con el texto; la transcripción es el texto leído de `frases.txt` (no un dictado), así que no hay errores de tecleo. `verificar_datos.py` comprueba que cada transcripción sea la frase de su `frase_id`. No hubo un segundo revisor.
 
 ## Formato y preprocesamiento
 
@@ -33,7 +33,10 @@ saturada ni duplicada (SHA-256 de las muestras).
   muestras en cero). Si la app se usa con otro micrófono, la diferencia de canal es un riesgo a medir.
 - **Silencios:** 0.2 a 1.2 s de silencio al inicio (mediana 0.46 s) y ninguno al final: la grabación se detenía al terminar la
   frase. No se recortaron silencios.
-- **Aumento (solo entrenamiento):** _por completar en A-02/A-03_.
+- **Aumento (solo entrenamiento, modelo A; `ctc.py`):** en cada época y para cada audio, perturbación de velocidad 0.9 / 1.0 / 1.1
+  (Ko et al., 2015), ruido blanco a 15–30 dB de SNR con probabilidad 0.5 (simula otro micrófono, porque este deja silencio
+  digital) y SpecAugment sin deformación temporal (Park et al., 2019): 2 franjas de hasta 12 bandas y 2 tramos de hasta 8 %
+  del audio. La validación nunca se aumenta.
 
 ## Partición
 

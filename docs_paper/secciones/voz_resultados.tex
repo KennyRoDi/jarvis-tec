@@ -1,0 +1,62 @@
+% Sección de resultados de voz (A-09, Dev 2). Se incluye desde main.tex con \input{secciones/voz_resultados}.
+
+\subsection{Resultados de voz}
+\label{sec:voz-resultados}
+
+La Tabla~\ref{tab:voz-modelos} resume ambos modelos en las \VozAudiosValidacion{} frases de validación. El modelo~B
+reduce el CER mediano de \VozCerA{} a \VozCerB{} y el WER de \VozWerA{} a \VozWerB{}, y el acierto de intención sube
+de \VozIntencionA{} a \VozIntencionB{}. La diferencia no depende de una corrida afortunada: el peor CER de las cinco
+semillas de~B es menor que el mejor de~A, de modo que los rangos no se solapan.
+
+\begin{table}[t]
+  \centering
+  \caption{Modelos de voz en validación: mediana y rango de 5 semillas, y la semilla publicada (0).}
+  \label{tab:voz-modelos}
+  \footnotesize
+  \input{generado/voz_tabla_modelos}
+\end{table}
+
+\textbf{La semilla publicada es la peor de~B.} Su CER (\VozCerBPublicada{}) es el máximo de las cinco semillas. No se
+reemplazó por la mejor, porque elegir la semilla con la validación sería decidir con ella y su cifra dejaría de ser una
+medida sin sesgo; la cifra típica es la mediana. En el modelo~A, en cambio, la semilla publicada coincide con la
+mediana.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figuras/voz_curvas_xlsr.png}
+  \caption{Modelo B (semilla 0): pérdida y CER durante la elección de épocas (ajuste) y el reentrenamiento
+  (validación). La meseta inicial, con CER de 1, es la fase en que CTC solo predice \emph{blanks}.}
+  \label{fig:voz-curvas}
+\end{figure}
+
+\textbf{Curvas de entrenamiento.} En las cinco semillas de~B, el CER se queda en 1 durante 20 a 35 épocas: la red
+predice solo el \emph{blank}, el atajo inicial típico de CTC. Luego despega bruscamente, entre las épocas 45 y 70, y
+mejora despacio (Fig.~\ref{fig:voz-curvas}). Cuatro de las cinco semillas eligieron 100 épocas, el máximo permitido,
+con el CER de ajuste aún bajando; es probable que más épocas ayuden, pero no se probó, para no ajustar el
+procedimiento después de ver los resultados. El sobreajuste es moderado: CER de \VozCerEntrenamientoB{} en
+entrenamiento frente a \VozCerBPublicada{} en validación.
+
+\begin{table}[t]
+  \centering
+  \caption{Transcripciones del modelo B (semilla 0) en validación.}
+  \label{tab:voz-ejemplos}
+  \footnotesize
+  \input{generado/voz_tabla_ejemplos}
+\end{table}
+
+\textbf{Aciertos y fallos.} La Tabla~\ref{tab:voz-ejemplos} muestra los patrones dominantes. Tres frases salen exactas.
+El error más frecuente es el \emph{espacio}: une palabras (\emph{``en dos''} $\to$ \emph{``endos''}) o las parte
+(\emph{``la''} $\to$ \emph{``l a''}). Le siguen errores de ortografía fonética del español (\emph{``revisa''} $\to$
+\emph{``rebisa''}), que muestran que los sonidos se reconocen bien. Los nombres propios en inglés son los más difíciles
+(\emph{``apple''} $\to$ \emph{``apol''}). Un error de espacio arruina dos palabras, lo que explica que, en la semilla
+publicada, el WER de~B sea casi igual al de~A aun con un CER de dos tercios.
+
+\textbf{Intención.} En la semilla publicada, la corrección contra los comandos sube el acierto de intención de~B de
+\VozIntencionBExacta{} (coincidencia exacta) a \VozIntencionBPublicada{}, y el de~A de \VozIntencionAExacta{} a
+\VozIntencionAPublicada{}. Ninguna frase se asoció a un modelo equivocado: los fallos quedan sin comando, lo que es
+preferible a ejecutar un modelo que nadie pidió. Varios fallos de parámetros vienen de palabras unidas que ocultan el
+número de días (\emph{``endos''}); tolerar esas uniones en la corrección queda como trabajo futuro.
+
+\textbf{Limitaciones.} Hay un solo hablante y un solo micrófono, así que las cifras no dicen cómo se comporta el modelo
+con otra voz. Una prueba informal con una voz sintética produjo una transcripción que la corrección no reconoció como
+comando. Con 20 frases de validación, cada frase vale 0.05 de intención.

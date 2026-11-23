@@ -18,7 +18,7 @@
 \input{../generado/vision_cifras}
 
 \newcommand{\figuravision}[2]{\IfFileExists{../figuras/#1}{\includegraphics[width=#2]{#1}}%
-  {\fbox{\parbox[c][3cm][c]{#2}{\centering\footnotesize Figura pendiente:\\\texttt{#1}}}}}
+  {\fbox{\parbox[c][3cm][c]{#2}{\centering\footnotesize Figura pendiente:\\\texttt{\detokenize{#1}}}}}}
 
 \title[JarvisTEC]{JarvisTEC: un asistente de escritorio con modelos propios de visión y voz}
 \subtitle{Proyecto final, Inteligencia Artificial}

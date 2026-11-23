@@ -1,0 +1,68 @@
+{
+  "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "por_semilla": [
+    {
+      "semilla": 0,
+      "epocas_elegidas": 100,
+      "cer_val": 0.0936,
+      "wer_val": 0.4605,
+      "intencion_val": 0.8
+    },
+    {
+      "semilla": 1,
+      "epocas_elegidas": 100,
+      "cer_val": 0.0425,
+      "wer_val": 0.2105,
+      "intencion_val": 0.95
+    },
+    {
+      "semilla": 2,
+      "epocas_elegidas": 95,
+      "cer_val": 0.045,
+      "wer_val": 0.2105,
+      "intencion_val": 0.95
+    },
+    {
+      "semilla": 3,
+      "epocas_elegidas": 100,
+      "cer_val": 0.0632,
+      "wer_val": 0.3092,
+      "intencion_val": 1.0
+    },
+    {
+      "semilla": 4,
+      "epocas_elegidas": 100,
+      "cer_val": 0.0316,
+      "wer_val": 0.1316,
+      "intencion_val": 1.0
+    }
+  ],
+  "resumen": {
+    "epocas_elegidas": {
+      "minimo": 95,
+      "mediana": 100.0,
+      "maximo": 100
+    },
+    "cer_val": {
+      "minimo": 0.0316,
+      "mediana": 0.045,
+      "maximo": 0.0936
+    },
+    "wer_val": {
+      "minimo": 0.1316,
+      "mediana": 0.2105,
+      "maximo": 0.4605
+    },
+    "intencion_val": {
+      "minimo": 0.8,
+      "mediana": 0.95,
+      "maximo": 1.0
+    }
+  }
+}

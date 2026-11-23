@@ -148,6 +148,8 @@ PyWebView (ventana nativa)  ──►  http://127.0.0.1:8000/       interfaz web
 | Solo API (desarrollo)      | `cd backend && uvicorn main:app --reload` → `/docs`               |
 | Pruebas                    | `cd backend && pytest`                                            |
 | Lint de Python             | `uvx ruff check backend herramientas` (reglas en `ruff.toml`; lo corre la CI) |
+| Descargar modelos propios  | `python herramientas/descargar_modelos.py` (Release + SHA-256; `--generar <carpeta>` para publicar) |
+| Medir latencia (paper)     | `python herramientas/bench/medir_latencia.py` → `herramientas/bench/latencia.json` |
 | API sin modelos ni nube    | `PROVEEDOR_VOZ=mock PROVEEDOR_VISION=mock uvicorn main:app --reload` (desde `backend/`) |
 | CI                         | `.github/workflows/ci.yml`: pytest completo, ruff, lint, vitest y build en cada PR |
 | Entrenar un modelo         | `cd backend && python -m features.modelo_XX_<slug>.train`         |
@@ -330,8 +332,16 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
 | Interfaz Jarvis (React)      | Listo: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Probada con credenciales válidas y verificada en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
-| **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. La visión propia funciona desde V-05 y V-06 (en `main`); la voz propia responde 503 hasta A-05 |
-| Etapa 2: datos y modelos     | Pendiente: ver `specs/etapa2/backlog.md` |
+| **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. La visión propia funciona desde V-05 y V-06 (en `main`); la voz propia, desde A-05 |
+| Etapa 2: datos y modelos     | En curso: ver `specs/etapa2/backlog.md` |
+| Etapa 2: voz, modelo A (A-02) | Listo (2026-11-22): CNN + BiGRU con CTC, CER val 0.141 / WER 0.467 / intención 0.60 (mediana de 5 semillas; rango CER 0.137–0.215), `entrenamiento_voz/SPEC.md` |
+| Etapa 2: voz, modelo B (A-03) | Listo (2026-11-22): XLS-R 300M + CTC en GPU, CER val 0.045 / WER 0.211 / intención 0.95 (mediana de 5 semillas; rango CER 0.032–0.094). La semilla 0 publicada es la peor (CER 0.094) y no se cambia por la mejor. Es el que se exporta en A-05 |
+| Etapa 2: voz en la app (A-05) | Listo (2026-11-23): `PROVEEDOR_VOZ=propio` transcribe con el ONNX de XLS-R (`entrenamiento_voz/exportar.py`, mismas 20 transcripciones que PyTorch): 0.49 s para 5 s de audio en CPU. Con otra voz falla (un solo hablante). Falta publicar `modelos/ctc/` en el Release (P-01, A-08) |
+| Etapa 2: Panel de Audio (A-06) | Listo (2026-11-23): grabar o cargar, texto, latencia, proveedor, intención y «enviar al asistente» (`frontend/src/paneles/PanelAudio*`). Probado con un archivo y el modelo propio; el micrófono, en Chrome (falta en la ventana de Windows) |
+| Etapa 2: Panel de Métricas (A-07) | Listo (2026-11-23): `PanelMetricas.jsx` en vivo y `herramientas/bench/medir_latencia.py` → `latencia.json` (voz propia: 0.71 s para 5 s de audio). Falta medir visión cuando existan sus modelos (V-05, V-06) |
+| Etapa 2: instalación (A-08) | En curso (2026-11-23): `herramientas/descargar_modelos.py` (Release + SHA-256, manifiesto `herramientas/modelos.json`), precarga del modelo de voz al arrancar, README para Windows y `PROVEEDOR_VOZ=propio` en `.env.example`. Falta publicar el Release (P-01) y probar una instalación limpia |
+| Etapa 2: plataforma (P-01)   | Listo (2026-11-23): `LICENSE` MIT (los datos y pesos de terceros conservan sus licencias), etiqueta `etapa-1` en `179de64` y Release `modelos-etapa2-v1` con el modelo de voz. El repo es **privado**: `descargar_modelos.py` usa `GITHUB_TOKEN`/`GH_TOKEN` o la sesión de `gh` |
+| Etapa 2: paper (A-09)        | En curso (2026-11-23): `docs_paper/main.tex` ensambla visión (Dev 1) y voz + aplicación (Dev 2) con cifras de `entrenamiento_voz/paper.py` (nunca a mano) y referencias de voz verificadas. Falta compilar (sin LaTeX local), los `\pendiente{}` de visión, revisar contra el §5 del enunciado y el guion de la demo |
 
 ## Documentación científica
 
