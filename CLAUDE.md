@@ -304,6 +304,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Etapa 2: datos y modelos     | En curso: ver `specs/etapa2/backlog.md` |
 | Etapa 2: voz, modelo A (A-02) | Listo (2026-11-22): CNN + BiGRU con CTC, CER val 0.141 / WER 0.467 / intención 0.60 (mediana de 5 semillas; rango CER 0.137–0.215), `entrenamiento_voz/SPEC.md` |
 | Etapa 2: voz, modelo B (A-03) | Listo (2026-11-22): XLS-R 300M + CTC en GPU, CER val 0.045 / WER 0.211 / intención 0.95 (mediana de 5 semillas; rango CER 0.032–0.094). La semilla 0 publicada es la peor (CER 0.094) y no se cambia por la mejor. Es el que se exporta en A-05 |
+| Etapa 2: voz en la app (A-05) | Listo (2026-11-23): `PROVEEDOR_VOZ=propio` transcribe con el ONNX de XLS-R (`entrenamiento_voz/exportar.py`, mismas 20 transcripciones que PyTorch): 0.49 s para 5 s de audio en CPU. Con otra voz falla (un solo hablante). Falta publicar `modelos/ctc/` en el Release (P-01, A-08) |
 
 ## Documentación científica
 

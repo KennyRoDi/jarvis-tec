@@ -204,6 +204,19 @@ python entrenamiento_voz/train_ctc.py --modelo xlsr                         # se
 python entrenamiento_voz/train_ctc.py --modelo xlsr --semillas 1 2 3 4      # rango (se juntó con la semilla 0 en experimento_semillas.json)
 ```
 
+## Exportación a la app (A-05, 2026-11-23)
+
+`exportar.py` carga `salidas/modelos/xlsr.pt` (semilla 0) y exporta a ONNX (opset 17, eje del tiempo dinámico) el modelo
+con un `log_softmax` al final, porque el contrato pide log-probabilidades. El resultado pesa 1.18 GB. Después transcribe
+las 20 frases de validación con ONNX Runtime en la CPU y **solo escribe los demás archivos si las 20 transcripciones son
+idénticas** a las de PyTorch y el CER y el WER coinciden (0.0936 y 0.4605): así fue. `metricas.json` lleva además la huella
+SHA-256 del ONNX, su tamaño y las versiones, para que el script de descarga (A-08) compruebe el archivo. El uso en la app,
+la latencia y los límites están en `backend/features/asistente_voz/SPEC.md`.
+
+```
+python entrenamiento_voz/exportar.py      # escribe backend/features/asistente_voz/modelos/ctc/ (no versionado)
+```
+
 ## Criterios de aceptación
 
 - [x] ≥ 100 audios WAV 16 kHz mono con transcripción normalizada (100, 2026-11-22)
@@ -211,4 +224,4 @@ python entrenamiento_voz/train_ctc.py --modelo xlsr --semillas 1 2 3 4      # ra
 - [x] `verificar_datos.py` en verde (formato, duración, partición sin frases compartidas)
 - [x] Modelo A y modelo B con curvas de pérdida y WER/CER de validación (5 semillas cada uno, 2026-11-22)
 - [x] Ejemplos de aciertos y fallos analizados; aumento de datos y preentrenamiento justificados (A-02 y A-03)
-- [ ] `TranscriptorPropio` (A-05) < 5 s para 5 s de audio en el equipo de la demo
+- [x] `TranscriptorPropio` (A-05) < 5 s para 5 s de audio en el equipo de la demo (0.49 s, 2026-11-23)
