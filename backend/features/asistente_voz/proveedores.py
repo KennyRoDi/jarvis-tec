@@ -8,6 +8,7 @@ Todos reciben WAV PCM 16 kHz mono (ya convertido por el router) y devuelven `(te
 """
 import io
 import json
+import logging
 import os
 import threading
 import wave
@@ -24,6 +25,7 @@ POR_DEFECTO = "azure"
 DIR_MODELO = Path(__file__).parent / "modelos" / "ctc"
 FRECUENCIA = 16_000
 MIN_MUESTRAS = 400  # 25 ms: menos que la ventana de la primera convolución de XLS-R; se responde "no se entendió"
+logger = logging.getLogger("jarvis")
 TEXTO_MOCK = "jarvis precio del bitcoin para mañana"
 CONFIANZA_MOCK = 0.93
 
@@ -112,6 +114,27 @@ def cargar_modelo(carpeta: Path) -> ModeloCtc:
         if carpeta not in _MODELOS:
             _MODELOS[carpeta] = ModeloCtc(carpeta)
         return _MODELOS[carpeta]
+
+
+def precargar() -> threading.Thread | None:
+    """Con `PROVEEDOR_VOZ=propio` y el modelo descargado, lo carga en un hilo aparte al arrancar el servidor, para que
+    la primera transcripción no espere esa carga. Un fallo no detiene la app: la petición dará el 503 con su causa."""
+    try:
+        if proveedor_activo() != "propio" or not modelo_disponible():
+            return None
+    except ApiError:
+        return None
+
+    def cargar():
+        try:
+            cargar_modelo(DIR_MODELO)
+            logger.info("Modelo de voz propio cargado (%s).", DIR_MODELO)
+        except ApiError as error:
+            logger.warning("No se pudo precargar el modelo de voz propio: %s", error.mensaje)
+
+    hilo = threading.Thread(target=cargar, name="precarga-voz", daemon=True)
+    hilo.start()
+    return hilo
 
 
 class TranscriptorPropio:

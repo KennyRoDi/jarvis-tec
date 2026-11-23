@@ -252,3 +252,42 @@ def test_info_lee_las_metricas_del_modelo(cliente, monkeypatch, modelo_vacio):
     cuerpo = cliente.get("/api/voz/info").json()
     assert cuerpo["proveedor"] == "propio"
     assert cuerpo["modelo"] == {"nombre": "xlsr_ctc", "disponible": True, "wer_val": 0.31, "cer_val": 0.12}
+
+
+@pytest.mark.parametrize("proveedor", ["azure", "mock", "google"])
+def test_precargar_no_hace_nada_si_el_proveedor_no_es_propio(monkeypatch, modelo_falso, proveedor):
+    monkeypatch.setenv("PROVEEDOR_VOZ", proveedor)
+    assert proveedores.precargar() is None
+    assert proveedores._MODELOS == {}
+
+
+def test_precargar_no_hace_nada_sin_modelo(monkeypatch, modelo_vacio):
+    monkeypatch.setenv("PROVEEDOR_VOZ", "propio")
+    assert proveedores.precargar() is None
+
+
+def test_precargar_carga_el_modelo_en_un_hilo(modelo_falso):
+    hilo = proveedores.precargar()
+    hilo.join(5)
+    assert hilo.daemon and not hilo.is_alive()
+    assert modelo_falso in proveedores._MODELOS
+
+
+def test_precargar_con_modelo_danado_no_rompe_y_la_peticion_da_503(cliente, assert_error, modelo_falso):
+    (modelo_falso / "vocabulario.json").unlink()
+    proveedores.precargar().join(5)
+    assert proveedores._MODELOS == {}
+    assert_error(enviar(cliente, wav(0.5)), 503, "MODELO_NO_ENTRENADO")
+
+
+def test_al_arrancar_el_servidor_se_precarga(monkeypatch, modelo_falso):
+    from fastapi.testclient import TestClient
+
+    import main
+
+    hilos = []
+    original = proveedores.precargar
+    monkeypatch.setattr(proveedores, "precargar", lambda: hilos.append(original()) or hilos[-1])
+    with TestClient(main.app):
+        hilos[0].join(5)
+    assert modelo_falso in proveedores._MODELOS
