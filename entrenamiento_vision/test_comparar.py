@@ -2,6 +2,7 @@
 la figura de errores se omite si falta matplotlib."""
 import copy
 import json
+from pathlib import Path
 
 import pytest
 
@@ -196,3 +197,19 @@ def test_diversidad_antes_que_confianza():
     b = resumen("EfficientNet-B0", ["tristeza", "tristeza", "tristeza", "felicidad"], reales, [0.9, 0.9, 0.9, 0.5])
     errores = comparar.seleccionar_errores(a, b, cantidad=2)
     assert [error["ruta"][-5:] for error in errores] == ["0.jpg", "3.jpg"]
+
+
+def test_figura_de_errores_solo_muestra_a_quien_acepto(tmp_path, monkeypatch):
+    """A7: sin `figuras=si` la imagen ni se abre (la celda dice por qué); con permiso o sin persona (FER) sí."""
+    pytest.importorskip("matplotlib")
+    from PIL import Image
+    abiertas = []
+    original = Image.open
+    monkeypatch.setattr(Image, "open", lambda ruta, *a, **k: abiertas.append(Path(ruta).name) or original(ruta, *a, **k))
+    for nombre in ("p01.png", "p02.png", "fer.png"):
+        Image.new("RGB", (8, 8)).save(tmp_path / nombre)
+    errores = [{"ruta": str(tmp_path / f"{persona or 'fer'}.png"), "persona": persona, "real": "neutral",
+                "a": {"predicha": "felicidad", "confianza": 0.9}, "b": {"predicha": "neutral", "confianza": 0.8}}
+               for persona in ("p01", "p02", None)]
+    comparar.figura_errores(errores, "A", "B", tmp_path / "errores.png", con_permiso={"p02"})
+    assert abiertas == ["p02.png", "fer.png"] and (tmp_path / "errores.png").is_file()

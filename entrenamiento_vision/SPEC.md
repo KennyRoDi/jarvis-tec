@@ -18,7 +18,7 @@ entrenamiento_vision/
   capturar.py             captura con la webcam, solo de personas en datos/personas.csv (V-01, listo)
   particionar.py          manifiesto.csv con hash, persona, clase y partición; --verificar (V-01, listo)
   test_datos.py           fuga por persona y por hash, mínimo de imágenes, clases por partición (CI)
-  datos/personas.csv      persona,fecha_consentimiento (identificadores anónimos, versionado)
+  datos/personas.csv      persona,fecha_consentimiento,publicar,video,figuras (identificadores anónimos, versionado)
   datos/particion_personas.csv  opcional: persona,particion fijadas a mano
   recortar.py             recorte del rostro con YuNet y el código de la app (vision_facial/recorte.py) antes de entrenar;
                           datos/recortes/ (no versionado) y datos/recortes.csv; descarta y cuenta las fotos sin rostro (C1)
@@ -114,7 +114,8 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
 
 ## Cómo completar V-01
 
-1. Imprimir `CONSENTIMIENTO.md`, firmarlo y registrar `pNN,AAAA-MM-DD` en `datos/personas.csv`.
+1. Imprimir `CONSENTIMIENTO.md`, firmarlo y registrar `pNN,AAAA-MM-DD,si|no,si|no,si|no` (publicar, video, figuras)
+   en `datos/personas.csv`.
 2. `pip install -r entrenamiento_vision/requirements.txt` y `python entrenamiento_vision/capturar.py --persona pNN`
    (varias sesiones cortas con luz y fondo distintos; objetivo ≥ 6 personas y ~75 imágenes por clase en total).
 3. `python entrenamiento_vision/particionar.py`: escribe `datos/manifiesto.csv`, imprime la tabla para `DATASET.md`

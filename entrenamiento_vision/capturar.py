@@ -42,6 +42,20 @@ def personas_con_consentimiento(ruta: Path = PERSONAS) -> set[str]:
         return {fila["persona"].strip() for fila in csv.DictReader(archivo) if fila.get("fecha_consentimiento", "").strip()}
 
 
+PERMISOS = ("publicar", "video", "figuras")  # columnas sí/no de datos/personas.csv, una por casilla de CONSENTIMIENTO.md
+
+
+def permisos(ruta: Path = PERSONAS) -> dict[str, set[str]]:
+    """`{persona: permisos aceptados}` de las personas con consentimiento. Una columna ausente o distinta de `si` cuenta
+    como **no** (A7 de la auditoría): nada se publica ni aparece en una figura sin la casilla marcada."""
+    if not ruta.is_file():
+        return {}
+    with ruta.open(newline="", encoding="utf-8") as archivo:
+        return {fila["persona"].strip(): {permiso for permiso in PERMISOS
+                                          if (fila.get(permiso) or "").strip().lower() in ("si", "sí")}
+                for fila in csv.DictReader(archivo) if (fila.get("fecha_consentimiento") or "").strip()}
+
+
 def validar_persona(persona: str, registradas: set[str]) -> None:
     if not PATRON_PERSONA.match(persona):
         raise ValueError(f"Identificador '{persona}' inválido: use p01, p02… (nunca el nombre de la persona).")
