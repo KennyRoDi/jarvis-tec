@@ -1,0 +1,101 @@
+archivo,hablante,frase_id,texto,texto_normalizado,particion,duracion_s
+001_h01.wav,h01,1,jarvis precio del bitcoin,jarvis precio del bitcoin,entrenamiento,2.89
+002_h01.wav,h01,2,jarvis cuál será el precio del bitcoin mañana,jarvis cual sera el precio del bitcoin manana,entrenamiento,4.24
+003_h01.wav,h01,3,precio del bitcoin en tres días,precio del bitcoin en tres dias,entrenamiento,4.26
+004_h01.wav,h01,4,bitcoin mañana,bitcoin manana,entrenamiento,2.89
+005_h01.wav,h01,5,jarvis tipo de cambio del bitcoin,jarvis tipo de cambio del bitcoin,entrenamiento,4.19
+006_h01.wav,h01,6,quiero saber el precio del bitcoin pasado mañana,quiero saber el precio del bitcoin pasado manana,entrenamiento,4.81
+007_h01.wav,h01,7,dame el precio del bitcoin dentro de cinco días,dame el precio del bitcoin dentro de cinco dias,entrenamiento,4.97
+008_h01.wav,h01,8,jarvis dime el precio del bitcoin en siete días,jarvis dime el precio del bitcoin en siete dias,validacion,5.93
+009_h01.wav,h01,9,jarvis cómo estará el precio del bitcoin en dos días,jarvis como estara el precio del bitcoin en dos dias,validacion,5.69
+010_h01.wav,h01,10,jarvis precio de un auto,jarvis precio de un auto,entrenamiento,3.64
+011_h01.wav,h01,11,precio de un carro usado,precio de un carro usado,entrenamiento,3.64
+012_h01.wav,h01,12,cuánto vale mi carro,cuanto vale mi carro,entrenamiento,3.17
+013_h01.wav,h01,13,jarvis cuánto vale mi carro si lo vendo,jarvis cuanto vale mi carro si lo vendo,entrenamiento,4.63
+014_h01.wav,h01,14,quiero saber el precio de un auto de segunda,quiero saber el precio de un auto de segunda,entrenamiento,4.63
+015_h01.wav,h01,15,dime el precio de un carro con cuatro años de uso,dime el precio de un carro con cuatro anos de uso,entrenamiento,5.07
+016_h01.wav,h01,16,jarvis dime el precio de un carro deportivo,jarvis dime el precio de un carro deportivo,validacion,4.81
+017_h01.wav,h01,17,calcula el precio de un auto que tiene dos dueños,calcula el precio de un auto que tiene dos duenos,validacion,5.49
+018_h01.wav,h01,18,jarvis calidad del vino,jarvis calidad del vino,entrenamiento,3.35
+019_h01.wav,h01,19,clasificar vino tinto,clasificar vino tinto,entrenamiento,2.86
+020_h01.wav,h01,20,clasificar vino blanco,clasificar vino blanco,entrenamiento,3.15
+021_h01.wav,h01,21,qué tan bueno es el vino,que tan bueno es el vino,entrenamiento,2.81
+022_h01.wav,h01,22,jarvis qué tan bueno es el vino tinto,jarvis que tan bueno es el vino tinto,entrenamiento,4.06
+023_h01.wav,h01,23,dime la calidad del vino blanco,dime la calidad del vino blanco,entrenamiento,3.87
+024_h01.wav,h01,24,quiero clasificar vino blanco,quiero clasificar vino blanco,validacion,4.00
+025_h01.wav,h01,25,jarvis analiza la calidad del vino tinto,jarvis analiza la calidad del vino tinto,validacion,4.65
+026_h01.wav,h01,26,jarvis el cliente se va,jarvis el cliente se va,entrenamiento,3.64
+027_h01.wav,h01,27,abandono de cliente,abandono de cliente,entrenamiento,4.03
+028_h01.wav,h01,28,jarvis predice el churn,jarvis predice el churn,entrenamiento,4.19
+029_h01.wav,h01,29,se va a pasar de compañía,se va a pasar de compania,entrenamiento,3.74
+030_h01.wav,h01,30,este cliente se va a pasar de compañía,este cliente se va a pasar de compania,entrenamiento,4.50
+031_h01.wav,h01,31,calcula el riesgo de abandono de cliente,calcula el riesgo de abandono de cliente,entrenamiento,4.37
+032_h01.wav,h01,32,jarvis cuál es el churn de este cliente,jarvis cual es el churn de este cliente,validacion,4.65
+033_h01.wav,h01,33,quiero saber si el cliente se va,quiero saber si el cliente se va,validacion,3.95
+034_h01.wav,h01,34,jarvis riesgo de derrame,jarvis riesgo de derrame,entrenamiento,3.41
+035_h01.wav,h01,35,riesgo de acv,riesgo de acv,entrenamiento,3.64
+036_h01.wav,h01,36,accidente cerebrovascular,accidente cerebrovascular,entrenamiento,4.42
+037_h01.wav,h01,37,jarvis cuál es mi riesgo de acv,jarvis cual es mi riesgo de acv,entrenamiento,6.66
+038_h01.wav,h01,38,calcula el riesgo de derrame de mi abuela,calcula el riesgo de derrame de mi abuela,entrenamiento,4.13
+039_h01.wav,h01,39,probabilidad de un accidente cerebrovascular,probabilidad de un accidente cerebrovascular,entrenamiento,4.13
+040_h01.wav,h01,40,jarvis qué tan alto es el riesgo de derrame,jarvis que tan alto es el riesgo de derrame,validacion,3.87
+041_h01.wav,h01,41,dime el riesgo de un accidente cerebrovascular,dime el riesgo de un accidente cerebrovascular,validacion,4.13
+042_h01.wav,h01,42,jarvis tipo de hepatitis,jarvis tipo de hepatitis,entrenamiento,3.46
+043_h01.wav,h01,43,diagnóstico de hepatitis,diagnostico de hepatitis,entrenamiento,3.46
+044_h01.wav,h01,44,estado del hígado,estado del higado,entrenamiento,2.57
+045_h01.wav,h01,45,jarvis cómo está el estado del hígado,jarvis como esta el estado del higado,entrenamiento,3.93
+046_h01.wav,h01,46,quiero un diagnóstico de hepatitis,quiero un diagnostico de hepatitis,entrenamiento,3.80
+047_h01.wav,h01,47,qué tipo de hepatitis tiene el paciente,que tipo de hepatitis tiene el paciente,entrenamiento,3.67
+048_h01.wav,h01,48,revisa el estado del hígado del paciente,revisa el estado del higado del paciente,validacion,4.37
+049_h01.wav,h01,49,jarvis dame el diagnóstico de hepatitis,jarvis dame el diagnostico de hepatitis,validacion,3.61
+050_h01.wav,h01,50,jarvis etapa de cirrosis,jarvis etapa de cirrosis,entrenamiento,3.90
+051_h01.wav,h01,51,tipo de cirrosis,tipo de cirrosis,entrenamiento,2.89
+052_h01.wav,h01,52,estadio de la cirrosis,estadio de la cirrosis,entrenamiento,2.76
+053_h01.wav,h01,53,jarvis en qué etapa de cirrosis está el paciente,jarvis en que etapa de cirrosis esta el paciente,entrenamiento,5.36
+054_h01.wav,h01,54,calcula el estadio de la cirrosis,calcula el estadio de la cirrosis,entrenamiento,4.52
+055_h01.wav,h01,55,qué tipo de cirrosis es,que tipo de cirrosis es,entrenamiento,2.70
+056_h01.wav,h01,56,dime la etapa de cirrosis del paciente,dime la etapa de cirrosis del paciente,validacion,3.22
+057_h01.wav,h01,57,jarvis cuál es el estadio de la cirrosis,jarvis cual es el estadio de la cirrosis,validacion,3.67
+058_h01.wav,h01,58,jarvis grasa corporal,jarvis grasa corporal,entrenamiento,3.30
+059_h01.wav,h01,59,porcentaje de grasa,porcentaje de grasa,entrenamiento,3.28
+060_h01.wav,h01,60,masa corporal,masa corporal,entrenamiento,2.50
+061_h01.wav,h01,61,jarvis cuál es mi porcentaje de grasa,jarvis cual es mi porcentaje de grasa,entrenamiento,3.61
+062_h01.wav,h01,62,calcula mi grasa corporal,calcula mi grasa corporal,entrenamiento,3.59
+063_h01.wav,h01,63,quiero saber mi masa corporal,quiero saber mi masa corporal,entrenamiento,3.85
+064_h01.wav,h01,64,dime el porcentaje de grasa corporal,dime el porcentaje de grasa corporal,validacion,4.06
+065_h01.wav,h01,65,jarvis estima mi grasa corporal,jarvis estima mi grasa corporal,validacion,3.82
+066_h01.wav,h01,66,jarvis precio del aguacate,jarvis precio del aguacate,entrenamiento,3.61
+067_h01.wav,h01,67,cuánto cuesta el aguacate,cuanto cuesta el aguacate,entrenamiento,2.96
+068_h01.wav,h01,68,precio de aguacate orgánico,precio de aguacate organico,entrenamiento,2.81
+069_h01.wav,h01,69,precio del aguacate convencional en estados unidos,precio del aguacate convencional en estados unidos,entrenamiento,4.63
+070_h01.wav,h01,70,cuánto cuesta el aguacate en chicago,cuanto cuesta el aguacate en chicago,entrenamiento,3.67
+071_h01.wav,h01,71,precio del aguacate orgánico en houston,precio del aguacate organico en houston,entrenamiento,5.85
+072_h01.wav,h01,72,jarvis precio del aguacate para el quince de marzo,jarvis precio del aguacate para el quince de marzo,entrenamiento,4.71
+073_h01.wav,h01,73,precio de aguacate convencional en todo el país,precio de aguacate convencional en todo el pais,entrenamiento,4.03
+074_h01.wav,h01,74,cuánto cuesta el aguacate en denver en enero,cuanto cuesta el aguacate en denver en enero,validacion,4.50
+075_h01.wav,h01,75,jarvis cuánto cuesta el aguacate orgánico en boston,jarvis cuanto cuesta el aguacate organico en boston,validacion,4.45
+076_h01.wav,h01,76,jarvis precio de la acción de apple,jarvis precio de la accion de apple,entrenamiento,4.06
+077_h01.wav,h01,77,precio de la acción de microsoft,precio de la accion de microsoft,entrenamiento,3.85
+078_h01.wav,h01,78,precio de la acción de amazon mañana,precio de la accion de amazon manana,entrenamiento,3.15
+079_h01.wav,h01,79,jarvis cómo va la bolsa,jarvis como va la bolsa,entrenamiento,2.99
+080_h01.wav,h01,80,la bolsa de google en tres días,la bolsa de google en tres dias,entrenamiento,3.33
+081_h01.wav,h01,81,precio de la acción de microsoft en cinco días,precio de la accion de microsoft en cinco dias,entrenamiento,3.72
+082_h01.wav,h01,82,precio de la acción de google pasado mañana,precio de la accion de google pasado manana,entrenamiento,3.80
+083_h01.wav,h01,83,jarvis cómo está la bolsa hoy,jarvis como esta la bolsa hoy,entrenamiento,2.89
+084_h01.wav,h01,84,dame el precio de la acción de amazon,dame el precio de la accion de amazon,validacion,3.59
+085_h01.wav,h01,85,jarvis precio de la acción de apple en dos días,jarvis precio de la accion de apple en dos dias,validacion,3.98
+086_h01.wav,h01,86,jarvis,jarvis,entrenamiento,1.90
+087_h01.wav,h01,87,hola jarvis,hola jarvis,entrenamiento,2.47
+088_h01.wav,h01,88,buenos días jarvis,buenos dias jarvis,entrenamiento,2.50
+089_h01.wav,h01,89,jarvis qué modelos tienes,jarvis que modelos tienes,entrenamiento,2.70
+090_h01.wav,h01,90,jarvis abre la cámara,jarvis abre la camara,entrenamiento,2.89
+091_h01.wav,h01,91,jarvis cambia al modo de video,jarvis cambia al modo de video,entrenamiento,2.96
+092_h01.wav,h01,92,jarvis cambia al modo de audio,jarvis cambia al modo de audio,entrenamiento,3.15
+093_h01.wav,h01,93,jarvis muestra las métricas,jarvis muestra las metricas,entrenamiento,2.76
+094_h01.wav,h01,94,jarvis clasifica esta imagen,jarvis clasifica esta imagen,entrenamiento,2.91
+095_h01.wav,h01,95,jarvis cancela,jarvis cancela,entrenamiento,2.63
+096_h01.wav,h01,96,jarvis repite la respuesta,jarvis repite la respuesta,entrenamiento,2.68
+097_h01.wav,h01,97,jarvis apaga el micrófono,jarvis apaga el microfono,entrenamiento,2.44
+098_h01.wav,h01,98,jarvis ayuda,jarvis ayuda,entrenamiento,2.16
+099_h01.wav,h01,99,gracias jarvis,gracias jarvis,entrenamiento,2.37
+100_h01.wav,h01,100,hasta luego jarvis,hasta luego jarvis,entrenamiento,2.63
