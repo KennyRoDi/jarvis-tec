@@ -22,7 +22,7 @@ def emocion(imagen: UploadFile = File(...)):
 @router.post("/clasificar")
 def clasificar(imagen: UploadFile = File(...), modelo: str | None = Form(None), recortar_rostro: bool = Form(True)):
     contenido, _ = leer_subida(imagen, TIPOS_IMAGEN, LIMITE_IMAGEN, "imagen")
-    activo = proveedores.proveedor_activo()
+    activo = proveedores.proveedor_clasificacion()
     clasificador = proveedores.clasificador(activo, modelo)
     with latencia.medir("vision.clasificar", activo) as medicion:
         resultado = clasificador.clasificar(contenido, recortar_rostro)
@@ -32,7 +32,7 @@ def clasificar(imagen: UploadFile = File(...), modelo: str | None = Form(None), 
 @router.post("/video")
 def video(video: UploadFile = File(...), modelo: str | None = Form(None), cada_n: int = Form(1, ge=1)):
     contenido, _ = leer_subida(video, TIPOS_VIDEO, LIMITE_VIDEO, "video")
-    activo = proveedores.proveedor_activo()
+    activo = proveedores.proveedor_clasificacion()
     clasificador = proveedores.clasificador(activo, modelo)
     with latencia.medir("vision.video", activo):
         resultado = clasificador.clasificar_video(contenido, cada_n)

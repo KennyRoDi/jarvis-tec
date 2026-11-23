@@ -31,3 +31,7 @@ entrenamiento_voz/datos/crudos/
 entrenamiento_*/salidas/
 entrenamiento_vision/datos/desarrollo/
 venv-vision/
+
+# Modelos de visión de desarrollo (FER-2013, no se entregan) y configuración local de agentes (auditoría B15)
+backend/features/vision_facial/modelos/*_desarrollo/
+.claude/
