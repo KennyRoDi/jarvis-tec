@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  advertenciaDe, crearMedidorFps, cuadroEnTiempo, modeloInicial, filasPuntajes, filasResumen, LIMITE_IMAGEN, LIMITE_VIDEO, recuadroRelativo,
+  advertenciaDe, crearCancelable, crearMedidorFps, esCancelacion, cuadroEnTiempo, modeloInicial, filasPuntajes, filasResumen, LIMITE_IMAGEN, LIMITE_VIDEO, recuadroRelativo,
   tipoGrabacion, tituloComparacion, validarArchivo,
 } from './PanelVideo.logica'
 
@@ -141,5 +141,23 @@ describe('tituloComparacion (A1)', () => {
   it('marca solo los modelos de desarrollo', () => {
     expect(tituloComparacion(disponibles, 'mobilenet_v3_fer2013_desarrollo')).toBe('MOBILENET_V3_FER2013_DESARROLLO · MODELO DE DESARROLLO')
     expect(tituloComparacion(disponibles, 'mobilenet_v3')).toBe('MOBILENET_V3')
+  })
+})
+
+describe('crearCancelable (A11)', () => {
+  it('iniciar cancela la solicitud anterior y cancelar la actual', () => {
+    const cancelable = crearCancelable()
+    const primera = cancelable.iniciar()
+    const segunda = cancelable.iniciar()
+    expect([primera.aborted, segunda.aborted]).toEqual([true, false])
+    cancelable.cancelar()
+    expect(segunda.aborted).toBe(true)
+    cancelable.cancelar() // sin solicitud en curso no falla
+  })
+
+  it('esCancelacion reconoce solo el código CANCELADO', () => {
+    expect(esCancelacion({ codigo: 'CANCELADO' })).toBe(true)
+    expect(esCancelacion({ codigo: 'TIEMPO_AGOTADO' })).toBe(false)
+    expect(esCancelacion(null)).toBe(false)
   })
 })
