@@ -1,0 +1,228 @@
+{
+  "arquitectura": "MobileNetV3-Large",
+  "fuente": "propio",
+  "accuracy": 0.9414,
+  "f1_macro": 0.9415,
+  "ms_por_imagen": 6.7,
+  "ms_por_imagen_equipo": "ONNX Runtime CPU, x86_64, Linux",
+  "por_clase": {
+    "felicidad": {
+      "precision": 0.9828,
+      "recall": 0.95,
+      "f1": 0.9661,
+      "soporte": 60
+    },
+    "tristeza": {
+      "precision": 0.8889,
+      "recall": 0.9333,
+      "f1": 0.9106,
+      "soporte": 60
+    },
+    "sorpresa": {
+      "precision": 0.9672,
+      "recall": 1.0,
+      "f1": 0.9833,
+      "soporte": 59
+    },
+    "neutral": {
+      "precision": 0.9298,
+      "recall": 0.8833,
+      "f1": 0.906,
+      "soporte": 60
+    }
+  },
+  "matriz_confusion": [
+    [
+      57,
+      2,
+      0,
+      1
+    ],
+    [
+      1,
+      56,
+      0,
+      3
+    ],
+    [
+      0,
+      0,
+      59,
+      0
+    ],
+    [
+      0,
+      5,
+      2,
+      53
+    ]
+  ],
+  "orden_clases": [
+    "felicidad",
+    "tristeza",
+    "sorpresa",
+    "neutral"
+  ],
+  "validacion": {
+    "accuracy": 0.9087,
+    "f1_macro": 0.9092,
+    "por_clase": {
+      "felicidad": {
+        "precision": 1.0,
+        "recall": 0.9242,
+        "f1": 0.9606,
+        "soporte": 66
+      },
+      "tristeza": {
+        "precision": 0.9104,
+        "recall": 0.9242,
+        "f1": 0.9173,
+        "soporte": 66
+      },
+      "sorpresa": {
+        "precision": 0.8101,
+        "recall": 0.9697,
+        "f1": 0.8828,
+        "soporte": 66
+      },
+      "neutral": {
+        "precision": 0.9464,
+        "recall": 0.8154,
+        "f1": 0.876,
+        "soporte": 65
+      }
+    },
+    "matriz_confusion": [
+      [
+        61,
+        0,
+        4,
+        1
+      ],
+      [
+        0,
+        61,
+        3,
+        2
+      ],
+      [
+        0,
+        2,
+        64,
+        0
+      ],
+      [
+        0,
+        4,
+        8,
+        53
+      ]
+    ],
+    "orden_clases": [
+      "felicidad",
+      "tristeza",
+      "sorpresa",
+      "neutral"
+    ]
+  },
+  "semilla": 42,
+  "config": {
+    "arquitectura": "mobilenet_v3",
+    "tamano": 224,
+    "lote": 32,
+    "epocas_cabeza": 3,
+    "epocas_ajuste": 6,
+    "lr_cabeza": 0.001,
+    "lr_ajuste": 0.0001,
+    "bloques_ajuste": 3,
+    "paciencia": 3,
+    "semilla": 42,
+    "preentrenado": true,
+    "dispositivo": "cuda",
+    "trabajadores": 0,
+    "tta": true
+  },
+  "imagenes": {
+    "entrenamiento": 1174,
+    "validacion": 263,
+    "prueba": 239
+  },
+  "manifiesto_sha256": "c0473c4625f6",
+  "onnx": {
+    "opset": 18,
+    "diferencia_maxima_torch": 8.58e-06,
+    "tolerancia": 0.0001
+  },
+  "origen_datos": "kdef",
+  "robustez": {
+    "variantes": {
+      "original": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9415,
+        "consistencia": 1.0
+      },
+      "espejo": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9415,
+        "consistencia": 1.0
+      },
+      "desplazada": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9423,
+        "consistencia": 0.9498
+      },
+      "rotada_+15": {
+        "accuracy": 0.9247,
+        "f1_macro": 0.9251,
+        "consistencia": 0.9372
+      },
+      "rotada_-15": {
+        "accuracy": 0.9372,
+        "f1_macro": 0.9374,
+        "consistencia": 0.9372
+      },
+      "acercada": {
+        "accuracy": 0.9623,
+        "f1_macro": 0.9625,
+        "consistencia": 0.9414
+      },
+      "alejada": {
+        "accuracy": 0.9372,
+        "f1_macro": 0.937,
+        "consistencia": 0.9247
+      },
+      "oscura": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9416,
+        "consistencia": 0.9749
+      },
+      "clara": {
+        "accuracy": 0.9331,
+        "f1_macro": 0.9332,
+        "consistencia": 0.9791
+      },
+      "bajo_contraste": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9416,
+        "consistencia": 0.9707
+      },
+      "borrosa": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9411,
+        "consistencia": 0.9791
+      },
+      "gris": {
+        "accuracy": 0.9121,
+        "f1_macro": 0.9122,
+        "consistencia": 0.8996
+      },
+      "espejo_desplazada_rotada": {
+        "accuracy": 0.9456,
+        "f1_macro": 0.9456,
+        "consistencia": 0.9456
+      }
+    },
+    "consistencia_todas": 0.8075,
+    "f1_macro_peor": 0.9122
+  }
+}

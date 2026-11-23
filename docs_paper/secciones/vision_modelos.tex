@@ -23,9 +23,11 @@ Se usó AdamW~\cite{Loshchilov2019adamw}, entropía cruzada y lotes de 32. Las c
 base congelada se mantienen en modo de evaluación: de lo contrario siguen actualizando sus estadísticas con rostros
 muy distintos a ImageNet, lo que en los experimentos de desarrollo bajó el F1 macro de validación de la primera época.
 
-\textbf{Aumento de datos}, solo en entrenamiento: recorte aleatorio del 80 al 100\,\%, espejo horizontal (las cuatro
-expresiones son simétricas), rotación de $\pm10^\circ$ y variaciones de brillo, contraste y saturación, que imitan los
-cambios de luz entre sesiones de captura.
+\textbf{Aumento de datos}, solo en entrenamiento: recorte aleatorio del 70 al 100\,\%, espejo horizontal (las cuatro
+expresiones son simétricas), desplazamiento de hasta el 10\,\%, rotación de $\pm15^\circ$, inclinación y perspectiva
+leves, variaciones de brillo, contraste, saturación y tono, conversión ocasional a gris, desenfoque y oclusión de un
+área pequeña, que imitan los cambios de posición, luz y enfoque de la cámara. Al predecir se promedian las
+probabilidades de la imagen y de su reflejo (\emph{test-time augmentation}); la aplicación hace lo mismo.
 
 \textbf{Selección y evaluación.} Se conservan los pesos de la época con mayor F1 macro de validación; el conjunto de
 prueba se evalúa una sola vez con esos pesos. Se reportan accuracy, matriz de confusión y precisión, exhaustividad y
