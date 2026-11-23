@@ -47,8 +47,26 @@ def desde_manifiesto(filas: list[dict] | None = None, recortes: Path | None = No
     if errores:
         raise particionar.ErrorDatos("Sin las fotos sin rostro, el conjunto no cumple el SPEC: " + "; ".join(errores))
     recortes = recortes or recortar.RECORTES
+    verificar_recortes(quedan, registro, recortes)
     return [Muestra(recortes / registro[fila["ruta"]]["recorte"], fila["clase"], fila["particion"], fila["persona"])
             for fila in quedan]
+
+
+def verificar_recortes(filas: list[dict], registro: dict[str, dict], recortes: Path) -> None:
+    """Cada recorte existe y es el que escribió `recortar.py` (su SHA-256): un zip del Release o una copia a Colab
+    incompletos o de otra corrida fallan aquí, no en silencio a mitad del entrenamiento (M4 de la auditoría)."""
+    faltan, distintos = [], []
+    for fila in filas:
+        entrada = registro[fila["ruta"]]
+        ruta = recortes / entrada["recorte"]
+        if not ruta.is_file():
+            faltan.append(entrada["recorte"])
+        elif recortar.sha256_archivo(ruta) != entrada.get("sha256_recorte"):
+            distintos.append(entrada["recorte"])
+    if faltan or distintos:
+        raise particionar.ErrorDatos(f"Recortes en {recortes} que no coinciden con recortes.csv ({len(faltan)} faltan, "
+                                     f"{len(distintos)} distintos; p. ej. {', '.join((faltan + distintos)[:3])}): "
+                                     "copiar de nuevo la carpeta o volver a correr `recortar.py`.")
 
 
 def _imagenes(carpeta: Path) -> list[Path]:

@@ -252,3 +252,19 @@ def test_manifiesto_con_fuga_no_se_entrena(tmp_path):
               "particion": "entrenamiento" if i else "prueba"} for i in range(3)]
     with pytest.raises(particionar.ErrorDatos, match="Fuga"):
         datos.desde_manifiesto(filas, tmp_path)
+
+
+def test_ruta_relativa_dentro_y_fuera_de_la_carpeta():
+    """M3: `comparar.py` busca las imágenes bajo entrenamiento_vision/; en Colab quedan en /content/.../recortes/."""
+    assert train.ruta_relativa(train.CARPETA / "datos" / "recortes" / "p01" / "a.jpg.png") == "datos/recortes/p01/a.jpg.png"
+    assert train.ruta_relativa(Path("/content/jarvis/datos/recortes/p01/a.jpg.png")) == "datos/recortes/p01/a.jpg.png"
+    assert train.ruta_relativa(Path("/content/otra/a.png")) == "/content/otra/a.png"
+
+
+def test_semillas_piden_algoritmos_deterministas(monkeypatch):
+    """M7: en GPU cudnn determinista no basta."""
+    monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG", raising=False)
+    train.fijar_semillas(1)
+    assert torch.are_deterministic_algorithms_enabled() and torch.is_deterministic_algorithms_warn_only_enabled()
+    assert train.os.environ["CUBLAS_WORKSPACE_CONFIG"] == ":4096:8"
+    torch.use_deterministic_algorithms(False)

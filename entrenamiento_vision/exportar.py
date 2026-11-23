@@ -15,7 +15,6 @@ Antes de escribir comprueba que PyTorch y ONNX Runtime dan los mismos logits (to
     python entrenamiento_vision/exportar.py --fuente fer2013 --arquitectura mobilenet_v3   # provisional, de desarrollo
 """
 import argparse
-import hashlib
 import json
 import platform
 import shutil
@@ -30,8 +29,8 @@ import torch
 
 import datos
 import modelos
-import particionar
 import recortar
+import train
 
 CARPETA = Path(__file__).resolve().parent
 SALIDAS = CARPETA / "salidas"
@@ -94,14 +93,25 @@ def latencia_onnx(ruta: Path, tamano: int, repeticiones: int = 50) -> float:
     return round(statistics.median(tiempos), 2)
 
 
-def huella_manifiesto(ruta: Path = particionar.MANIFIESTO) -> str | None:
-    return hashlib.sha256(ruta.read_bytes()).hexdigest()[:12] if ruta.is_file() else None
-
-
 def preproceso(tamano: int) -> dict:
     """Lo mismo que `train.transformaciones(entrenamiento=False)`: RGB, redimensión bilineal a `tamano`, [0, 1], normalizar."""
     return {"tamano": [tamano, tamano], "media": list(modelos.MEDIA), "desviacion": list(modelos.DESVIACION),
             "interpolacion": "bilineal", "canales": "RGB", "escala": 1 / 255, "recorte_margen": RECORTE_MARGEN}
+
+
+def huella_entrenamiento(resumen: dict) -> str | None:
+    """La huella de los datos **con que se entrenó** (la guarda `train.py`), no la del manifiesto actual (M5). Si el
+    manifiesto o los recortes cambiaron desde entonces, el modelo ya no describe esos datos: no se exporta."""
+    if resumen["fuente"] != "propio":
+        return None
+    entrenada = resumen.get("manifiesto_sha256")
+    if entrenada is None:
+        raise ValueError("metricas.json no tiene `manifiesto_sha256`: volver a entrenar con este train.py.")
+    actual = train.huella_datos()
+    if actual is not None and actual != entrenada:
+        raise ValueError(f"Los datos cambiaron desde el entrenamiento (huella {entrenada} contra {actual} ahora): "
+                         "volver a entrenar antes de exportar.")
+    return entrenada
 
 
 def metricas_app(resumen: dict, ms_por_imagen: float, diferencia: float, manifiesto: str | None) -> dict:
@@ -141,8 +151,7 @@ def exportar(origen: Path, destino: Path) -> dict:
         diferencia = diferencia_maxima(modelo, ruta, tamano)
         if not diferencia <= TOLERANCIA:
             raise ValueError(f"ONNX difiere de PyTorch en {diferencia:.2e} (> {TOLERANCIA:.0e}); no se exporta.")
-        salida = metricas_app(resumen, latencia_onnx(ruta, tamano), round(diferencia, 8),
-                              huella_manifiesto() if resumen["fuente"] == "propio" else None)
+        salida = metricas_app(resumen, latencia_onnx(ruta, tamano), round(diferencia, 8), huella_entrenamiento(resumen))
         destino.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ruta, destino / "modelo.onnx")
     escribir = {"clases.json": list(datos.CLASES), "preproceso.json": preproceso(tamano), "metricas.json": salida}

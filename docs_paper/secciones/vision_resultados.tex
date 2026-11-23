@@ -63,6 +63,8 @@ mayor confianza.
 \textbf{Curvas de aprendizaje.} \pendiente{comentar la Fig.~\ref{fig:vision-curvas}: si el F1 de validación mejora
 al descongelar los bloques y si la mejor época es la última (en ese caso, más épocas podrían ayudar)}.
 
+% Todas las columnas de la tabla salen de latencia.json (medir_video.py en el equipo de la demo), incluida ms/img
+% (auditoría M1); solo el tamaño del ONNX viene de la exportación.
 \textbf{Latencia y video.} Todas las mediciones de la Tabla~\ref{tab:vision-latencia} se hicieron en el equipo de la
 demostración (\VisionEquipo{}), en CPU, con ONNX Runtime. Sobre el video propio, MobileNetV3-L procesó
 \VisionFPSA{} cuadros por segundo y EfficientNet-B0, \VisionFPSB{} (mediana de tres corridas, incluida la detección del

@@ -4,6 +4,8 @@ Para cada modelo descargado en `modelos/`:
 - **Video**: `clasificar_video` sobre todos los cuadros del video, `repeticiones` veces (FPS de inferencia, contrato §5).
 - **Cámara en vivo**: cada cuadro del video como JPEG por `POST /api/vision/clasificar` (lo que hace la interfaz con la
   cámara), con la latencia del servidor; `fps_camara` = 1000 / media. No incluye la red ni la captura del navegador.
+- **Clasificación**: el primer cuadro por `/clasificar` con `recortar_rostro=false`, `REPETICIONES_CLASIFICACION`
+  veces: preproceso + ONNX sin YuNet. Es la columna "ms/img" del paper, medida aquí y no donde se exportó (M1).
 
     cd backend && python -m features.vision_facial.medir_video ruta/al/video.mp4
     cd backend && python -m features.vision_facial.medir_video video.mp4 --salida ../entrenamiento_vision/latencia.json
@@ -20,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 FPS_MINIMO = 5.0  # el enunciado
+REPETICIONES_CLASIFICACION = 50
 SALIDA = Path(__file__).resolve().parents[3] / "entrenamiento_vision" / "latencia.json"
 
 
@@ -52,10 +55,22 @@ def subir_video(cliente, contenido: bytes, nombre: str) -> dict:
     return respuesta.json()
 
 
+def clasificacion_ms(cliente, nombre: str, jpeg: bytes) -> dict:
+    """Latencia del servidor de solo preproceso + ONNX (sin detectar el rostro), en este equipo."""
+    latencias = []
+    for _ in range(REPETICIONES_CLASIFICACION):
+        respuesta = cliente.post("/api/vision/clasificar", files={"imagen": ("c.jpg", jpeg, "image/jpeg")},
+                                 data={"modelo": nombre, "recortar_rostro": "false"})
+        respuesta.raise_for_status()
+        latencias.append(respuesta.json()["latencia_ms"])
+    return {"n": len(latencias), "mediana_ms": round(statistics.median(latencias), 2), "p95_ms": round(_p95(latencias), 2)}
+
+
 def medir_modelo(cliente, nombre: str, contenido: bytes, repeticiones: int, cada_n_camara: int) -> dict:
     corridas = [subir_video(cliente, contenido, nombre) for _ in range(repeticiones)]
     latencias = []
-    for jpeg in jpegs(contenido, cada_n_camara):
+    cuadros_camara = jpegs(contenido, cada_n_camara)
+    for jpeg in cuadros_camara:
         respuesta = cliente.post("/api/vision/clasificar", files={"imagen": ("c.jpg", jpeg, "image/jpeg")},
                                  data={"modelo": nombre})
         respuesta.raise_for_status()
@@ -70,6 +85,7 @@ def medir_modelo(cliente, nombre: str, contenido: bytes, repeticiones: int, cada
         "camara": {"n": len(latencias), "media_ms": round(media_camara, 1),
                    "mediana_ms": round(statistics.median(latencias), 1), "p95_ms": round(_p95(latencias), 1),
                    "fps_camara": round(1000 / media_camara, 1)},
+        "clasificacion": clasificacion_ms(cliente, nombre, cuadros_camara[0]),
         "cumple_5_fps": min(fps) >= FPS_MINIMO and 1000 / media_camara >= FPS_MINIMO,
     }
 

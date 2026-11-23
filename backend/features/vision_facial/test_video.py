@@ -192,6 +192,8 @@ def test_medir_video_escribe_latencia_json(monkeypatch, disco, detector_por_colo
     for modelo in resultado["modelos"].values():
         assert len(modelo["fps_inferencia"]["corridas"]) == 2 and modelo["frames_procesados"] == 30
         assert modelo["camara"]["n"] == 10 and modelo["cumple_5_fps"] is True
+        assert modelo["clasificacion"]["n"] == medir_video.REPETICIONES_CLASIFICACION
+        assert 0 <= modelo["clasificacion"]["mediana_ms"] <= modelo["clasificacion"]["p95_ms"]
         assert modelo["resumen"] == {"felicidad": 10, "sin_rostro": 5, "sorpresa": 15}
     assert "cumple: True" in capsys.readouterr().out
 

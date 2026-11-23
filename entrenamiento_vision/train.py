@@ -11,7 +11,9 @@ dejando fuera una persona. `experimento()` es pura (no escribe en disco); `guard
 """
 import argparse
 import copy
+import hashlib
 import json
+import os
 import random
 import statistics
 import sys
@@ -28,6 +30,8 @@ from torchvision import transforms as T
 
 import datos
 import modelos
+import particionar
+import recortar
 
 CARPETA = Path(__file__).resolve().parent
 SALIDAS = CARPETA / "salidas"
@@ -58,6 +62,10 @@ def fijar_semillas(semilla: int) -> None:
     torch.manual_seed(semilla)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+    # En GPU algunas operaciones no son deterministas aunque cudnn lo sea (M7 de la auditoría): se piden las
+    # deterministas y, si una no tiene versión determinista, se avisa en lugar de fallar. CUBLAS lo exige en CUDA ≥ 10.2.
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True, warn_only=True)
 
 
 def transformaciones(tamano: int, entrenamiento: bool) -> T.Compose:
@@ -111,12 +119,25 @@ def predecir(modelo: nn.Module, muestras, config: Config) -> tuple[np.ndarray, n
     return reales, predichas
 
 
+def huella_datos(manifiesto: Path = particionar.MANIFIESTO, registro: Path = recortar.REGISTRO) -> str | None:
+    """Huella de `manifiesto.csv` y `recortes.csv` (sin ellos, `None`): identifica los datos de un entrenamiento."""
+    if not manifiesto.is_file():
+        return None
+    resumen = hashlib.sha256(manifiesto.read_bytes())
+    if registro.is_file():
+        resumen.update(registro.read_bytes())
+    return resumen.hexdigest()[:12]
+
+
 def ruta_relativa(ruta: Path) -> str:
-    """Relativa a `entrenamiento_vision/` si está dentro (así se compara entre máquinas); si no, la absoluta."""
+    """Relativa a `entrenamiento_vision/` (así `comparar.py` encuentra la imagen en otra máquina). Fuera de esa carpeta
+    (p. ej. `/content/...` en Colab) se guarda desde su carpeta `recortes/` como `datos/recortes/...`, donde la deja
+    `recortar.py`; solo si tampoco está bajo un `recortes/` queda la absoluta (M3 de la auditoría)."""
     try:
         return Path(ruta).resolve().relative_to(CARPETA).as_posix()
     except ValueError:
-        return Path(ruta).as_posix()
+        partes = Path(ruta).as_posix().rsplit("/recortes/", 1)
+        return f"datos/recortes/{partes[1]}" if len(partes) == 2 else Path(ruta).as_posix()
 
 
 def evaluar_prueba(modelo: nn.Module, muestras, config: Config) -> dict:
@@ -330,6 +351,8 @@ def main(argumentos: list[str] | None = None) -> int:
     muestras = (datos.desde_fer2013(por_clase=opciones.por_clase) if opciones.fuente == "fer2013"
                 else datos.desde_manifiesto())
     resultado = experimento(muestras, config, opciones.fuente, opciones.por_persona)
+    if opciones.fuente == "propio":  # los datos con que se entrenó, no los que haya al exportar (M5)
+        resultado["metricas"]["manifiesto_sha256"] = huella_datos()
     carpeta = opciones.salida or SALIDAS / opciones.fuente / opciones.arquitectura
     guardar(resultado, carpeta)
     resumen = resultado["metricas"]

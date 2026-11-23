@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Dependencias
-        run: pip install -r requirements.txt ruff
+        run: pip install -r requirements.txt ruff==0.17.6
       - name: Lint (ruff.toml)
         run: ruff check backend herramientas entrenamiento_vision
       - name: Pruebas (sin credenciales de nube; las de integración se omiten solas)
