@@ -5,8 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 import { clasificarImagen } from '../api/cliente'
 import { Panel } from '../componentes/comunes/Panel'
 import { MensajeError, RecuadroRostro, ResultadoClasificacion, SelectorModelo } from './PanelImagenVideo.comun'
-import { capturarCuadro, etiquetaClase, mensajeError, useCamaraCompartida, useModelosVision } from './PanelImagenVideo.hooks'
-import { tituloComparacion, validarArchivo } from './PanelVideo.logica'
+import {
+  capturarCuadro, etiquetaClase, mensajeError, useCamaraCompartida, useCancelable, useModelosVision,
+} from './PanelImagenVideo.hooks'
+import { esCancelacion, tituloComparacion, validarArchivo } from './PanelVideo.logica'
 import ESTILOS from './PanelImagenVideo.module.css'
 
 export function PanelImagen() {
@@ -21,11 +23,14 @@ export function PanelImagen() {
   const entrada = useRef(null)
   const video = useRef(null)
   const errorCamara = useCamaraCompartida(video, camara)
+  const peticion = useCancelable()
 
   useEffect(() => () => imagen && URL.revokeObjectURL(imagen.url), [imagen])
 
   const usar = (blob) => {
     const problema = validarArchivo(blob, 'imagen')
+    peticion.cancelar() // una clasificación en curso era de la imagen anterior
+    setCargando(false)
     setResultados([])
     setError(problema)
     if (problema) return
@@ -46,15 +51,19 @@ export function PanelImagen() {
 
   const clasificar = async (modelos) => {
     if (!imagen) return
+    const signal = peticion.iniciar()
     setCargando(true)
     setError(null)
     try {
-      setResultados(await Promise.all(modelos.map((nombre) => clasificarImagen(imagen.blob, { modelo: nombre, recortarRostro: recortar }))))
+      const respuestas = await Promise.all(modelos.map((nombre) =>
+        clasificarImagen(imagen.blob, { modelo: nombre, recortarRostro: recortar, signal })))
+      if (!signal.aborted) setResultados(respuestas)
     } catch (motivo) {
+      if (esCancelacion(motivo) || signal.aborted) return
       setResultados([])
       setError(mensajeError(motivo))
     } finally {
-      setCargando(false)
+      if (!signal.aborted) setCargando(false)
     }
   }
 

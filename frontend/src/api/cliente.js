@@ -2,26 +2,43 @@
 // Con VITE_USAR_MOCKS=true responde con los mocks del contrato (mocks.js) sin llamar al backend.
 
 import { IDIOMA } from '../configuracion'
-import { ApiError, errorSinConexion, errorTiempoAgotado } from './errores'
+import { ApiError, errorCancelado, errorSinConexion, errorTiempoAgotado } from './errores'
 
-export { ApiError, SIN_CONEXION, TIEMPO_AGOTADO } from './errores'
+export { ApiError, CANCELADO, SIN_CONEXION, TIEMPO_AGOTADO } from './errores'
 
 /** Tiempo límite por defecto de una solicitud; el video usa uno mayor (TIEMPO_VIDEO_MS). */
 export const TIEMPO_LIMITE_MS = 20000
 export const TIEMPO_VIDEO_MS = 180000
 
-async function solicitar(ruta, { tiempoLimiteMs = TIEMPO_LIMITE_MS, ...opciones } = {}) {
+/**
+ * `fetch` con tiempo límite (que cubre también la lectura del cuerpo) y, opcionalmente, un `signal` de quien llama
+ * para cancelarla: entonces rechaza con `CANCELADO`, no con `TIEMPO_AGOTADO` (auditoría A11).
+ */
+export async function solicitar(ruta, { tiempoLimiteMs = TIEMPO_LIMITE_MS, signal, ...opciones } = {}) {
   const control = new AbortController()
-  const temporizador = setTimeout(() => control.abort(), tiempoLimiteMs)
+  let agotado = false
+  const temporizador = setTimeout(() => {
+    agotado = true
+    control.abort()
+  }, tiempoLimiteMs)
+  const alCancelar = () => control.abort()
+  if (signal?.aborted) control.abort()
+  else signal?.addEventListener('abort', alCancelar, { once: true })
   let respuesta
+  let cuerpo
   try {
     respuesta = await fetch(ruta, { ...opciones, signal: control.signal })
+    cuerpo = await respuesta.json().catch((error) => {
+      if (error?.name === 'AbortError') throw error
+      return null
+    })
   } catch (error) {
-    throw error?.name === 'AbortError' ? errorTiempoAgotado(tiempoLimiteMs) : errorSinConexion()
+    if (error?.name !== 'AbortError') throw errorSinConexion()
+    throw agotado ? errorTiempoAgotado(tiempoLimiteMs) : errorCancelado()
   } finally {
     clearTimeout(temporizador)
+    signal?.removeEventListener('abort', alCancelar)
   }
-  const cuerpo = await respuesta.json().catch(() => null)
   if (!respuesta.ok) {
     // Un 5xx sin el formato de error de la spec viene del proxy de Vite: FastAPI está caído.
     if (!cuerpo?.error && respuesta.status >= 500) throw errorSinConexion()
@@ -66,13 +83,16 @@ const real = {
 
   // §5 Visión facial
   detectarEmocion: (imagenBlob) => solicitar('/api/vision/emocion', archivo('imagen', imagenBlob, 'frame.jpg')),
-  /** @param {{ modelo?: string, recortarRostro?: boolean }} opciones */
-  clasificarImagen: (imagenBlob, { modelo, recortarRostro } = {}) =>
-    solicitar('/api/vision/clasificar', archivo('imagen', imagenBlob, 'imagen.jpg', { modelo, recortar_rostro: recortarRostro })),
-  /** @param {{ modelo?: string, cadaN?: number }} opciones */
-  clasificarVideo: (videoBlob, { modelo, cadaN } = {}) => solicitar('/api/vision/video', {
+  /** @param {{ modelo?: string, recortarRostro?: boolean, signal?: AbortSignal }} opciones */
+  clasificarImagen: (imagenBlob, { modelo, recortarRostro, signal } = {}) => solicitar('/api/vision/clasificar', {
+    ...archivo('imagen', imagenBlob, 'imagen.jpg', { modelo, recortar_rostro: recortarRostro }),
+    signal,
+  }),
+  /** @param {{ modelo?: string, cadaN?: number, signal?: AbortSignal }} opciones */
+  clasificarVideo: (videoBlob, { modelo, cadaN, signal } = {}) => solicitar('/api/vision/video', {
     ...archivo('video', videoBlob, videoBlob.type?.includes('mp4') ? 'video.mp4' : 'video.webm', { modelo, cada_n: cadaN }),
     tiempoLimiteMs: TIEMPO_VIDEO_MS,
+    signal,
   }),
   listarModelosVision: () => solicitar('/api/vision/modelos'),
 }

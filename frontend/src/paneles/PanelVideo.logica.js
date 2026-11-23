@@ -126,3 +126,25 @@ export function advertenciaDe(disponibles, modelo) {
 export function tituloComparacion(disponibles, modelo) {
   return modelo.toUpperCase() + (advertenciaDe(disponibles, modelo) ? ' · MODELO DE DESARROLLO' : '')
 }
+
+/**
+ * Una solicitud a la vez por panel (A11): `iniciar()` cancela la anterior y da el `signal` de la nueva; `cancelar()`
+ * al cambiar de archivo o al desmontar. Así una respuesta vieja no pisa el estado nuevo ni sigue subiendo 100 MB.
+ */
+export function crearCancelable() {
+  let actual = null
+  return {
+    iniciar() {
+      actual?.abort()
+      actual = new AbortController()
+      return actual.signal
+    },
+    cancelar() {
+      actual?.abort()
+      actual = null
+    },
+  }
+}
+
+/** Si `error` es la cancelación de `crearCancelable` (no se muestra: la pidió el propio panel). */
+export const esCancelacion = (error) => error?.codigo === 'CANCELADO'

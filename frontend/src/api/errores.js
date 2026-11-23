@@ -23,5 +23,10 @@ export const errorSinConexion = () =>
 // Código propio del frontend: la solicitud superó su tiempo límite (cliente.js). No es un error de la spec.
 export const TIEMPO_AGOTADO = 'TIEMPO_AGOTADO'
 
+// Código propio del frontend: quien hizo la solicitud la canceló (su `signal`), p. ej. al cambiar de archivo.
+export const CANCELADO = 'CANCELADO'
+
+export const errorCancelado = () => new ApiError(0, { codigo: CANCELADO, mensaje: 'Solicitud cancelada.', detalle: null })
+
 export const errorTiempoAgotado = (milisegundos) =>
   new ApiError(0, { codigo: TIEMPO_AGOTADO, mensaje: `El backend no respondió en ${Math.round(milisegundos / 1000)} s.`, detalle: null })

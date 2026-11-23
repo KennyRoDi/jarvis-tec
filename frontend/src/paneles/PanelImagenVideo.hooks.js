@@ -5,12 +5,19 @@ import { useEffect, useState } from 'react'
 import { listarModelosVision } from '../api/cliente'
 import { obtenerStream } from '../flujos/medios'
 import { porcentaje } from '../utilidades/formato'
-import { modeloInicial } from './PanelVideo.logica'
+import { crearCancelable, modeloInicial } from './PanelVideo.logica'
 
 const CALIDAD_JPEG = 0.9
 
 /** Mensaje de un error de la API (o de otro tipo) para mostrar en el panel. */
 export const mensajeError = (error) => error?.mensaje ?? error?.message ?? String(error)
+
+/** `crearCancelable()` del panel, que se cancela al desmontarlo. */
+export function useCancelable() {
+  const [cancelable] = useState(crearCancelable)
+  useEffect(() => () => cancelable.cancelar(), [cancelable])
+  return cancelable
+}
 
 /** `GET /api/vision/modelos` y el modelo elegido (empieza en el predeterminado o, sin él, en el primero disponible). */
 export function useModelosVision() {
