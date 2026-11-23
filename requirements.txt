@@ -25,7 +25,8 @@ pillow==13.0.0  # recorte de los rostros (la misma versión que entrenamiento_vi
 
 # Modelos propios de la Etapa 2 (inferencia en CPU; torch solo para entrenar, en entrenamiento_vision/)
 onnxruntime==1.32.0
-opencv-python-headless==5.1.0.95  # detector de rostros YuNet (cv2.FaceDetectorYN)
+opencv-python-headless==5.1.0.95  # detector de rostros YuNet (cv2.FaceDetectorYN); entrenamiento_vision usa opencv-python
+                                  # (con ventana, para capturar.py) en su propio entorno: no mezclarlos
 
 # Pruebas
 pytest==9.1.1

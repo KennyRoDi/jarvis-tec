@@ -123,7 +123,9 @@ Ninguna métrica del paper sale de aquí. Descargar: `kaggle datasets download -
 4. `python entrenamiento_vision/recortar.py`: recorta el rostro de cada foto como la app (YuNet, el más grande, margen 0.15),
    descarta las que no tienen rostro e informa cuántas por persona y clase. `train.py --fuente propio` entrena **solo** con
    estos recortes y falla si faltan, si son de otra versión del manifiesto o si se hicieron con otro `recorte.py`,
-   otro YuNet u otro margen (columna `huella`; volver a correrlo). Versionar `recortes.csv`.
+   otro YuNet u otro margen (columna `huella`; volver a correrlo), y si un PNG falta o no es el que escribió
+   (`sha256_recorte`). Versionar `recortes.csv`. `train.py` guarda en `metricas.json` la huella de `manifiesto.csv` y
+   `recortes.csv` (`manifiesto_sha256`); `exportar.py` la copia y no exporta si los datos cambiaron desde entonces.
    Para Colab, `vision_propio.zip` lleva `manifiesto.csv`, `recortes.csv` y `recortes/`.
 
 ## Criterios de aceptación

@@ -6,9 +6,10 @@ torchvision==0.29.2
 scikit-learn==1.9.1
 matplotlib==3.11.2
 pillow==13.0.0
-numpy==2.5.4
-opencv-python==5.1.0.95  # capturar.py (webcam) y, en V-05, el detector YuNet
+numpy==2.5.3  # la misma que requirements.txt (M6 de la auditoría)
+opencv-python==5.1.0.95  # con ventana: capturar.py usa cv2.imshow. La app usa opencv-python-headless (sin ventana),
+                         # de la misma versión. Son entornos aparte: no instalar ambos requirements en el mismo.
 onnx==1.23.2
 onnxscript==0.7.2  # torch.onnx.export(dynamo=True) en exportar.py
 onnxruntime==1.32.0  # paridad y ms_por_imagen en CPU; la app la usa en V-05
-pytest==9.2.0
+pytest==9.1.1

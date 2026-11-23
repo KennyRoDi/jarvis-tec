@@ -136,9 +136,10 @@ def tabla_latencia(comparacion: dict | None, latencia: dict | None) -> str:
     por_modelo = latencias(latencia)
     filas = []
     for arq, lado in zip(ARQUITECTURAS, ("a", "b"), strict=True):
-        onnx = medidas.get("ms por imagen (ONNX Runtime, CPU)", {}).get(lado)
         tamano = medidas.get("Tamaño del ONNX (MB)", {}).get(lado)
         medida = por_modelo.get(arq)
+        # ms/img del equipo de la demo (latencia.json), no el de exportar.py, que corre donde se exporte (M1).
+        onnx = (medida.get("clasificacion") or {}).get("mediana_ms") if medida else None
         fps = medida["fps_inferencia"] if medida else {}
         camara = medida["camara"] if medida else {}
         cumple = (r"s\'i" if medida["cumple_5_fps"] else "no") if medida else r"\pendiente{}"

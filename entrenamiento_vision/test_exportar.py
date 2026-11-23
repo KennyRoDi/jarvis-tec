@@ -28,6 +28,8 @@ def resumen_falso(fuente: str = "propio") -> dict:
                "config": {"arquitectura": "mobilenet_v3", "tamano": TAMANO, "semilla": 42}}
     if fuente == "fer2013":
         resumen["advertencia"] = train.ADVERTENCIA_FER
+    else:
+        resumen["manifiesto_sha256"] = "abc123abc123"
     return resumen
 
 
@@ -148,8 +150,26 @@ def test_fer2013_provisional_conserva_advertencia_y_nombre(tmp_path, capsys):
     assert "AVISO" in capsys.readouterr().out
 
 
-def test_huella_del_manifiesto(tmp_path):
-    ruta = tmp_path / "manifiesto.csv"
-    assert exportar.huella_manifiesto(ruta) is None
-    ruta.write_text("persona,clase\n", encoding="utf-8")
-    assert len(exportar.huella_manifiesto(ruta)) == 12
+def test_huella_de_los_datos(tmp_path):
+    manifiesto, registro = tmp_path / "manifiesto.csv", tmp_path / "recortes.csv"
+    assert train.huella_datos(manifiesto, registro) is None
+    manifiesto.write_text("persona,clase\n", encoding="utf-8")
+    sin_registro = train.huella_datos(manifiesto, registro)
+    registro.write_text("ruta,sha256\n", encoding="utf-8")
+    assert len(sin_registro) == 12 and train.huella_datos(manifiesto, registro) != sin_registro
+
+
+def test_exporta_la_huella_del_entrenamiento_y_rechaza_datos_cambiados(monkeypatch):
+    """M5: la huella es la que guardó train.py; si los datos cambiaron desde entonces no se exporta."""
+    resumen = resumen_falso("propio")
+    monkeypatch.setattr(train, "huella_datos", lambda: None)  # sin manifiesto en esta máquina (Colab ya no está)
+    assert exportar.huella_entrenamiento(resumen) == "abc123abc123"
+    monkeypatch.setattr(train, "huella_datos", lambda: "abc123abc123")
+    assert exportar.huella_entrenamiento(resumen) == "abc123abc123"
+    monkeypatch.setattr(train, "huella_datos", lambda: "000000000000")
+    with pytest.raises(ValueError, match="cambiaron"):
+        exportar.huella_entrenamiento(resumen)
+    del resumen["manifiesto_sha256"]
+    with pytest.raises(ValueError, match="volver a entrenar"):
+        exportar.huella_entrenamiento(resumen)
+    assert exportar.huella_entrenamiento(resumen_falso("fer2013")) is None

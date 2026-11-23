@@ -184,3 +184,18 @@ def test_yunet_real_y_misma_entrada_que_la_app(tmp_path):
     with Image.open(tmp_path / "recortes" / registro[0]["recorte"]) as guardado:
         del_entrenamiento = rostros.preprocesar([guardado.convert("RGB")], PREPROCESO)
     assert np.array_equal(de_la_app, del_entrenamiento)
+
+
+@pytest.mark.parametrize("cambio", ["falta", "distinto"])
+def test_un_recorte_que_no_es_el_de_recortes_csv_no_se_entrena(tmp_path, cambio):
+    """M4: un zip o una copia a Colab incompletos o de otra corrida fallan antes de entrenar."""
+    filas = manifiesto(tmp_path / "crudos")
+    registro = {f["ruta"]: f for f in recortar.recortar_todo(filas, tmp_path / "crudos", tmp_path / "recortes", DetectorFalso)}
+    assert len(datos.desde_manifiesto(filas, tmp_path / "recortes", registro)) == len(filas)
+    archivo = tmp_path / "recortes" / registro[filas[3]["ruta"]]["recorte"]
+    if cambio == "falta":
+        archivo.unlink()
+    else:
+        Image.new("RGB", (8, 10), (1, 2, 3)).save(archivo, format="PNG")
+    with pytest.raises(particionar.ErrorDatos, match="1 faltan" if cambio == "falta" else "1 distintos"):
+        datos.desde_manifiesto(filas, tmp_path / "recortes", registro)

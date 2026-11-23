@@ -31,7 +31,8 @@ def codigo(nb) -> str:
 
 
 def sin_magias(fuente: str) -> str:
-    return "\n".join("pass" if linea.lstrip().startswith(("%", "!")) else linea for linea in fuente.splitlines())
+    return "\n".join(linea[:len(linea) - len(linea.lstrip())] + "pass" if linea.lstrip().startswith(("%", "!")) else linea
+                     for linea in fuente.splitlines())
 
 
 def asignaciones(fuente: str) -> dict:
@@ -110,3 +111,10 @@ def test_congela_las_batchnorm_y_verifica_la_fuga_por_persona(codigo):
 def test_datos_en_sample_data_kaggle_o_subida(codigo):
     assert "sample_data/fer2013" in codigo and 'kagglehub.dataset_download("msambare/fer2013")' in codigo
     assert "files.upload()" in codigo and "vision_propio.zip" in codigo
+
+
+def test_fija_pillow_y_remite_a_train_py_para_el_paper(nb, codigo):
+    """M2: Pillow de la app (el redimensionado cambia entre versiones) y la ruta para entrenar con datos propios."""
+    assert 'PIL.__version__ != "13.0.0"' in codigo and "pillow==13.0.0" in codigo
+    textos = "\n".join(celda.source for celda in nb.cells)
+    assert "train.py --fuente propio" in textos and "exportar.py" in textos

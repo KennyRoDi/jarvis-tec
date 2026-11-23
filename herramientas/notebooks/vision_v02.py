@@ -42,11 +42,16 @@ La tarea es una **clasificación de imágenes en 4 clases**: `felicidad`, `trist
           ("2 — Exploración", "¿Están balanceadas las clases y cómo se ven las imágenes?"),
           ("3 — Modelo", "¿Cómo se adapta una red preentrenada sin destruir lo que ya sabe?"),
           ("4 — Evaluación", "¿Qué tan bien clasifica cada arquitectura cada clase y cuánto tarda?")],
-    nota="con la fuente `fer2013` el notebook usa un conjunto público **solo para desarrollar el pipeline**: no tiene identificador de persona y sus cifras no van al artículo. Las cifras del artículo salen de la fuente `propio`.",
+    nota="con la fuente `fer2013` el notebook usa un conjunto público **solo para desarrollar el pipeline**: no tiene identificador de persona y sus cifras no van al artículo. Las cifras del artículo salen de la fuente `propio` **entrenada con `train.py`**: este notebook no guarda `modelo.pt` ni el `metricas.json` con las predicciones que necesitan `exportar.py` y `comparar.py`. En Colab con GPU: `!git clone <repositorio> && cd jarvis-tec && pip install -r entrenamiento_vision/requirements.txt`, subir los recortes a `entrenamiento_vision/datos/` y correr `!python entrenamiento_vision/train.py --fuente propio --arquitectura mobilenet_v3 --por-persona` (y lo mismo con `efficientnet_b0`).",
     introduccion="Este notebook es la versión de Colab de la tarea V-02 del proyecto: reproduce de forma didáctica `entrenamiento_vision/train.py` con los mismos hiperparámetros. Las salidas guardadas se generaron en CPU con un subconjunto pequeño de FER-2013; en Colab con GPU se pueden usar más imágenes y épocas.")
 
 c.md("### Librerías")
-c.code("""# Manejo de datos y gráficos
+c.code("""# Pillow 13.0.0, como la app: otra versión cambia el redimensionado y las cifras no serían las de la demo.
+import PIL
+if PIL.__version__ != "13.0.0":
+    %pip install -q pillow==13.0.0
+    raise SystemExit("Se instaló Pillow 13.0.0: reinicie el entorno de ejecución y vuelva a ejecutar el notebook.")
+# Manejo de datos y gráficos
 import os, random, time, copy, zipfile, statistics
 from pathlib import Path
 import numpy as np

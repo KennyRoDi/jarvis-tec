@@ -7,7 +7,8 @@ por su ruta para no depender de FastAPI) a cada imagen del manifiesto y escribe:
 
 - `datos/recortes/<ruta>.png` (`a.jpg` → `a.jpg.png`, para que `a.jpg` y `a.png` no compartan recorte): el recorte, sin pérdida (PNG), de modo que la transformación de evaluación de `train.py`
   sobre él da el mismo tensor que la app sobre la foto original;
-- `datos/recortes.csv`: `ruta, sha256, recorte, x, y, ancho, alto, huella` (vacíos si no hay rostro). El `sha256` es el de
+- `datos/recortes.csv`: `ruta, sha256, recorte, x, y, ancho, alto, huella, sha256_recorte` (vacíos si no hay rostro;
+  `sha256_recorte` es el del PNG, que `datos.desde_manifiesto` comprueba antes de entrenar). El `sha256` es el de
   la foto original: si el manifiesto cambia, `datos.desde_manifiesto` detecta que los recortes están desactualizados. La
   `huella` resume cómo se recortó (código de `recorte.py`, que fija los umbrales de YuNet, el modelo YuNet y el margen):
   si cualquiera cambia, los recortes viejos ya no son los de la app y también se rechazan.
@@ -35,7 +36,7 @@ RECORTES = CARPETA / "datos" / "recortes"
 REGISTRO = CARPETA / "datos" / "recortes.csv"
 RECORTE_APP = CARPETA.parent / "backend" / "features" / "vision_facial" / "recorte.py"
 MARGEN = 0.15   # fracción del ancho y del alto del rostro; `exportar.py` lo escribe en preproceso.json (recorte_margen)
-COLUMNAS = ("ruta", "sha256", "recorte", "x", "y", "ancho", "alto", "huella")
+COLUMNAS = ("ruta", "sha256", "recorte", "x", "y", "ancho", "alto", "huella", "sha256_recorte")
 
 
 def recorte_app():
@@ -53,6 +54,10 @@ def huella(margen: float = MARGEN, recorte: Path = RECORTE_APP) -> str:
     resumen.update((recorte.parent / "yunet" / "face_detection_yunet_2023mar.onnx").read_bytes())
     resumen.update(repr(float(margen)).encode())
     return resumen.hexdigest()[:16]
+
+
+def sha256_archivo(ruta: Path) -> str:
+    return hashlib.sha256(Path(ruta).read_bytes()).hexdigest()
 
 
 def abrir(ruta: Path) -> Image.Image:
@@ -82,12 +87,13 @@ def recortar_todo(filas: list[dict], crudos: Path, destino: Path, modulo, margen
     for indice, fila in enumerate(filas, start=1):
         rostro, recorte = recortar_imagen(abrir(crudos / fila["ruta"]), modulo, margen)
         entrada = {"ruta": fila["ruta"], "sha256": fila["sha256"], "recorte": "", "x": "", "y": "", "ancho": "", "alto": "",
-                   "huella": firma}
+                   "huella": firma, "sha256_recorte": ""}
         if rostro is not None:
             relativa = ruta_recorte(fila["ruta"])
             (destino / relativa).parent.mkdir(parents=True, exist_ok=True)
             recorte.save(destino / relativa, format="PNG")
-            entrada.update(recorte=relativa, **{clave: rostro[clave] for clave in ("x", "y", "ancho", "alto")})
+            entrada.update(recorte=relativa, sha256_recorte=sha256_archivo(destino / relativa),
+                           **{clave: rostro[clave] for clave in ("x", "y", "ancho", "alto")})
         registro.append(entrada)
         if progreso:
             progreso(indice, len(filas))

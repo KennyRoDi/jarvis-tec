@@ -39,7 +39,7 @@ def comparacion(**cambios) -> dict:
 def latencia(nombre_a: str = "mobilenet_v3", nombre_b: str = "efficientnet_b0") -> dict:
     def medida(fps: float) -> dict:
         return {"fps_inferencia": {"mediana": fps, "minimo": fps - 1}, "cumple_5_fps": fps - 1 >= 5,
-                "camara": {"mediana_ms": 40.0, "p95_ms": 55.5}}
+                "camara": {"mediana_ms": 40.0, "p95_ms": 55.5}, "clasificacion": {"mediana_ms": fps / 4, "p95_ms": fps}}
     return {"equipo": {"procesador": "Intel_Core #5"}, "video": {"duracion_seg": 20.04, "fps_origen": 30.0},
             "modelos": {nombre_a: medida(14.2), nombre_b: medida(5.5)}}
 
@@ -110,8 +110,14 @@ def test_matriz_de_confusion_por_modelo_y_en_orden():
 
 def test_latencia_y_umbral_de_5_fps():
     tabla = completo()["vision_tabla_latencia.tex"]
-    assert r"MobileNetV3-L & 16.4 & 3.3 & 14.2 & 13.2 & 40.0 & 55.5 & s\'i \\" in tabla
-    assert r"EfficientNet-B0 & 15.9 & 11.3 & 5.5 & 4.5 & 40.0 & 55.5 & no \\" in tabla
+    # ms/img sale de latencia.json (3.55 = 14.2 / 4), no de la comparación (3.28), que se mide donde se exporta (M1).
+    assert r"MobileNetV3-L & 16.4 & 3.5 & 14.2 & 13.2 & 40.0 & 55.5 & s\'i \\" in tabla
+    assert r"EfficientNet-B0 & 15.9 & 1.4 & 5.5 & 4.5 & 40.0 & 55.5 & no \\" in tabla
+
+
+def test_ms_por_imagen_sin_latencia_json_queda_pendiente():
+    tabla = paper.generar(None, comparacion(), {}, None)["vision_tabla_latencia.tex"]
+    assert "3.3" not in tabla and r"\pendiente{}" in tabla
 
 
 def test_nombres_exportados_con_sufijo_se_asocian_a_su_arquitectura():
