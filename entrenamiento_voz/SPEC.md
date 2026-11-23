@@ -21,8 +21,9 @@ entrenamiento_voz/
   test_verificar_datos.py sus pruebas: `cd entrenamiento_voz && pytest` (la CI solo corre `backend/`)
   ctc.py                  vocabulario, espectrograma mel (numpy), aumento de datos, WER/CER y carga de audios (A-02)
   modelo_desde_cero.py    red del modelo A: 2 convoluciones + 2 BiGRU (A-02)
-  train_ctc.py            --modelo desde_cero|xlsr; entrenar() pura + escritura aparte (A-02, A-03)
-  test_ctc.py             pruebas del modelo A; la de `reproduce` reentrena (≈ 25 min): `pytest -m "not reproduce"`
+  modelo_xlsr.py          modelo B: XLS-R 300M (revisión fija) + capa CTC nueva; congelado del Transformer al inicio (A-03)
+  train_ctc.py            --modelo desde_cero|xlsr (una `Receta` por modelo); entrenar() pura + escritura aparte (A-02, A-03)
+  test_ctc.py             pruebas de A y B; las de `reproduce` reentrenan (A ≈ 25 min en CPU; B ≈ 17 min, solo en la misma GPU): `pytest -m "not reproduce"`
   resultados/<modelo>/    metricas.json, experimento_semillas.json y figuras/curvas.png (versionados)
   exportar.py             ONNX + vocabulario.json + featurizador.json + metricas.json (A-05)
   notebook.ipynb          versión de Colab autocontenida
@@ -110,11 +111,104 @@ python entrenamiento_voz/train_ctc.py --modelo desde_cero                       
 python entrenamiento_voz/train_ctc.py --modelo desde_cero --semillas 0 1 2 3 4    # rango: experimento_semillas.json
 ```
 
+## Modelo B: XLS-R 300M ajustado con CTC (A-03, 2026-11-22)
+
+**Red** (`modelo_xlsr.py`, 315.5 M parámetros): `facebook/wav2vec2-xls-r-300m` en una revisión fija. Recibe la onda a
+16 kHz, normalizada por audio. Pasa por 7 convoluciones congeladas y 24 capas Transformer, y termina en una capa lineal
+**nueva** de 28 símbolos (el mismo vocabulario del modelo A), con un cuadro cada 20 ms. XLS-R se preentrenó sin
+transcripciones, de forma autosupervisada, con 436 000 horas de habla en 128 idiomas (Babu et al., 2022), con el objetivo
+contrastivo de wav2vec 2.0 (Baevski et al., 2020). No está ajustado para reconocer ningún idioma, así que cumple la regla de
+no partir de un reconocedor de español: la capa que escribe letras se aprende aquí desde cero.
+
+**Por qué el preentrenamiento debería ayudar:** con 4.8 min de audio, el modelo A tiene que aprender a la vez qué es un
+fonema y cómo se escribe, y memoriza. XLS-R ya trae representaciones del habla aprendidas de muchas voces y micrófonos;
+con datos etiquetados escasos, el ajuste solo tiene que aprender a asociarlas con letras. Baevski et al. (2020) reportan
+que wav2vec 2.0 ajustado con solo 10 min de inglés etiquetado (y un modelo de lenguaje) ya da un WER utilizable.
+
+**Procedimiento:** el mismo de A (`Receta` en `train_ctc.py`): ajuste con 16 frases para elegir las épocas, reentrenar con
+80 y evaluar una vez. Cambia solo lo propio de un modelo preentrenado:
+- AdamW con tasa 1e-4 sin decaimiento y calentamiento lineal de 50 pasos, hasta 100 épocas.
+- Las convoluciones de entrada nunca se entrenan.
+- En las 5 primeras épocas solo aprende la capa nueva: sus gradientes, al azar al principio, dañarían lo preentrenado.
+  Baevski et al. (2020) tampoco actualizan el Transformer al inicio del ajuste.
+- Además del aumento de onda compartido, se usa el SpecAugment interno del modelo (5 % de los cuadros tapados en tramos de
+  10) y abandono 0.1, sin `layerdrop`.
+- La CTC se calcula en la CPU (su gradiente en CUDA no es determinista); con `torch.use_deterministic_algorithms`, la
+  prueba `reproduce` reentrena en la misma GPU y exige las mismas cifras.
+
+Los hiperparámetros son los habituales del ajuste de XLS-R y se fijaron antes de entrenar; no se ajustaron.
+Una semilla tarda unos 17 min en una NVIDIA RTX 5060 Ti de 16 GB, que llega a ocupar unos 14 GB. Con un solo proceso en la
+GPU; las semillas 1 a 4 tardaron más porque compartieron la GPU con las pruebas.
+
+**Resultados** (las mismas 20 frases de validación; publicada la semilla 0, `resultados/xlsr/`):
+
+| | CER | WER | Intención con A-04 | Intención solo exacta | CER entrenamiento |
+|---|---|---|---|---|---|
+| Semilla 0 (publicada) | 0.094 | 0.461 | 0.80 (modelo y parámetros: 0.60) | 0.40 | 0.004 |
+| 5 semillas: mín. / mediana / máx. | 0.032 / 0.045 / 0.094 | 0.132 / 0.211 / 0.461 | 0.80 / 0.95 / 1.00 | — | — |
+
+**Comparación de los dos modelos** (mediana de 5 semillas, con el rango entre paréntesis):
+
+| | Modelo A (desde cero) | Modelo B (XLS-R) |
+|---|---|---|
+| CER | 0.141 (0.137–0.215) | **0.045** (0.032–0.094) |
+| WER | 0.467 (0.461–0.632) | **0.211** (0.132–0.461) |
+| Intención con A-04 | 0.60 (0.45–0.75) | **0.95** (0.80–1.00) |
+| Parámetros / equipo / tiempo por semilla | 1.37 M / CPU / ≈ 20 min | 315.5 M / GPU / ≈ 17 min |
+
+- **El modelo B es mejor en todas las semillas:** el peor CER de B (0.094) es menor que el mejor de A (0.137), y lo mismo
+  pasa con la intención (0.80 contra 0.75). En WER, la peor semilla de B empata con la mejor de A (0.461). Con 20 frases la
+  diferencia no es una sola cifra afortunada: los rangos de 5 semillas no se solapan en CER.
+- **La semilla publicada es la peor de las 5,** al revés que en A (allí era la mediana). No se cambia por la mejor: escoger
+  la semilla con la validación sería usar la validación para decidir, y su cifra dejaría de ser una medida sin sesgo. La
+  cifra típica es la mediana; la de la semilla 0 es pesimista.
+- **Curvas** (`figuras/curvas.png`): en las 5 semillas hay una meseta en que el CER vale 1.0 desde la época 10 y durante
+  20 a 35 épocas. Es la fase en que CTC predice solo el blank, típica del ajuste de modelos preentrenados. Le sigue un
+  despegue brusco entre las épocas 45 y 70 y luego una mejora lenta. En la época 5 el CER pasa de 1 (1.50 en el ajuste de la semilla 0)
+  porque la capa nueva al azar inserta símbolos.
+- **Épocas en el borde:** 4 de las 5 semillas eligieron 100 épocas, el máximo, y la otra eligió 95. El CER de ajuste seguía
+  bajando, así que más épocas probablemente ayudarían; no se probó, para no ajustar el procedimiento después de ver los
+  resultados. Queda como limitación.
+- **Sobreajuste:** CER 0.004 en entrenamiento contra 0.094 en validación (semilla 0), menos brecha que en A (0.005 contra
+  0.141).
+- **Aciertos y fallos** (`ejemplos_val`, semilla 0): 3 frases exactas ("quiero clasificar vino blanco", "dime el porcentaje
+  de grasa corporal", "dame el precio de la accion de amazon"). El error dominante es **el espacio**:
+  - une palabras: "en siete" → "enciete", "en dos" → "endos", "de un" → "deoun";
+  - las parte: "la" → "l a", "que tan alto" → "queta n a lto";
+  - comete errores de ortografía fonética del español: "analiza" → "analisa", "revisa" → "rebisa", "hepatitis" →
+    "epatiti", "riesgo" → "rriesgo".
+  
+  Estos errores muestran que oye bien los sonidos. Pero un error de espacio arruina dos palabras, y eso explica que el WER
+  de la semilla 0 (0.461) quede casi igual al de A con un CER de un tercio. Falla más en los nombres propios en inglés
+  ("denver" → "de tde m vb", "apple" → "apol").
+- **Intención:** las 4 frases que pierde la semilla 0 quedan **sin comando** (2 de churn, hepatitis y aguacate en Boston);
+  ninguna se asocia a un modelo equivocado. Las otras 4 que pierden parámetros tienen el modelo correcto pero no los
+  parámetros, porque las palabras unidas esconden el número de días ("endos", "enciete") o el símbolo ("apol"). Una mejora
+  barata para A-04 sería tolerar esas uniones al buscar números y nombres.
+- **Limitaciones:** las mismas de A (un hablante, un micrófono, 20 frases de validación, cada frase vale 0.05). Se suma que
+  el modelo ocupa 1.2 GB y necesita una GPU para entrenar, aunque para transcribir basta la CPU: 0.71 s para 5 s de audio con ONNX
+  Runtime, medido con la misma arquitectura en la latencia sin entrenar, porque los pesos no cambian el costo.
+
+**Decisión:** el modelo B (semilla 0) es el que se exporta para la app en A-05. El modelo A queda como comparación y como
+respaldo liviano que no necesita GPU.
+
+**Referencias** (verificadas por búsqueda web):
+- Babu, A., Wang, C., Tjandra, A., Lakhotia, K., Xu, Q., Goyal, N., Singh, K., von Platen, P., Saraf, Y., Pino, J.,
+  Baevski, A., Conneau, A. y Auli, M. (2022). XLS-R: Self-supervised cross-lingual speech representation learning at scale.
+  *Proc. Interspeech 2022*, 2278–2282. doi:10.21437/Interspeech.2022-143
+- Baevski, A., Zhou, Y., Mohamed, A. y Auli, M. (2020). wav2vec 2.0: A framework for self-supervised learning of speech
+  representations. *Advances in Neural Information Processing Systems 33* (NeurIPS 2020). Páginas por confirmar.
+
+```
+python entrenamiento_voz/train_ctc.py --modelo xlsr                         # semilla 0 (GPU): resultados/xlsr/ y salidas/modelos/xlsr.pt
+python entrenamiento_voz/train_ctc.py --modelo xlsr --semillas 1 2 3 4      # rango (se juntó con la semilla 0 en experimento_semillas.json)
+```
+
 ## Criterios de aceptación
 
 - [x] ≥ 100 audios WAV 16 kHz mono con transcripción normalizada (100, 2026-11-22)
 - [x] `DATASET.md` completo (revisión de las transcripciones y aumento de datos del modelo A)
 - [x] `verificar_datos.py` en verde (formato, duración, partición sin frases compartidas)
-- [ ] Modelo A y modelo B con curvas de pérdida y WER/CER de validación (A listo con 5 semillas; falta B)
-- [ ] Ejemplos de aciertos y fallos analizados; aumento de datos y preentrenamiento justificados (A listo; falta el preentrenamiento, B)
+- [x] Modelo A y modelo B con curvas de pérdida y WER/CER de validación (5 semillas cada uno, 2026-11-22)
+- [x] Ejemplos de aciertos y fallos analizados; aumento de datos y preentrenamiento justificados (A-02 y A-03)
 - [ ] `TranscriptorPropio` (A-05) < 5 s para 5 s de audio en el equipo de la demo

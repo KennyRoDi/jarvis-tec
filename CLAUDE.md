@@ -303,6 +303,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. Los modelos propios responden 503 hasta V-05, V-06 y A-05 |
 | Etapa 2: datos y modelos     | En curso: ver `specs/etapa2/backlog.md` |
 | Etapa 2: voz, modelo A (A-02) | Listo (2026-11-22): CNN + BiGRU con CTC, CER val 0.141 / WER 0.467 / intención 0.60 (mediana de 5 semillas; rango CER 0.137–0.215), `entrenamiento_voz/SPEC.md` |
+| Etapa 2: voz, modelo B (A-03) | Listo (2026-11-22): XLS-R 300M + CTC en GPU, CER val 0.045 / WER 0.211 / intención 0.95 (mediana de 5 semillas; rango CER 0.032–0.094). La semilla 0 publicada es la peor (CER 0.094) y no se cambia por la mejor. Es el que se exporta en A-05 |
 
 ## Documentación científica
 
