@@ -13,7 +13,8 @@ import {
   capturarCuadro, etiquetaClase, mensajeError, useCamaraCompartida, useCancelable, useModelosVision,
 } from './PanelImagenVideo.hooks'
 import {
-  crearMedidorFps, cuadroEnTiempo, esCancelacion, filasResumen, FPS_MINIMO, tipoGrabacion, validarArchivo,
+  crearMedidorFps, crearReintentos, cuadroEnTiempo, esCancelacion, filasResumen, FPS_MINIMO, LIMITE_GRABACION_MS,
+  tipoGrabacion, validarArchivo,
 } from './PanelVideo.logica'
 import ESTILOS from './PanelImagenVideo.module.css'
 
@@ -33,7 +34,7 @@ export function PanelVideo() {
             </button>
           ))}
           <SelectorModelo disponibles={modelos.disponibles} modelo={modelos.modelo} alCambiar={modelos.setModelo} />
-          <MensajeError texto={modelos.error} />
+          <MensajeError texto={modelos.error ?? modelos.aviso} />
         </div>
         {pestana === 'archivo' ? <VideoArchivo modelo={modelos.modelo} /> : <VideoEnVivo modelo={modelos.modelo} />}
       </div>
@@ -119,6 +120,7 @@ function VideoArchivo({ modelo }) {
 function Grabadora({ grabando, setGrabando, alTerminar, alFallar }) {
   const vista = useRef(null)
   const grabadora = useRef(null)
+  const limite = useRef(null)
   useCamaraCompartida(vista, grabando)
 
   const empezar = async () => {
@@ -129,9 +131,13 @@ function Grabadora({ grabando, setGrabando, alTerminar, alFallar }) {
       const partes = []
       const nueva = new MediaRecorder(stream, { mimeType: tipo })
       nueva.ondataavailable = (evento) => evento.data.size && partes.push(evento.data)
-      nueva.onstop = () => alTerminar(new Blob(partes, { type: tipo.split(';')[0] }))
+      nueva.onstop = () => {
+        clearTimeout(limite.current)
+        alTerminar(new Blob(partes, { type: tipo.split(';')[0] }))
+      }
       nueva.start(250)
       grabadora.current = nueva
+      limite.current = setTimeout(detener, LIMITE_GRABACION_MS) // sin tope, el webm podría pasar de 100 MB (M15)
       setGrabando(true)
     } catch (motivo) {
       alFallar(mensajeError(motivo))
@@ -139,12 +145,22 @@ function Grabadora({ grabando, setGrabando, alTerminar, alFallar }) {
   }
 
   const detener = () => {
-    grabadora.current?.stop()
+    clearTimeout(limite.current)
+    if (grabadora.current?.state === 'recording') grabadora.current.stop()
     grabadora.current = null
     setGrabando(false)
   }
 
-  useEffect(() => () => grabadora.current?.state === 'recording' && grabadora.current.stop(), [])
+  // Al desmontar (p. ej. cambiar de pestaña) la grabación se descarta: sin anular `onstop` crearía una URL que nadie
+  // revoca y actualizaría un panel que ya no existe (M15).
+  useEffect(() => () => {
+    clearTimeout(limite.current)
+    const actual = grabadora.current
+    if (actual?.state === 'recording') {
+      actual.onstop = null
+      actual.stop()
+    }
+  }, [])
 
   return (
     <>
@@ -264,33 +280,42 @@ function VideoEnVivo({ modelo }) {
   useEffect(() => {
     if (!activo || !modelo) return undefined
     let vigente = true
+    // Al cambiar de modelo o detener, la solicitud en vuelo se cancela: nunca hay dos a la vez (M15).
+    const control = new AbortController()
     const medidor = crearMedidorFps()
+    const reintentos = crearReintentos()
     const lienzo = document.createElement('canvas')
+    const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms))
     const ciclo = async () => {
       while (vigente) {
         const blob = await capturarCuadro(video.current, lienzo)
         if (!blob) {
-          await new Promise((resolver) => setTimeout(resolver, 100))
+          await esperar(100)
           continue
         }
         try {
-          const respuesta = await clasificarImagen(blob, { modelo })
+          const respuesta = await clasificarImagen(blob, { modelo, signal: control.signal })
           if (!vigente) return
+          reintentos.exito()
           medidor.registrar(performance.now())
           setResultado(respuesta)
           setFps(medidor.fps())
           setError(null)
         } catch (motivo) {
-          if (!vigente) return
+          if (!vigente || esCancelacion(motivo)) return
           setError(mensajeError(motivo))
-          setActivo(false)
-          return
+          if (reintentos.fallo()) {
+            setActivo(false)
+            return
+          }
+          await esperar(500) // un error suelto (p. ej. tiempo agotado) no detiene la cámara
         }
       }
     }
     ciclo()
     return () => {
       vigente = false
+      control.abort()
     }
   }, [activo, modelo])
 

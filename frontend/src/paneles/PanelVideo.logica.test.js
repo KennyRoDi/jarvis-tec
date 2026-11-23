@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  advertenciaDe, crearCancelable, crearMedidorFps, esCancelacion, cuadroEnTiempo, modeloInicial, filasPuntajes, filasResumen, LIMITE_IMAGEN, LIMITE_VIDEO, recuadroRelativo,
+  advertenciaDe, avisoSinModelos, crearCancelable, crearMedidorFps, crearReintentos, esCancelacion, cuadroEnTiempo, modeloInicial, filasPuntajes, filasResumen, LIMITE_IMAGEN, LIMITE_VIDEO, recuadroRelativo,
   tipoGrabacion, tituloComparacion, validarArchivo,
 } from './PanelVideo.logica'
 
@@ -159,5 +159,29 @@ describe('crearCancelable (A11)', () => {
     expect(esCancelacion({ codigo: 'CANCELADO' })).toBe(true)
     expect(esCancelacion({ codigo: 'TIEMPO_AGOTADO' })).toBe(false)
     expect(esCancelacion(null)).toBe(false)
+  })
+})
+
+describe('avisoSinModelos (M14)', () => {
+  it('sin catálogo o con alguno disponible no avisa', () => {
+    expect(avisoSinModelos(null)).toBeNull()
+    expect(avisoSinModelos({ modelos: [{ nombre: 'a', disponible: true }] })).toBeNull()
+  })
+
+  it('explica la lista vacía y los motivos de cada modelo', () => {
+    expect(avisoSinModelos({ modelos: [] })).toMatch(/No hay modelos de visión propios descargados/)
+    const aviso = avisoSinModelos({ modelos: [
+      { nombre: 'a', disponible: false, motivo: 'falta modelo.onnx' }, { nombre: 'b', disponible: false, motivo: null },
+    ] })
+    expect(aviso).toBe('Ningún modelo de visión se puede usar (a: falta modelo.onnx; b: no está descargado).')
+  })
+})
+
+describe('crearReintentos (M15)', () => {
+  it('se detiene con el máximo de fallos seguidos y un acierto reinicia la cuenta', () => {
+    const reintentos = crearReintentos(3)
+    expect([reintentos.fallo(), reintentos.fallo()]).toEqual([false, false])
+    reintentos.exito()
+    expect([reintentos.fallo(), reintentos.fallo(), reintentos.fallo()]).toEqual([false, false, true])
   })
 })

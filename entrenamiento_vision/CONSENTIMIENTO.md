@@ -6,6 +6,8 @@
 > Una casilla en blanco cuenta como **no**. `comparar.py` solo muestra en `errores.png` (la figura del artículo) a
 > quienes tienen `figuras=si`; el video de prueba y las fotos del Release solo pueden ser de quienes tienen `video=si`
 > y `publicar=si`. Los videos (`*.mp4`, `*.webm`, `*.mov`) nunca se versionan.
+> **Un solo identificador por persona:** si alguien vuelve otra sesión, se reutiliza su `pNN`. `particionar.py` falla
+> si un identificador se repite en `personas.csv` o si el manifiesto tiene a alguien sin consentimiento registrado.
 
 **Proyecto:** JarvisTEC, curso de Inteligencia Artificial, II Semestre 2026, TEC San Carlos.
 

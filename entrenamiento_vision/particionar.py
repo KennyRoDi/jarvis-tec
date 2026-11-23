@@ -21,6 +21,7 @@ CARPETA = Path(__file__).resolve().parent
 CRUDOS = CARPETA / "datos" / "crudos"
 MANIFIESTO = CARPETA / "datos" / "manifiesto.csv"
 PARTICION_MANUAL = CARPETA / "datos" / "particion_personas.csv"
+PERSONAS = CARPETA / "datos" / "personas.csv"  # el mismo registro que capturar.py
 
 CLASES = ("felicidad", "tristeza", "sorpresa", "neutral")
 PARTICIONES = ("entrenamiento", "validacion", "prueba")
@@ -147,6 +148,23 @@ def verificar(filas: list[dict], minimo: int = MINIMO_IMAGENES) -> list[str]:
     return errores
 
 
+def verificar_registro(filas: list[dict], ruta: Path) -> list[str]:
+    """Errores del registro de personas (B11 de la auditoría): un identificador repetido en `personas.csv`, o una
+    persona del manifiesto sin registro con fecha de consentimiento. La fuga por persona solo se detecta si cada persona
+    tiene **un solo** identificador: si alguien vuelve otro día, se reutiliza su `pNN` (no se crea uno nuevo)."""
+    if not ruta.is_file():
+        return [f"No existe {ruta.name}: registrar a cada persona antes de capturar."]
+    with ruta.open(newline="", encoding="utf-8") as archivo:
+        registradas = [fila for fila in csv.DictReader(archivo)]
+    conteo = Counter(fila["persona"].strip() for fila in registradas)
+    errores = [f"La persona '{persona}' está {cantidad} veces en {ruta.name}." for persona, cantidad in sorted(conteo.items())
+               if cantidad > 1]
+    con_fecha = {fila["persona"].strip() for fila in registradas if (fila.get("fecha_consentimiento") or "").strip()}
+    errores += [f"La persona '{persona}' del manifiesto no tiene consentimiento registrado en {ruta.name}."
+                for persona in sorted({fila["persona"] for fila in filas} - con_fecha)]
+    return errores
+
+
 def resumen(filas: list[dict]) -> str:
     """Tabla Markdown clase × partición (para DATASET.md) más las personas de cada partición."""
     conteo = Counter((fila["clase"], fila["particion"]) for fila in filas)
@@ -182,7 +200,7 @@ def main(argumentos: list[str] | None = None) -> int:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
     print(resumen(filas))
-    errores = verificar(filas)
+    errores = verificar(filas) + verificar_registro(filas, PERSONAS)
     for error in errores:
         print(f"ERROR: {error}", file=sys.stderr)
     return 1 if errores else 0

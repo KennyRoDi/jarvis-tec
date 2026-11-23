@@ -410,19 +410,21 @@ Modelos propios de visión disponibles y sus métricas de prueba (de su `metrica
       "nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": true,
       "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
       "metricas": { "accuracy": 0.86, "f1_macro": 0.85, "f1_macro_validacion": 0.84, "ms_por_imagen": 18.4 },
-      "advertencia": null
+      "advertencia": null, "motivo": null
     },
     {
       "nombre": "efficientnet_b0", "arquitectura": "EfficientNet-B0", "disponible": true,
       "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
       "metricas": { "accuracy": 0.88, "f1_macro": 0.87, "f1_macro_validacion": 0.86, "ms_por_imagen": 41.0 },
-      "advertencia": null
+      "advertencia": null, "motivo": null
     }
   ]
 }
 ```
 
-- `disponible` es `false` si existe su `metricas.json` pero no el `modelo.onnx` (falta descargarlo).
+- `disponible` es `false` si existe su `metricas.json` pero el modelo no se puede usar; `motivo` dice por qué (falta
+  `modelo.onnx` u otro archivo del contrato, un JSON ilegible o un `preproceso.json` incompleto), o es `null`. Una
+  carpeta dañada no rompe el catálogo ni a los demás modelos; pedirla por nombre responde 503 con el `motivo`.
 - `advertencia`: texto si el modelo es de desarrollo (p. ej. entrenado con FER-2013; sus cifras no son del conjunto
   propio), o `null`. Una carpeta `*_desarrollo` siempre la trae, aunque su `metricas.json` no la tenga. La interfaz debe
   mostrarla, también en la comparación de modelos.
@@ -465,3 +467,4 @@ Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 | 2026-11-21 | Dev 1 | **v0.2.1.** §5 `GET /api/vision/modelos`: `advertencia` y `metricas.f1_macro_validacion` por modelo; el predeterminado se elige por validación y nunca es un modelo de desarrollo (`advertencia` o carpeta `*_desarrollo`) ni uno sin F1 de validación (auditoría A1). Aditivo |
 | 2026-11-22 | Dev 1 | **v0.2.2.** §5 `/clasificar`, `/video` y `/modelos`: `proveedor` es el efectivo (`propio` también con `azure_gemini`, que no clasifica); la latencia se registra igual (auditoría A2). Aclaración: el valor por defecto de `modelo` es el `predeterminado` |
 | 2026-11-22 | Dev 1 | **v0.2.3.** §5: 413 también para imágenes de más de 25 megapíxeles (`/clasificar`, `/emocion` con `propio`) y videos de más de 3000 cuadros o más de 1920 × 1080 (auditoría A3 y A6) |
+| 2026-11-22 | Dev 1 | **v0.2.4.** §5 `GET /api/vision/modelos`: `motivo` por modelo cuando `disponible` es `false`; una carpeta dañada ya no da 500 (auditoría M8). Aditivo |
