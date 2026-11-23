@@ -29,7 +29,8 @@ def resumen_falso(fuente: str = "propio") -> dict:
     if fuente == "fer2013":
         resumen["advertencia"] = train.ADVERTENCIA_FER
     else:
-        resumen["manifiesto_sha256"] = "abc123abc123"
+        # la huella de los datos de esta máquina si los hay (si no, `exportar` rechazaría el modelo por datos cambiados)
+        resumen["manifiesto_sha256"] = train.huella_datos() or "abc123abc123"
     return resumen
 
 
@@ -74,6 +75,7 @@ def test_preproceso_reproduce_la_transformacion_de_evaluacion(exportado, tmp_pat
     assert config["tamano"] == [TAMANO, TAMANO]
     assert config["media"] == [0.485, 0.456, 0.406] and config["desviacion"] == [0.229, 0.224, 0.225]
     assert config["canales"] == "RGB" and config["interpolacion"] == "bilineal" and config["recorte_margen"] == 0.15
+    assert config["tta"] == ["original"]  # resumen sin `tta`: entrenado antes de la TTA, se predice sin ella
     pixeles = np.random.default_rng(1).integers(0, 256, (90, 70, 3)).astype("uint8")
     imagen = Image.fromarray(pixeles)
     esperado = train.transformaciones(TAMANO, entrenamiento=False)(imagen).numpy()
@@ -113,6 +115,28 @@ def test_entrenamiento_y_app_dan_el_mismo_tensor_del_recorte(tmp_path, monkeypat
         datos.abrir(tmp_path / "recortes" / registro[0]["recorte"])).numpy()
     assert de_la_app.shape == del_entrenamiento.shape == (3, 224, 224)
     np.testing.assert_allclose(del_entrenamiento, de_la_app, atol=1e-5, rtol=0)
+
+
+def test_con_tta_la_app_promedia_la_imagen_y_su_espejo_como_el_entrenamiento(tmp_path):
+    """`preproceso.json` pide las dos vistas y ONNX sobre `[lote, lote reflejado]` (lo que arma `rostros.vistas`),
+    promediando las probabilidades, da lo mismo que `train.probabilidades` con `tta`."""
+    resumen = resumen_falso()
+    resumen["config"]["tta"] = True
+    resumen["robustez"] = {"consistencia_todas": 0.9}
+    destino = tmp_path / "modelos" / "mobilenet_v3"
+    salida = exportar.exportar(origen(tmp_path / "origen", resumen), destino)
+    assert leer(destino, "preproceso.json")["tta"] == ["original", "espejo"]
+    assert salida["robustez"] == {"consistencia_todas": 0.9}
+    modelo, _ = exportar.cargar(tmp_path / "origen")
+    entrada = torch.randn(3, 3, TAMANO, TAMANO, generator=torch.Generator().manual_seed(5))
+    with torch.no_grad():
+        esperado = train.probabilidades(modelo, entrada, tta=True).numpy()
+    lote = entrada.numpy()
+    logits = exportar.sesion(destino / "modelo.onnx").run(None, {"entrada": np.ascontiguousarray(
+        np.concatenate([lote, lote[..., ::-1]]))})[0]
+    exponentes = np.exp(logits - logits.max(axis=1, keepdims=True))
+    obtenido = (exponentes / exponentes.sum(axis=1, keepdims=True)).reshape(2, 3, -1).mean(axis=0)
+    np.testing.assert_allclose(obtenido, esperado, atol=1e-5, rtol=0)
 
 
 def test_metricas_para_la_app(exportado):
@@ -161,7 +185,7 @@ def test_huella_de_los_datos(tmp_path):
 
 def test_exporta_la_huella_del_entrenamiento_y_rechaza_datos_cambiados(monkeypatch):
     """M5: la huella es la que guardó train.py; si los datos cambiaron desde entonces no se exporta."""
-    resumen = resumen_falso("propio")
+    resumen = {**resumen_falso("propio"), "manifiesto_sha256": "abc123abc123"}
     monkeypatch.setattr(train, "huella_datos", lambda: None)  # sin manifiesto en esta máquina (Colab ya no está)
     assert exportar.huella_entrenamiento(resumen) == "abc123abc123"
     monkeypatch.setattr(train, "huella_datos", lambda: "abc123abc123")

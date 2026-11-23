@@ -27,6 +27,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precisio
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms as T
+from torchvision.transforms import functional as TF
 
 import datos
 import modelos
@@ -54,6 +55,7 @@ class Config:
     preentrenado: bool = True   # False solo en las pruebas (sin descargar pesos)
     dispositivo: str = "cpu"
     trabajadores: int = 0       # 0 = determinista; en Colab se puede subir a 2
+    tta: bool = True            # al predecir, promedia la imagen y su espejo (lo mismo hace la app: preproceso.json)
 
 
 def fijar_semillas(semilla: int) -> None:
@@ -69,14 +71,42 @@ def fijar_semillas(semilla: int) -> None:
 
 
 def transformaciones(tamano: int, entrenamiento: bool) -> T.Compose:
-    """Aumento solo en entrenamiento: recorte y escala leves, espejo horizontal (una expresión no cambia al reflejarla),
-    rotación de ±10° y brillo/contraste (iluminación variable de la webcam)."""
+    """Aumento solo en entrenamiento, para que la emoción se reconozca en cualquier versión de la imagen: recorte y
+    escala (rostro más cerca o más lejos), espejo horizontal (una expresión no cambia al reflejarla), desplazamiento,
+    rotación de ±15°, inclinación y perspectiva leves (cabeza girada), brillo, contraste, color y gris (luz de la
+    webcam), desenfoque (movimiento o foco) y oclusión de un trozo pequeño (mano, lentes). Los rangos son moderados: más
+    fuertes cortarían la boca o las cejas, que son la expresión."""
     if entrenamiento:
-        pasos = [T.RandomResizedCrop(tamano, scale=(0.8, 1.0), ratio=(0.9, 1.1)), T.RandomHorizontalFlip(),
-                 T.RandomRotation(10), T.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2)]
+        pasos = [T.RandomResizedCrop(tamano, scale=(0.7, 1.0), ratio=(0.85, 1.15)), T.RandomHorizontalFlip(),
+                 T.RandomAffine(degrees=15, translate=(0.1, 0.1), scale=(0.9, 1.1), shear=5),
+                 T.RandomPerspective(distortion_scale=0.15, p=0.2),
+                 T.ColorJitter(brightness=0.4, contrast=0.4, saturation=0.3, hue=0.03), T.RandomGrayscale(0.1),
+                 T.RandomApply([T.GaussianBlur(5, sigma=(0.1, 1.5))], p=0.2)]
+        finales = [T.RandomErasing(p=0.25, scale=(0.02, 0.1), value=0)]
     else:
-        pasos = [T.Resize((tamano, tamano))]
-    return T.Compose([*pasos, T.ToTensor(), T.Normalize(modelos.MEDIA, modelos.DESVIACION)])
+        pasos, finales = [T.Resize((tamano, tamano))], []
+    return T.Compose([*pasos, T.ToTensor(), T.Normalize(modelos.MEDIA, modelos.DESVIACION), *finales])
+
+
+# Versiones fijas de cada imagen de prueba para medir la robustez (`robustez`): la emoción no debería cambiar en ninguna.
+VARIANTES = {
+    "original": lambda imagen: imagen,
+    "espejo": TF.hflip,
+    "desplazada": lambda imagen: TF.affine(imagen, angle=0.0, translate=[round(imagen.width * 0.1),
+                                                                         round(imagen.height * 0.1)],
+                                           scale=1.0, shear=[0.0]),
+    "rotada_+15": lambda imagen: TF.rotate(imagen, 15),
+    "rotada_-15": lambda imagen: TF.rotate(imagen, -15),
+    "acercada": lambda imagen: TF.center_crop(imagen, [round(imagen.height * 0.85), round(imagen.width * 0.85)]),
+    "alejada": lambda imagen: TF.affine(imagen, angle=0.0, translate=[0, 0], scale=0.85, shear=[0.0]),
+    "oscura": lambda imagen: TF.adjust_brightness(imagen, 0.6),
+    "clara": lambda imagen: TF.adjust_brightness(imagen, 1.4),
+    "bajo_contraste": lambda imagen: TF.adjust_contrast(imagen, 0.6),
+    "borrosa": lambda imagen: TF.gaussian_blur(imagen, 5, 1.5),
+    "gris": lambda imagen: TF.to_grayscale(imagen, 3),
+    "espejo_desplazada_rotada": lambda imagen: TF.rotate(TF.affine(TF.hflip(imagen), angle=0.0, translate=[
+        -round(imagen.width * 0.08), round(imagen.height * 0.05)], scale=1.0, shear=[0.0]), 10),
+}
 
 
 class Conjunto(Dataset):
@@ -91,22 +121,35 @@ class Conjunto(Dataset):
         return self.transformacion(datos.abrir(muestra.ruta)), muestra.etiqueta
 
 
-def cargador(muestras, config: Config, entrenamiento: bool) -> DataLoader:
+def cargador(muestras, config: Config, entrenamiento: bool, variante: str = "original") -> DataLoader:
+    """`variante` (solo sin entrenamiento) aplica una de `VARIANTES` a cada imagen antes del preprocesamiento."""
     generador = torch.Generator().manual_seed(config.semilla)
-    return DataLoader(Conjunto(muestras, transformaciones(config.tamano, entrenamiento)), batch_size=config.lote,
+    transformacion = transformaciones(config.tamano, entrenamiento)
+    if variante != "original":
+        transformacion = T.Compose([T.Lambda(VARIANTES[variante]), transformacion])
+    return DataLoader(Conjunto(muestras, transformacion), batch_size=config.lote,
                       shuffle=entrenamiento, generator=generador, num_workers=config.trabajadores)
+
+
+def probabilidades(modelo: nn.Module, imagenes: torch.Tensor, tta: bool) -> torch.Tensor:
+    """Softmax del modelo; con `tta`, el promedio de la imagen y su espejo (como `rostros.vistas` en la app)."""
+    salida = modelo(imagenes).softmax(1)
+    if tta:
+        salida = (salida + modelo(torch.flip(imagenes, dims=[3])).softmax(1)) / 2
+    return salida
 
 
 # ---------------------------------------------------------------- evaluación
 
-def _inferir(modelo: nn.Module, muestras, config: Config) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Etiquetas reales, predichas y probabilidad (softmax) de la predicha, en el orden de `muestras` (sin aumento)."""
+def _inferir(modelo: nn.Module, muestras, config: Config,
+             variante: str = "original") -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Etiquetas reales, predichas y probabilidad de la predicha, en el orden de `muestras` (sin aumento aleatorio;
+    con `config.tta`, promedio de la imagen y su espejo)."""
     modelo.eval()
     reales, predichas, confianzas = [], [], []
     with torch.no_grad():
-        for imagenes, etiquetas in cargador(muestras, config, entrenamiento=False):
-            probabilidades = modelo(imagenes.to(config.dispositivo)).softmax(1).cpu()
-            confianza, predicha = probabilidades.max(1)
+        for imagenes, etiquetas in cargador(muestras, config, entrenamiento=False, variante=variante):
+            confianza, predicha = probabilidades(modelo, imagenes.to(config.dispositivo), config.tta).cpu().max(1)
             predichas.append(predicha.numpy())
             confianzas.append(confianza.numpy())
             reales.append(etiquetas.numpy())
@@ -167,11 +210,29 @@ def metricas(reales: np.ndarray, predichas: np.ndarray) -> dict:
     }
 
 
+def robustez(modelo: nn.Module, muestras, config: Config) -> dict:
+    """Accuracy y F1 macro de cada versión de `VARIANTES` y consistencia: la fracción de imágenes cuya emoción predicha
+    no cambia respecto de la original (en cada variante y en todas a la vez). Se mide con el modelo ya elegido; no
+    interviene en la selección."""
+    reales, base, _ = _inferir(modelo, muestras, config)
+    salida, iguales_en_todas = {}, np.ones(len(base), dtype=bool)
+    for variante in VARIANTES:
+        _, predichas, _ = _inferir(modelo, muestras, config, variante) if variante != "original" else (None, base, None)
+        iguales = predichas == base
+        iguales_en_todas &= iguales
+        salida[variante] = {**{clave: valor for clave, valor in metricas(reales, predichas).items()
+                               if clave in ("accuracy", "f1_macro")},
+                            "consistencia": round(float(iguales.mean()), 4)}
+    return {"variantes": salida, "consistencia_todas": round(float(iguales_en_todas.mean()), 4),
+            "f1_macro_peor": min(valor["f1_macro"] for valor in salida.values())}
+
+
 def medir_latencia(modelo: nn.Module, config: Config, repeticiones: int = 30) -> float:
-    """Mediana de ms por imagen (lote de 1) en el dispositivo de la corrida. La cifra del paper se mide con ONNX Runtime
-    en el equipo de la demo (V-03/V-05); esta sirve para comparar arquitecturas en la misma máquina."""
+    """Mediana de ms por imagen en el dispositivo de la corrida (lote de 2 con `tta`: la imagen y su espejo, como en la
+    app). La cifra del paper se mide con ONNX Runtime en el equipo de la demo (V-03/V-05); esta sirve para comparar
+    arquitecturas en la misma máquina."""
     modelo.eval()
-    entrada = torch.randn(1, 3, config.tamano, config.tamano, device=config.dispositivo)
+    entrada = torch.randn(2 if config.tta else 1, 3, config.tamano, config.tamano, device=config.dispositivo)
     tiempos = []
     with torch.no_grad():
         for repeticion in range(repeticiones + 5):
@@ -281,6 +342,7 @@ def experimento(muestras, config: Config, fuente: str, por_persona: bool = False
         "mejor_epoca": resultado["mejor"],
         "validacion": metricas(*predecir(modelo, grupos["validacion"], config)),
         "prueba": evaluar_prueba(modelo, grupos["prueba"], config),  # una sola vez, después de elegir
+        "robustez": robustez(modelo, grupos["prueba"], config),  # el mismo modelo con versiones alteradas de la prueba
         "ms_por_imagen_torch": medir_latencia(modelo, config),
         "dispositivo": config.dispositivo,
     }
@@ -342,17 +404,19 @@ def main(argumentos: list[str] | None = None) -> int:
     parser.add_argument("--lote", type=int, default=Config.lote)
     parser.add_argument("--dispositivo", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--semilla", type=int, default=Config.semilla)
+    parser.add_argument("--sin-tta", action="store_true", help="predecir solo la imagen, sin promediar con su espejo")
     parser.add_argument("--salida", type=Path, default=None, help="por defecto salidas/<fuente>/<arquitectura>/")
     opciones = parser.parse_args(argumentos)
 
     config = Config(arquitectura=opciones.arquitectura, epocas_cabeza=opciones.epocas_cabeza,
                     epocas_ajuste=opciones.epocas_ajuste, lote=opciones.lote, dispositivo=opciones.dispositivo,
-                    semilla=opciones.semilla)
+                    semilla=opciones.semilla, tta=not opciones.sin_tta)
     muestras = (datos.desde_fer2013(por_clase=opciones.por_clase) if opciones.fuente == "fer2013"
                 else datos.desde_manifiesto())
     resultado = experimento(muestras, config, opciones.fuente, opciones.por_persona)
     if opciones.fuente == "propio":  # los datos con que se entrenó, no los que haya al exportar (M5)
         resultado["metricas"]["manifiesto_sha256"] = huella_datos()
+        resultado["metricas"]["origen_datos"] = datos.origen(muestras)
     carpeta = opciones.salida or SALIDAS / opciones.fuente / opciones.arquitectura
     guardar(resultado, carpeta)
     resumen = resultado["metricas"]

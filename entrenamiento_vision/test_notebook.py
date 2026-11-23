@@ -118,3 +118,16 @@ def test_fija_pillow_y_remite_a_train_py_para_el_paper(nb, codigo):
     assert 'PIL.__version__ != "13.0.0"' in codigo and "pillow==13.0.0" in codigo
     textos = "\n".join(celda.source for celda in nb.cells)
     assert "train.py --fuente propio" in textos and "exportar.py" in textos
+
+
+def test_mismo_aumento_y_tta_que_train(codigo):
+    """El aumento del notebook es el de `train.transformaciones` (mismas llamadas con los mismos argumentos, salvo el
+    tamaño) y la predicción promedia la imagen y su espejo como `train.probabilidades`."""
+    def llamadas(fuente: str, funcion: str) -> list[str]:
+        arbol = next(nodo for nodo in ast.walk(ast.parse(fuente)) if isinstance(nodo, ast.FunctionDef) and nodo.name == funcion)
+        rama = next(nodo for nodo in ast.walk(arbol) if isinstance(nodo, ast.If))
+        return [ast.unparse(nodo).replace("tamano", "TAMANO") for nodo in ast.walk(ast.Module(body=rama.body, type_ignores=[]))
+                if isinstance(nodo, ast.Call) and ast.unparse(nodo.func).startswith("T.")]
+    assert llamadas(sin_magias(codigo), "transformaciones") == llamadas(
+        (CARPETA / "train.py").read_text(encoding="utf-8"), "transformaciones")
+    assert "torch.flip(imagenes, dims=[3])" in codigo

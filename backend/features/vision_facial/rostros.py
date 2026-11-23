@@ -42,11 +42,24 @@ def _demasiados_pixeles(ancho: int | None = None, alto: int | None = None) -> Ap
                     f"La imagen{tamano} supera el máximo de {MAXIMO_PIXELES // 1_000_000} megapíxeles.")
 
 
+# Versiones de cada imagen que se clasifican y promedian (TTA, `tta` de preproceso.json): sobre el lote ya preprocesado
+# `[N, 3, alto, ancho]`, "espejo" invierte el ancho, igual que `torch.flip(dims=[3])` en `train.probabilidades`.
+VISTAS = {"original": lambda lote: lote, "espejo": lambda lote: lote[..., ::-1]}
+
+
 def validar_preproceso(config: dict) -> None:
     """Solo lo que la app sabe reproducir; otra cosa es un error del modelo exportado, no del usuario."""
     if config.get("canales") != "RGB" or config.get("interpolacion") not in INTERPOLACIONES:
         raise ApiError(500, "ERROR_INTERNO", "preproceso.json pide canales o interpolación no soportados.",
                        {"canales": config.get("canales"), "interpolacion": config.get("interpolacion")})
+    tta = config.get("tta", ["original"])
+    if not isinstance(tta, list) or not tta or len(set(tta)) != len(tta) or not set(tta) <= set(VISTAS):
+        raise ApiError(500, "ERROR_INTERNO", "preproceso.json pide vistas (tta) no soportadas.", {"tta": tta})
+
+
+def vistas(lote: np.ndarray, config: dict) -> np.ndarray:
+    """Las vistas de `tta` (por defecto solo la original) concatenadas: `[V·N, 3, alto, ancho]`, vista por vista."""
+    return np.ascontiguousarray(np.concatenate([VISTAS[vista](lote) for vista in config.get("tta", ["original"])]))
 
 
 def preprocesar(imagenes: list[Image.Image], config: dict) -> np.ndarray:
