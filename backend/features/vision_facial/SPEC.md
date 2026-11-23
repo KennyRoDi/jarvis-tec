@@ -72,12 +72,31 @@ Contrato v0.2 (`specs/api_rest_spec.md` §1.3, §1.4 y §5). Plan y tareas: `spe
   `clases.json`, `preproceso.json`, `metricas.json`; los `.onnx` no se versionan) y `mock`.
 - Clases propias: `felicidad`, `tristeza`, `sorpresa`, `neutral`; en `/emocion` las otras 4 claves valen 0.
 - `clasificado` en cada rostro: `false` si el proveedor no lo clasificó (4.º rostro o respuesta incompleta de Gemini).
+- **Inferencia (V-05)** en `rostros.py` y `proveedores.py`:
+  - YuNet (`yunet/face_detection_yunet_2023mar.onnx`, MIT, versionado; umbral 0.9) detecta; los rostros van de izquierda a derecha.
+  - `/clasificar` toma el de mayor área; `/emocion` clasifica los 3 primeros en un lote y copia las 4 clases a las 8 claves.
+  - Recorte con `recorte_margen` de `preproceso.json` (el mismo de `gemini.recortar`). Preprocesamiento idéntico a la
+    transformación de evaluación de `train.py` (diferencia ≤ 7e-7) con **la misma versión de Pillow** en los dos entornos.
+  - ONNX Runtime en CPU; una sesión por archivo (se recarga si cambia su fecha). Softmax en float64: los puntajes suman 1.
+  - `preproceso.json` con canales o interpolación desconocidos, ONNX dañado o `clases.json` distinto de la salida → 500.
+  - **Video (V-06)** en `video.py`: el contenido va a un archivo temporal (se borra siempre) y `cv2.VideoCapture` lo lee
+    en orden; se procesa uno de cada `cada_n`. `t_seg` sale de la marca de cada cuadro; `frames_total` se cuenta leyendo;
+    `fps_origen` es el declarado si está entre 1 y 240 y, si no (webm de `MediaRecorder`), el de las marcas.
+    `fps_inferencia` y `latencia_ms_media` miden solo detección + clasificación. Ilegible o sin cuadros → 400.
+  - `medir_video.py` escribe `latencia.json`: FPS del video (peor de 3 corridas) y latencia de `/clasificar` con cada
+    cuadro en JPEG (la cámara en vivo, sin la red); `cumple_5_fps` exige las dos.
+  - La CI usa `pruebas/modelo_prueba.onnx` (305 B, regenerable con `pruebas/generar_modelo_prueba.py`).
 - Endpoints `def` (no `async def`); límites de 10 MB por imagen y 100 MB por video (413); primeros bytes validados (400).
-- Endpoints nuevos: `POST /clasificar`, `POST /video`, `GET /modelos`. El predeterminado es el disponible con mayor F1 macro.
+- Endpoints nuevos: `POST /clasificar`, `POST /video`, `GET /modelos`. El predeterminado es el disponible con mayor F1 macro de **validación** entre los que
+  no tienen `advertencia` (una carpeta `*_desarrollo` siempre la tiene) y sí tienen ese F1; si ninguno cumple, no hay
+  predeterminado y las llamadas sin `modelo` responden 503 (A1 de la auditoría del 2026-11-21).
 
 ### Criterios de aceptación (Etapa 2)
 
 - [x] Proveedores `mock` y `propio` (503 sin modelos) y catálogo desde disco probados en `test_proveedores_vision.py`
 - [x] `clasificado` probado con respuesta incompleta de Gemini y con 4 rostros (`test_vision.py`)
-- [ ] `ClasificadorPropio.clasificar` y `AnalizadorPropio` con YuNet + ONNX (V-05)
-- [ ] `clasificar_video` con OpenCV a ≥ 5 FPS en el equipo de la demo (V-06)
+- [x] `ClasificadorPropio.clasificar` y `AnalizadorPropio` con YuNet + ONNX (V-05, `test_propio.py`; 39 mutaciones de
+      `herramientas/mutaciones_vision_facial.py`, todas detectadas). Falta repetirlo con los modelos de las capturas propias.
+- [x] `clasificar_video` con OpenCV (V-06, `test_video.py`; 22 mutaciones más en `mutaciones_vision_facial.py`, todas detectadas)
+- [ ] ≥ 5 FPS en el equipo de la demo con el video propio, en `entrenamiento_vision/latencia.json` (`medir_video.py`).
+      En el equipo de desarrollo (Linux, 8 núcleos), con un video sintético 640 × 480: 34 FPS (EfficientNet-B0) y 43 FPS (MobileNetV3)

@@ -27,5 +27,17 @@ backend/features/*/modelos/**/*.onnx
 backend/features/*/modelos/**/*.onnx.data
 backend/features/asistente_voz/modelos/
 entrenamiento_vision/datos/crudos/
+entrenamiento_vision/datos/recortes/
 entrenamiento_voz/datos/crudos/
 entrenamiento_*/salidas/
+entrenamiento_vision/datos/desarrollo/
+venv-vision/
+
+# Modelos de visión de desarrollo (FER-2013, no se entregan) y configuración local de agentes (auditoría B15)
+backend/features/vision_facial/modelos/*_desarrollo/
+.claude/
+
+# Videos: pueden mostrar rostros y nunca se versionan (auditoría A7; ver entrenamiento_vision/CONSENTIMIENTO.md)
+*.mp4
+*.webm
+*.mov

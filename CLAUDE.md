@@ -16,6 +16,36 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   (`asistente_voz/proveedores.py`, `vision_facial/proveedores.py`). `mock` no necesita modelos ni credenciales.
 - Entrenamiento fuera de `backend/`: `entrenamiento_vision/` y `entrenamiento_voz/` (cada uno con `SPEC.md` y `DATASET.md`).
   La app solo carga archivos ONNX desde `backend/features/<feature>/modelos/` (no versionados: se publican en el Release).
+- **Reparto:** krd es **Dev 1 (visión)** (decidido el 2026-11-21: visión necesita menos GPU en Colab que el CTC). El otro
+  desarrollador es Dev 2 (voz e integración). **Base y V-01 a V-06 fusionados en `main` el 2026-11-21** (PR #33 y #41; #34 a #40
+  quedaron fusionados sobre sus ramas base, ver "Fusionar una pila"). Herramientas y código listos, desarrollados con los
+  provisionales FER-2013 (`*_fer2013_desarrollo`, no versionados; FER-2013 no se entrega):
+  V-01 captura (`capturar.py`, manifiesto por persona), V-02 pipeline (`train.py`), V-03 exportación (`exportar.py`),
+  V-04 comparación (`comparar.py`: justicia, McNemar, errores), V-05 inferencia (`rostros.py`: YuNet MIT versionado; ONNX
+  Runtime en CPU; Pillow 13.0.0 en los dos `requirements.txt`, otra versión cambia el redimensionado), V-06 video
+  (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`).
+  **Falta, con datos propios:** las capturas reales; recortarlas (`recortar.py`, con el código de la app en `vision_facial/recorte.py`: el entrenamiento
+  usa solo los recortes); entrenar, exportar y comparar; grabar el
+  video propio y medirlo en el equipo de la demo. **V-07 paneles** en `main` (PR #43; `frontend/src/paneles/PanelImagen*` y
+  `PanelVideo*`); falta probar la grabación y la pestaña En vivo con una cámara física. **V-09** en `main` (PR #44):
+  secciones de visión (`docs_paper/secciones/vision_*.tex`) y diapositivas Beamer
+  (`docs_paper/diapositivas/`); **las cifras nunca se escriben a mano**: `python entrenamiento_vision/paper.py` genera
+  `docs_paper/generado/` desde los resultados propios (rechaza FER-2013) y marca lo que falta con `\pendiente{}`. Falta
+  compilar en Overleaf (no hay LaTeX local) y regenerar y redactar la interpretación con los datos propios. Entorno de
+  entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
+  **Modelo predeterminado de visión:** el de mayor F1 de **validación** entre los que no tienen `advertencia`. Con solo los
+  provisionales FER-2013 no hay predeterminado: las llamadas sin `modelo` (y `/emocion` con `propio`) responden 503 y los
+  paneles eligen el primero con el aviso "MODELO DE DESARROLLO". Auditoría completa del 2026-11-21: `AUDITORIA_2026-11-21.md`.
+  **Correcciones de la auditoría de Dev 1 en `main` (2026-11-22):** C1 y A1 (PR #45) y el stack #50 a #56 (A2, A3, A6, A7, A11, A14,
+  A15 en la CI, M1 a M8, M12 parcial, M14, M15, B11, B15). Contrato **v0.2.4**. Quedan M16 y A15 (probar en el equipo de la demo
+  con Windows), M12 (depende de capturar ≥ 10 personas) y B3, B12 y B14 (baja). Convenciones nuevas: `personas.csv` lleva
+  `publicar,video,figuras` (sí/no; un solo `pNN` por persona); `recortes.csv` lleva `huella` y `sha256_recorte` (cambiar
+  `recorte.py`, YuNet o el margen obliga a volver a recortar); `train.py` guarda `manifiesto_sha256` y `exportar.py` no exporta
+  si los datos cambiaron; la columna ms/img del paper sale de `latencia.json`. La CI tiene los jobs `vision-entrenamiento`
+  (torch CPU) y `vision-windows`.
+- **Fusionar una pila:** de abajo hacia arriba y cambiando cada PR a base `main` **antes** de fusionarlo, comprobando que el
+  cambio se aplicó: `gh pr edit --base` falla por la API de Projects classic (2026-11-21). Mirar la base con `gh pr view N --json baseRefName`;
+  la alternativa (aún sin probar) es `gh api -X PATCH repos/KennyRoDi/jarvis-tec/pulls/N -f base=main`. Al terminar, `git diff origin/main origin/<punta>` debe quedar vacío.
 - Las lecciones de la Etapa 1 siguen valiendo: partición sin fuga (aquí **por persona**), selección solo con validación,
   prueba una vez, rangos con varias semillas, medir antes de afirmar.
 
@@ -283,7 +313,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 
 | Componente                   | Estado                                                                 |
 |------------------------------|------------------------------------------------------------------------|
-| Contrato API                 | v0.1 (`specs/api_rest_spec.md`)                                        |
+| Contrato API                 | v0.2.4 (`specs/api_rest_spec.md`)                                      |
 | Ventana PyWebView + FastAPI  | Listo `backend/main.py` (UI de prueba en `backend/ui_prueba/`)            |
 | Cámara/micrófono en la ventana | Listo, verificado en Windows |
 | Registro automático features | Listo                                                                     |
@@ -302,7 +332,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Comandos de voz → modelo     | Listo modelo, `dias_adelante`, `simbolo`, región/tipo/fecha del aguacate, tipo del vino y tono según la emoción |
 | Interfaz Jarvis (React)      | Listo: HUD a pantalla completa, núcleo animado, arranque, cámara, voz, comandos y los 10 modelos usables (fusionada en `main`, PR #21). Probada con credenciales válidas y verificada en Windows (`frontend/SPEC.md`) |
 | Documento LaTeX              | Listo `docs_latex/main.tex` completo y fusionado (PR #24); falta compilarlo en Overleaf y agregar las capturas |
-| **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. Los modelos propios responden 503 hasta V-05, V-06 y A-05 |
+| **Etapa 2: base funcional**  | Listo (2026-11-21): contrato v0.2, proveedores `azure`/`propio`/`mock`, endpoints nuevos con mocks, modos de la interfaz, CI. La visión propia funciona desde V-05 y V-06 (en `main`); la voz propia, desde A-05 |
 | Etapa 2: datos y modelos     | En curso: ver `specs/etapa2/backlog.md` |
 | Etapa 2: voz, modelo A (A-02) | Listo (2026-11-22): CNN + BiGRU con CTC, CER val 0.141 / WER 0.467 / intención 0.60 (mediana de 5 semillas; rango CER 0.137–0.215), `entrenamiento_voz/SPEC.md` |
 | Etapa 2: voz, modelo B (A-03) | Listo (2026-11-22): XLS-R 300M + CTC en GPU, CER val 0.045 / WER 0.211 / intención 0.95 (mediana de 5 semillas; rango CER 0.032–0.094). La semilla 0 publicada es la peor (CER 0.094) y no se cambia por la mejor. Es el que se exporta en A-05 |

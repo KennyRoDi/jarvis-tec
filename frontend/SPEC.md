@@ -87,6 +87,23 @@ se **oculta** (no se desmonta), así la cámara y el análisis de emoción sigue
 - Cada solicitud tiene tiempo límite (`TIEMPO_LIMITE_MS`, 20 s; el video, `TIEMPO_VIDEO_MS`, 180 s); al vencer se
   rechaza con el código propio `TIEMPO_AGOTADO`.
 
+### Imagen y Video (V-07, Dev 1)
+
+Archivos `paneles/PanelImagen*` y `PanelVideo*`: los componentes compartidos están en `PanelImagenVideo.comun.jsx`, los
+hooks en `PanelImagenVideo.hooks.js` y la lógica pura, con pruebas, en `PanelVideo.logica.js`.
+
+- **Imagen:** la imagen se carga, se arrastra o se captura de la cámara, con `recortar_rostro` activable. Muestra el recuadro
+  del rostro y, del resultado, la clase, la confianza, la latencia, el proveedor, el modelo y los puntajes.
+  **Comparar modelos** clasifica la misma imagen con todos los disponibles.
+- **Video, pestaña Archivo:** el video se carga (mp4 o webm) o se graba con la cámara (`MediaRecorder`, webm; **Guardar**
+  lo descarga, útil para el video propio de V-06). Se envía con `cada_n` y el modelo elegidos. Al reproducirlo se muestra
+  la etiqueta del último cuadro procesado según `t_seg`, con los eventos del video y `requestAnimationFrame` mientras se
+  reproduce, junto con el resumen, los FPS de inferencia (en ámbar si son < 5), la latencia media y el proveedor.
+- **Video, pestaña En vivo:** la cámara se envía a `/clasificar`, una solicitud a la vez, y muestra los FPS medidos en el
+  cliente (ventana de 3 s: captura + envío + respuesta).
+- La cámara es el stream de la sesión (`flujos/medios.js`): el panel no lo libera, porque el modo Asistente sigue montado.
+- Tipo y tamaño se validan antes de subir (10 MB por imagen, 100 MB por video).
+
 ### Modo Audio (A-06, Dev 2)
 
 `PanelAudio.jsx` (vista), `PanelAudio.logica.js` (lógica pura) y `PanelAudio.test.js` (vitest, incluida una pasada por
@@ -711,6 +728,9 @@ Nuevos:
 - [ ] Cada estado de error del §6 se ve como en `Estados de Error.dc.html`
 - [ ] Ningún número quemado (§8)
 - [ ] Lo exclusivo del prototipo solo aparece en desarrollo (§10)
+- [x] V-07: Imagen y Video funcionan con mocks y con el backend real (`PROVEEDOR_VISION=propio`, modelos FER-2013):
+      clasificación, comparación, video con la etiqueta por cuadro y `cada_n` (verificado en el navegador el 2026-11-21)
+- [ ] V-07: grabación con `MediaRecorder` y la pestaña En vivo con una cámara física (el navegador de prueba bloquea la cámara)
 - [x] `npm run lint`, `npm run build` y `npm test` pasan sin errores (120 pruebas)
 - [x] Grabadora WAV 16 kHz mono con pruebas del codificador y del remuestreo; recuadro escalado y espejado y rostro
       de mayor área con pruebas; flujos de comando (reconocido, formulario, no reconocido, audio vacío) con pruebas

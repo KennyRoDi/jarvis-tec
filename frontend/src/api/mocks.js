@@ -180,9 +180,9 @@ const ESPEC_MODELOS_VISION = {
   predeterminado: 'efficientnet_b0',
   modelos: [
     { nombre: 'mobilenet_v3', arquitectura: 'MobileNetV3-Large', disponible: true, clases: CLASES_VISION,
-      metricas: { accuracy: 0.86, f1_macro: 0.85, ms_por_imagen: 18.4 } },
+      metricas: { accuracy: 0.86, f1_macro: 0.85, f1_macro_validacion: 0.84, ms_por_imagen: 18.4 }, advertencia: null, motivo: null },
     { nombre: 'efficientnet_b0', arquitectura: 'EfficientNet-B0', disponible: true, clases: CLASES_VISION,
-      metricas: { accuracy: 0.88, f1_macro: 0.87, ms_por_imagen: 41.0 } },
+      metricas: { accuracy: 0.88, f1_macro: 0.87, f1_macro_validacion: 0.86, ms_por_imagen: 41.0 }, advertencia: null, motivo: null },
   ],
 }
 const ESPEC_LATENCIA = {

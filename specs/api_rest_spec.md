@@ -319,7 +319,7 @@ de la respuesta.
   para ese rostro: el frontend no debe tomar esa emoción como observada.
 - Si no hay rostros: `cantidad = 0`, `rostros = []` (no es error).
 
-**Errores:** 400 (imagen vacía o ilegible), 413 (más de 10 MB), 415 (formato), 501 (sin credenciales de Azure Face
+**Errores:** 400 (imagen vacía o ilegible), 413 (más de 10 MB; con `propio`, también más de 25 megapíxeles), 415 (formato), 501 (sin credenciales de Azure Face
 o de Gemini), 502 (falla del proveedor), 503 (`propio` sin modelo descargado). Si se agotó la cuota gratuita de
 Gemini, el 502 trae `detalle: {"motivo": "cuota"}`.
 
@@ -333,7 +333,7 @@ permite comparar los dos modelos de transfer learning sobre la misma imagen.
 | Campo             | Tipo    | Requerido | Notas                                                                          |
 |-------------------|---------|-----------|--------------------------------------------------------------------------------|
 | `imagen`          | file    | sí        | `image/jpeg` o `image/png`                                                     |
-| `modelo`          | string  | no        | Uno de `GET /api/vision/modelos`; por defecto, el de mayor F1 macro de prueba  |
+| `modelo`          | string  | no        | Uno de `GET /api/vision/modelos`; por defecto, su `predeterminado`             |
 | `recortar_rostro` | boolean | no        | `true` por defecto: detecta el rostro más grande y clasifica su recorte. `false` si la imagen ya es un recorte |
 
 **200**
@@ -353,7 +353,11 @@ permite comparar los dos modelos de transfer learning sobre la misma imagen.
 - Con `recortar_rostro=true` y sin rostro: `rostro`, `clase` y `confianza` son `null` y `puntajes` es `{}` (no es error).
 - Con `recortar_rostro=false`, `rostro` es `null`.
 
-**Errores:** 400, 413, 415 (como `/emocion`), 404 (`modelo` inexistente), 503 (sin modelos propios descargados y
+- `proveedor` es el **efectivo**: `mock` con `PROVEEDOR_VISION=mock` y `propio` en los demás casos, también con
+  `azure_gemini` (Azure Face y Gemini no clasifican: la clasificación la hacen siempre los modelos propios). Lo mismo
+  vale para `/video`, `/modelos` y la latencia de `GET /api/metricas/latencia`.
+
+**Errores:** 400, 413, 415 (como `/emocion`; 413 también si la imagen pasa de 25 megapíxeles), 404 (`modelo` inexistente), 503 (sin modelos propios descargados y
 `PROVEEDOR_VISION` distinto de `mock`).
 
 ### `POST /api/vision/video` (Etapa 2)
@@ -390,7 +394,7 @@ Clasifica un video cuadro a cuadro (rostro más grande de cada cuadro) y mide el
   El enunciado exige ≥ 5 en el equipo de la demostración.
 - `cuadros` va en orden de `indice`; la interfaz reproduce el video y muestra la etiqueta del cuadro según `t_seg`.
 
-**Errores:** 400 (video vacío o ilegible), 404, 413 (más de 100 MB), 415, 422 (`cada_n` < 1), 503 (como `/clasificar`).
+**Errores:** 400 (video vacío o ilegible), 404, 413 (más de 100 MB, más de 3000 cuadros o más de 1920 × 1080), 415, 422 (`cada_n` < 1), 503 (como `/clasificar`).
 
 ### `GET /api/vision/modelos` (Etapa 2)
 
@@ -405,19 +409,30 @@ Modelos propios de visión disponibles y sus métricas de prueba (de su `metrica
     {
       "nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": true,
       "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
-      "metricas": { "accuracy": 0.86, "f1_macro": 0.85, "ms_por_imagen": 18.4 }
+      "metricas": { "accuracy": 0.86, "f1_macro": 0.85, "f1_macro_validacion": 0.84, "ms_por_imagen": 18.4 },
+      "advertencia": null, "motivo": null
     },
     {
       "nombre": "efficientnet_b0", "arquitectura": "EfficientNet-B0", "disponible": true,
       "clases": ["felicidad", "tristeza", "sorpresa", "neutral"],
-      "metricas": { "accuracy": 0.88, "f1_macro": 0.87, "ms_por_imagen": 41.0 }
+      "metricas": { "accuracy": 0.88, "f1_macro": 0.87, "f1_macro_validacion": 0.86, "ms_por_imagen": 41.0 },
+      "advertencia": null, "motivo": null
     }
   ]
 }
 ```
 
-- `disponible` es `false` si existe su `metricas.json` pero no el `modelo.onnx` (falta descargarlo).
-- Sin modelos propios: `modelos: []` y `predeterminado: null`.
+- `disponible` es `false` si existe su `metricas.json` pero el modelo no se puede usar; `motivo` dice por qué (falta
+  `modelo.onnx` u otro archivo del contrato, un JSON ilegible o un `preproceso.json` incompleto), o es `null`. Una
+  carpeta dañada no rompe el catálogo ni a los demás modelos; pedirla por nombre responde 503 con el `motivo`.
+- `advertencia`: texto si el modelo es de desarrollo (p. ej. entrenado con FER-2013; sus cifras no son del conjunto
+  propio), o `null`. Una carpeta `*_desarrollo` siempre la trae, aunque su `metricas.json` no la tenga. La interfaz debe
+  mostrarla, también en la comparación de modelos.
+- `predeterminado`: el disponible **sin advertencia** con mayor `f1_macro_validacion` (la prueba no se usa para elegir);
+  un modelo con `f1_macro_validacion: null` no puede serlo.
+  Es el que usan `/clasificar`, `/video` y `/emocion` (con `propio`) cuando no se indica `modelo`.
+- Sin modelos propios, o solo con modelos de desarrollo o sin F1 de validación: `predeterminado: null`; las llamadas sin `modelo` responden 503
+  `MODELO_NO_ENTRENADO`, y un modelo de desarrollo solo se usa si se pide por su nombre.
 
 ---
 
@@ -449,3 +464,7 @@ Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 | 2026-10-12 | Dev B | §4: voz a texto con Azure AI Speech (Google exige prepago); `texto: ""` si no se entiende; 501 sin credenciales. §6: `AZURE_SPEECH_*` |
 | 2026-10-12 | Dev B | §5: emoción con Gemini sobre el recorte del rostro (Cloud Vision exige prepago); orden y límite de 3 rostros; 501; 502 con `motivo: "cuota"`. §6: `GEMINI_*` en lugar de `GOOGLE_APPLICATION_CREDENTIALS` |
 | 2026-11-21 | Dev 1 y Dev 2 | **v0.2 (Etapa 2).** §1.1: 413 `ARCHIVO_DEMASIADO_GRANDE`; 503 también para modelos propios. §1.3 límites y validación de subidas. §1.4 proveedores intercambiables. §2: `GET /api/metricas/latencia`. §4: `proveedor`, `duracion_s`, `latencia_ms` en `/transcribir`; `GET /api/voz/info`. §5: `proveedor`, `latencia_ms` y `clasificado` en `/emocion`; `POST /api/vision/clasificar`, `POST /api/vision/video`, `GET /api/vision/modelos`. §6: `PROVEEDOR_*`. Los campos nuevos son aditivos: un cliente de la v0.1 sigue funcionando |
+| 2026-11-21 | Dev 1 | **v0.2.1.** §5 `GET /api/vision/modelos`: `advertencia` y `metricas.f1_macro_validacion` por modelo; el predeterminado se elige por validación y nunca es un modelo de desarrollo (`advertencia` o carpeta `*_desarrollo`) ni uno sin F1 de validación (auditoría A1). Aditivo |
+| 2026-11-22 | Dev 1 | **v0.2.2.** §5 `/clasificar`, `/video` y `/modelos`: `proveedor` es el efectivo (`propio` también con `azure_gemini`, que no clasifica); la latencia se registra igual (auditoría A2). Aclaración: el valor por defecto de `modelo` es el `predeterminado` |
+| 2026-11-22 | Dev 1 | **v0.2.3.** §5: 413 también para imágenes de más de 25 megapíxeles (`/clasificar`, `/emocion` con `propio`) y videos de más de 3000 cuadros o más de 1920 × 1080 (auditoría A3 y A6) |
+| 2026-11-22 | Dev 1 | **v0.2.4.** §5 `GET /api/vision/modelos`: `motivo` por modelo cuando `disponible` es `false`; una carpeta dañada ya no da 500 (auditoría M8). Aditivo |
