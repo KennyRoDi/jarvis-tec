@@ -1,0 +1,119 @@
+% Paper de la Etapa 2 (A-09): IEEEtran a dos columnas, 6–8 páginas. Ensambla las secciones de visión (Dev 1, V-09) y de
+% voz e integración (Dev 2, A-09). Las cifras salen de entrenamiento_vision/paper.py y entrenamiento_voz/paper.py
+% (docs_paper/generado/); lo que aún no existe se ve como [pendiente]. Compilar: latexmk -pdf main.tex (o en Overleaf).
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{url}
+\input{generado/vision_cifras}
+\input{generado/voz_cifras}
+
+\begin{document}
+
+\title{JarvisTEC: un asistente de escritorio multimodal con modelos propios de visión y de voz}
+
+\author{
+\IEEEauthorblockN{José Andrés Loría Herrera}
+\IEEEauthorblockA{Ingeniería en Computación\\Instituto Tecnológico de Costa Rica\\Campus Tecnológico Local San Carlos}
+\and
+\IEEEauthorblockN{\pendiente{nombre de Dev 1}}
+\IEEEauthorblockA{Ingeniería en Computación\\Instituto Tecnológico de Costa Rica\\Campus Tecnológico Local San Carlos}
+}
+
+\maketitle
+
+\begin{abstract}
+JarvisTEC es un asistente de escritorio que reconoce la expresión facial del usuario, recibe órdenes habladas y
+responde consultando diez modelos de aprendizaje automático. En su primera versión, la percepción dependía de
+servicios en la nube. Este trabajo los reemplaza por modelos propios que corren en la CPU del equipo. Para la visión
+se ajustaron dos redes preentrenadas, MobileNetV3 y EfficientNet-B0, sobre \VisionImagenes{} imágenes propias de cuatro
+expresiones con partición por persona; el F1 macro en prueba fue de \VisionFUnoMacroA{} y \VisionFUnoMacroB{}. Para la
+voz se entrenaron con CTC, sobre \VozAudios{} audios propios, una red convolucional-recurrente desde cero y el modelo
+autosupervisado XLS-R ajustado. Con cinco semillas, el segundo reduce la tasa de error de caracteres mediana de
+\VozCerA{} a \VozCerB{} y sube el acierto de intención de las órdenes de \VozIntencionA{} a \VozIntencionB{}. Integrado
+en la aplicación con ONNX Runtime, transcribe 5\,s de audio en \VozLatenciaCincoMediana{}\,s. Se discuten la selección
+sin fuga, la variabilidad entre semillas y las limitaciones de un conjunto de un solo hablante.
+\end{abstract}
+
+\begin{IEEEkeywords}
+reconocimiento de voz, CTC, XLS-R, transfer learning, expresión facial, asistente multimodal
+\end{IEEEkeywords}
+
+\section{Introducción}
+\label{sec:introduccion}
+
+Un asistente personal necesita \emph{percibir} a su usuario: escuchar lo que pide y notar cómo se siente. En la primera
+etapa de este proyecto, JarvisTEC resolvió la percepción con servicios en la nube (Azure Speech para la voz, Azure Face
+y Gemini para la emoción) y concentró el aprendizaje automático en diez modelos tabulares que el asistente consulta
+por voz. Esa solución depende de credenciales, de la red y de cuotas gratuitas limitadas.
+
+Esta segunda etapa reemplaza ambos servicios por modelos entrenados por el equipo, con datos propios y poco abundantes:
+algunos cientos de imágenes y cien audios. Las contribuciones son:
+(1) dos clasificadores de expresión facial con \emph{transfer learning}, comparados con la misma partición por persona;
+(2) dos reconocedores de voz con CTC, uno desde cero y otro a partir de un modelo autosupervisado, con un procedimiento
+de selección que no usa la validación y resultados reportados como rangos de varias semillas; y
+(3) su integración en la aplicación, con proveedores intercambiables, inferencia en CPU y latencias medidas en el
+equipo de la demostración.
+
+\section{Trabajo relacionado}
+\label{sec:relacionado}
+
+\textbf{Visión.} Ajustar una red preentrenada en ImageNet~\cite{Deng2009imagenet} es la estrategia habitual cuando hay
+pocos datos, porque sus primeras capas aprenden rasgos generales que se transfieren
+bien~\cite{Yosinski2014transferable}. MobileNetV3~\cite{Howard2019mobilenetv3} y EfficientNet~\cite{Tan2019efficientnet}
+ofrecen buena exactitud con un costo apto para la CPU. YuNet~\cite{Wu2023yunet} localiza el rostro en milisegundos.
+
+\textbf{Voz.} La pérdida CTC~\cite{Graves2006ctc} permite entrenar un reconocedor de extremo a extremo sin alinear el audio
+con el texto; DeepSpeech2~\cite{Amodei2016deepspeech2} la combinó con convoluciones y capas recurrentes, y
+SpecAugment~\cite{Park2019specaugment} la regularizó enmascarando el espectrograma. wav2vec~2.0~\cite{Baevski2020wav2vec2}
+mostró que un modelo preentrenado sin transcripciones puede ajustarse con muy pocos datos etiquetados, y
+XLS-R~\cite{Babu2022xlsr} extendió ese preentrenamiento a 128 idiomas.
+
+\section{Clasificación de la expresión facial}
+\label{sec:vision}
+\input{secciones/vision_datos}
+\input{secciones/vision_modelos}
+\input{secciones/vision_resultados}
+
+\section{Reconocimiento de voz}
+\label{sec:voz}
+\input{secciones/voz_datos}
+\input{secciones/voz_modelos}
+\input{secciones/voz_resultados}
+
+\input{secciones/sistema}
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+Los modelos propios reemplazan a los servicios en la nube dentro del mismo asistente y corren en la CPU del equipo;
+la voz cumple con holgura el límite de 5\,s para un audio corto. En voz, el preentrenamiento autosupervisado marca la diferencia con cien
+audios: XLS-R ajustado supera al modelo desde cero en todas las semillas, y la corrección contra los comandos convierte
+una transcripción imperfecta en la intención correcta en la mayoría de los casos, sin ejecutar nunca un modelo
+equivocado. \pendiente{Conclusión de visión (Dev 1), según las cifras reales y la prueba de McNemar.}
+
+Tres lecciones de método atraviesan el trabajo: separar los datos por la unidad que podría filtrarse (la persona en
+visión, la frase en voz), decidir sin mirar la validación, y reportar rangos de varias semillas en lugar de una cifra
+favorable; en voz, la semilla publicada resultó la menos favorable de cinco. Las principales limitaciones son el
+tamaño de los conjuntos y, en voz, un único hablante. Como trabajo futuro quedan grabar más voces, tolerar las palabras
+unidas en la corrección de comandos y probar un decodificador con vocabulario o modelo de lenguaje.
+
+\section*{Declaración de uso de IA generativa}
+
+En la parte de voz e integración (conjunto de audio, entrenamiento, aplicación, paneles de Audio y Métricas,
+instalación y las secciones de voz y de la aplicación de este artículo) se usó Claude Code (Anthropic, modelo Claude
+Opus 5.5) para escribir la mayor parte del código, las pruebas, la documentación y los borradores de texto. El autor
+grabó los audios, tomó las decisiones de diseño, dirigió cada tarea y revisó y aprobó los resultados. Para reducir el
+riesgo de errores, las cifras de este artículo se generan automáticamente a partir de los resultados guardados, los
+entrenamientos tienen pruebas que los reproducen y las referencias se verificaron mediante búsqueda web.
+\pendiente{Uso de IA generativa en la parte de visión (Dev 1).}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../docs_latex/referencias}
+
+\end{document}

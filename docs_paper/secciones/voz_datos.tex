@@ -1,0 +1,29 @@
+% Sección de datos de voz (A-09, Dev 2). Se incluye desde main.tex con \input{secciones/voz_datos}.
+% Requiere \input{generado/voz_cifras} en el preámbulo. Las cifras salen de entrenamiento_voz/paper.py.
+
+\subsection{Conjunto de audios de comandos}
+\label{sec:voz-datos}
+
+El conjunto contiene \VozAudios{} grabaciones propias en español de Costa Rica, con un único hablante
+(\VozHablantes{}), que suman \VozMinutos{} minutos (mediana de \VozMedianaSeg{}\,s por audio). Cada audio corresponde a
+una frase distinta: comandos del asistente para los diez modelos de la Etapa~1 (\emph{``jarvis dime el precio del
+bitcoin en siete días''}) y frases generales. Se grabaron con un único micrófono con supresión de ruido, se convirtieron a WAV PCM
+mono de 16\,kHz y 16 bits, y se transcribieron con una normalización única que comparten el entrenamiento, la
+evaluación y la aplicación: minúsculas, sin puntuación ni tildes y con los números en palabras. El vocabulario queda
+en 28 símbolos: el \emph{blank} de CTC, el espacio y las 26 letras. El procedimiento, la revisión de cada toma y la
+licencia se documentan en \texttt{entrenamiento\_voz/DATASET.md}.
+
+\begin{table}[t]
+  \centering
+  \caption{Audios de voz por partición. Ninguna frase de validación aparece en el entrenamiento.}
+  \label{tab:voz-datos}
+  \footnotesize
+  \input{generado/voz_tabla_datos}
+\end{table}
+
+\textbf{Partición por frase.} Si una misma frase estuviera en entrenamiento y en validación, el error mediría memoria
+y no reconocimiento. Por eso la partición (Tabla~\ref{tab:voz-datos}) separa \emph{frases}: \VozAudiosEntrenamiento{}
+para entrenar y \VozAudiosValidacion{} para validar, y un guion de verificación comprueba el formato, la duración (de
+0.5 a 15\,s) y que ninguna frase de validación esté en el entrenamiento. Con un solo hablante, la validación mide
+frases no vistas, pero \emph{no} un hablante no visto; esta limitación se discute en la
+Sección~\ref{sec:voz-resultados}.
