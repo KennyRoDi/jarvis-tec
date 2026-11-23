@@ -11,6 +11,9 @@ Release, su tamaño y su SHA-256. Este script:
 - descarga a un `.parcial`, comprueba tamaño y huella y solo entonces lo renombra: un corte de red o un archivo alterado
   nunca deja un modelo a medias donde la app lo cargaría.
 
+Mientras el repositorio sea privado, los recursos del Release solo se pueden bajar con un token: el script usa
+`GITHUB_TOKEN` / `GH_TOKEN` o, si no están, la sesión de `gh` (`gh auth login` una vez). Sin token prueba las URL públicas.
+
 `--generar` lo usa quien publica: calcula tamaño y huella de los archivos locales de esa carpeta, los escribe en el
 manifiesto, deja enlaces con el nombre del Release en una carpeta temporal e imprime el comando `gh release upload`.
 """
@@ -42,17 +45,43 @@ def url_de(manifiesto: dict, archivo: dict) -> str:
     return f"https://github.com/{manifiesto['repositorio']}/releases/download/{manifiesto['etiqueta']}/{archivo['nombre_release']}"
 
 
+def token_github() -> str | None:
+    """El token de GitHub de quien corre el script: `GITHUB_TOKEN` / `GH_TOKEN` o la sesión de `gh` (`gh auth token`).
+    Hace falta mientras el repositorio sea privado: sin él, los recursos del Release responden 404."""
+    import os
+    import subprocess
+
+    for variable in ("GITHUB_TOKEN", "GH_TOKEN"):
+        if os.environ.get(variable):
+            return os.environ[variable]
+    try:
+        salida = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return salida.stdout.strip() or None if salida.returncode == 0 else None
+
+
+def urls_privadas(manifiesto: dict, cliente, token: str) -> tuple[dict[str, str], dict]:
+    """URL de la API de cada recurso del Release (la única que acepta un token) y las cabeceras para descargarlo.
+    GitHub redirige al almacenamiento; httpx quita el token al cambiar de dominio."""
+    respuesta = cliente.get(f"https://api.github.com/repos/{manifiesto['repositorio']}/releases/tags/{manifiesto['etiqueta']}",
+                            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+    respuesta.raise_for_status()
+    urls = {recurso["name"]: recurso["url"] for recurso in respuesta.json()["assets"]}
+    return urls, {"Authorization": f"Bearer {token}", "Accept": "application/octet-stream"}
+
+
 def esta_al_dia(destino: Path, archivo: dict) -> bool:
     return destino.is_file() and destino.stat().st_size == archivo["bytes"] and huella(destino) == archivo["sha256"]
 
 
-def descargar(url: str, destino: Path, archivo: dict, cliente) -> None:
+def descargar(url: str, destino: Path, archivo: dict, cliente, cabeceras: dict | None = None) -> None:
     """Descarga `url` a `destino` pasando por `.parcial`; lanza ValueError si el tamaño o la huella no coinciden."""
     destino.parent.mkdir(parents=True, exist_ok=True)
     parcial = destino.with_name(destino.name + ".parcial")
     sha, recibidos = hashlib.sha256(), 0
     try:
-        with cliente.stream("GET", url, follow_redirects=True) as respuesta:
+        with cliente.stream("GET", url, follow_redirects=True, headers=cabeceras or {}) as respuesta:
             respuesta.raise_for_status()
             with parcial.open("wb") as salida:
                 for bloque in respuesta.iter_bytes(BLOQUE):
@@ -69,8 +98,10 @@ def descargar(url: str, destino: Path, archivo: dict, cliente) -> None:
         parcial.unlink(missing_ok=True)
 
 
-def sincronizar(manifiesto: dict, solo: str | None, cliente, features: Path = FEATURES) -> dict:
-    """Descarga lo que falte o no coincida. Devuelve cuántos archivos se saltaron, bajaron o fallaron."""
+def sincronizar(manifiesto: dict, solo: str | None, cliente, features: Path = FEATURES,
+                urls: dict[str, str] | None = None, cabeceras: dict | None = None) -> dict:
+    """Descarga lo que falte o no coincida. Devuelve cuántos archivos se saltaron, bajaron o fallaron. Con `urls`
+    (de `urls_privadas`) usa esas direcciones y `cabeceras`; si no, las públicas del Release."""
     cuenta = {"al_dia": 0, "descargados": 0, "fallidos": 0}
     for archivo in manifiesto["archivos"]:
         if solo and not archivo["ruta"].startswith(solo.rstrip("/") + "/"):
@@ -81,7 +112,10 @@ def sincronizar(manifiesto: dict, solo: str | None, cliente, features: Path = FE
             cuenta["al_dia"] += 1
             continue
         try:
-            descargar(url_de(manifiesto, archivo), destino, archivo, cliente)
+            if urls is not None and archivo["nombre_release"] not in urls:
+                raise FileNotFoundError(f"el Release no tiene el recurso {archivo['nombre_release']}")
+            url = urls[archivo["nombre_release"]] if urls is not None else url_de(manifiesto, archivo)
+            descargar(url, destino, archivo, cliente, cabeceras)
             cuenta["descargados"] += 1
         except Exception as error:  # se informa y se sigue con los demás
             print(f"\n  {archivo['ruta']}: FALLÓ ({type(error).__name__}: {error})")
@@ -144,9 +178,18 @@ def main() -> None:
 
     import httpx
 
-    print(f"Release {manifiesto['etiqueta']} de {manifiesto['repositorio']}")
+    token = token_github()
+    print(f"Release {manifiesto['etiqueta']} de {manifiesto['repositorio']} "
+          f"({'con tu sesión de GitHub' if token else 'sin token: solo funciona si el repositorio es público'})")
     with httpx.Client(timeout=httpx.Timeout(60, read=300)) as cliente:
-        cuenta = sincronizar(manifiesto, opciones.solo, cliente)
+        urls, cabeceras = None, None
+        if token:
+            try:
+                urls, cabeceras = urls_privadas(manifiesto, cliente, token)
+            except httpx.HTTPStatusError as error:
+                sys.exit(f"No se pudo leer el Release ({error.response.status_code}): ¿existe la etiqueta "
+                         f"{manifiesto['etiqueta']} y tu cuenta tiene acceso a {manifiesto['repositorio']}?")
+        cuenta = sincronizar(manifiesto, opciones.solo, cliente, urls=urls, cabeceras=cabeceras)
     print(f"Listo: {cuenta['al_dia']} al día, {cuenta['descargados']} descargados, {cuenta['fallidos']} con error.")
     if cuenta["fallidos"]:
         sys.exit(1)

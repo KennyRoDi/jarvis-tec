@@ -23,13 +23,28 @@ def entrada(ruta: str, contenido: bytes = CONTENIDO) -> dict:
 class ClienteFalso:
     """Imita `httpx.Client.stream`: sirve `contenidos[url]` en bloques y anota las URL pedidas."""
 
-    def __init__(self, contenidos: dict[str, bytes]):
-        self.contenidos, self.pedidas = contenidos, []
+    def __init__(self, contenidos: dict[str, bytes], recursos: list[dict] | None = None):
+        self.contenidos, self.recursos, self.pedidas, self.cabeceras = contenidos, recursos, [], []
+
+    def get(self, url, headers):
+        self.pedidas.append(url)
+        self.cabeceras.append(headers)
+        recursos = self.recursos
+
+        class Respuesta:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"assets": recursos}
+
+        return Respuesta()
 
     @contextmanager
-    def stream(self, metodo, url, follow_redirects):
+    def stream(self, metodo, url, follow_redirects, headers):
         assert (metodo, follow_redirects) == ("GET", True)
         self.pedidas.append(url)
+        self.cabeceras.append(headers)
         contenido = self.contenidos[url]
 
         class Respuesta:
@@ -113,3 +128,29 @@ def test_preparar_publicacion_usa_los_nombres_del_release(tmp_path):
     salida = descargar_modelos.preparar_publicacion([carpeta / "modelo.onnx"], tmp_path)
     assert [ruta.name for ruta in salida.iterdir()] == ["asistente_voz--modelos--ctc--modelo.onnx"]
     assert (salida / "asistente_voz--modelos--ctc--modelo.onnx").read_bytes() == CONTENIDO
+
+
+def test_con_token_usa_la_api_del_release_privado(tmp_path):
+    datos = manifiesto(entrada("asistente_voz/modelos/ctc/modelo.onnx"))
+    api = "https://api.github.com/repos/dueno/repo/releases/assets/7"
+    cliente = ClienteFalso({api: CONTENIDO}, recursos=[{"name": "asistente_voz--modelos--ctc--modelo.onnx", "url": api}])
+    urls, cabeceras = descargar_modelos.urls_privadas(datos, cliente, "secreto")
+    assert cliente.pedidas == ["https://api.github.com/repos/dueno/repo/releases/tags/v1"]
+    assert cabeceras == {"Authorization": "Bearer secreto", "Accept": "application/octet-stream"}
+    cuenta = descargar_modelos.sincronizar(datos, None, cliente, tmp_path, urls=urls, cabeceras=cabeceras)
+    assert cuenta["descargados"] == 1
+    assert cliente.pedidas[-1] == api and cliente.cabeceras[-1] == cabeceras
+
+
+def test_un_recurso_que_falta_en_el_release_es_un_fallo(tmp_path):
+    datos = manifiesto(entrada("asistente_voz/modelos/ctc/modelo.onnx"))
+    cuenta = descargar_modelos.sincronizar(datos, None, ClienteFalso({}), tmp_path, urls={}, cabeceras={})
+    assert cuenta == {"al_dia": 0, "descargados": 0, "fallidos": 1}
+
+
+@pytest.mark.parametrize("variable", ["GITHUB_TOKEN", "GH_TOKEN"])
+def test_el_token_sale_del_entorno_antes_que_de_gh(monkeypatch, variable):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    monkeypatch.setenv(variable, "del-entorno")
+    assert descargar_modelos.token_github() == "del-entorno"
