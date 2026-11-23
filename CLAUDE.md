@@ -36,6 +36,13 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   **Modelo predeterminado de visión:** el de mayor F1 de **validación** entre los que no tienen `advertencia`. Con solo los
   provisionales FER-2013 no hay predeterminado: las llamadas sin `modelo` (y `/emocion` con `propio`) responden 503 y los
   paneles eligen el primero con el aviso "MODELO DE DESARROLLO". Auditoría completa del 2026-11-21: `AUDITORIA_2026-11-21.md`.
+  **Correcciones de la auditoría de Dev 1 en `main` (2026-11-22):** C1 y A1 (PR #45) y el stack #50 a #56 (A2, A3, A6, A7, A11, A14,
+  A15 en la CI, M1 a M8, M12 parcial, M14, M15, B11, B15). Contrato **v0.2.4**. Quedan M16 y A15 (probar en el equipo de la demo
+  con Windows), M12 (depende de capturar ≥ 10 personas) y B3, B12 y B14 (baja). Convenciones nuevas: `personas.csv` lleva
+  `publicar,video,figuras` (sí/no; un solo `pNN` por persona); `recortes.csv` lleva `huella` y `sha256_recorte` (cambiar
+  `recorte.py`, YuNet o el margen obliga a volver a recortar); `train.py` guarda `manifiesto_sha256` y `exportar.py` no exporta
+  si los datos cambiaron; la columna ms/img del paper sale de `latencia.json`. La CI tiene los jobs `vision-entrenamiento`
+  (torch CPU) y `vision-windows`.
 - **Fusionar una pila:** de abajo hacia arriba y cambiando cada PR a base `main` **antes** de fusionarlo, comprobando que el
   cambio se aplicó: `gh pr edit --base` falla por la API de Projects classic (2026-11-21). Mirar la base con `gh pr view N --json baseRefName`;
   la alternativa (aún sin probar) es `gh api -X PATCH repos/KennyRoDi/jarvis-tec/pulls/N -f base=main`. Al terminar, `git diff origin/main origin/<punta>` debe quedar vacío.
@@ -304,7 +311,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 
 | Componente                   | Estado                                                                 |
 |------------------------------|------------------------------------------------------------------------|
-| Contrato API                 | v0.1 (`specs/api_rest_spec.md`)                                        |
+| Contrato API                 | v0.2.4 (`specs/api_rest_spec.md`)                                      |
 | Ventana PyWebView + FastAPI  | Listo `backend/main.py` (UI de prueba en `backend/ui_prueba/`)            |
 | Cámara/micrófono en la ventana | Listo, verificado en Windows |
 | Registro automático features | Listo                                                                     |
