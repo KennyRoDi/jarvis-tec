@@ -1,6 +1,7 @@
 """Proveedores de visión (specs/api_rest_spec.md §1.4 y §5). Se elige con PROVEEDOR_VISION.
 
-- `azure_gemini`: Azure Face + Gemini (Etapa 1) para `/emocion`. No clasifica imágenes ni video.
+- `azure_gemini`: Azure Face + Gemini (Etapa 1) para `/emocion`. No clasifica imágenes ni video: `/clasificar`, `/video`
+  y `/modelos` usan siempre los modelos propios y lo declaran (`proveedor: "propio"`, ver `proveedor_clasificacion`).
 - `propio`: detector YuNet + clasificadores ONNX del equipo (Etapa 2) en `modelos/<nombre>/`
   (`modelo.onnx`, `clases.json`, `preproceso.json`, `metricas.json`), con ONNX Runtime en CPU (V-05) y video con OpenCV (V-06).
 - `mock`: respuestas fijas del contrato, sin credenciales ni modelos.
@@ -63,6 +64,14 @@ def proveedor_activo() -> str:
     if nombre not in PROVEEDORES:
         raise ApiError(500, "ERROR_INTERNO", f"PROVEEDOR_VISION inválido: '{nombre}' (use {', '.join(PROVEEDORES)}).")
     return nombre
+
+
+def proveedor_clasificacion(activo: str | None = None) -> str:
+    """Proveedor **efectivo** de `/clasificar`, `/video` y `/modelos`: `mock` o `propio`. Con `azure_gemini` la
+    clasificación también la hacen los modelos propios (Azure y Gemini no clasifican), así que la respuesta y la latencia
+    se registran como `propio` y no contaminan la tabla de latencias de `azure_gemini` (A2 de la auditoría)."""
+    activo = proveedor_activo() if activo is None else activo
+    return "mock" if activo == "mock" else "propio"
 
 
 # ------------------------------------------------------------------ emoción (/emocion)
@@ -160,7 +169,7 @@ def predeterminado(modelos: list[dict]) -> str | None:
 
 def catalogo() -> dict:
     """Cuerpo de `GET /api/vision/modelos`."""
-    activo = proveedor_activo()
+    activo = proveedor_clasificacion()
     modelos = [dict(modelo) for modelo in MODELOS_MOCK] if activo == "mock" else modelos_en_disco()
     return {"proveedor": activo, "predeterminado": predeterminado(modelos), "modelos": modelos}
 

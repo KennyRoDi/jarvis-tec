@@ -333,7 +333,7 @@ permite comparar los dos modelos de transfer learning sobre la misma imagen.
 | Campo             | Tipo    | Requerido | Notas                                                                          |
 |-------------------|---------|-----------|--------------------------------------------------------------------------------|
 | `imagen`          | file    | sí        | `image/jpeg` o `image/png`                                                     |
-| `modelo`          | string  | no        | Uno de `GET /api/vision/modelos`; por defecto, el de mayor F1 macro de prueba  |
+| `modelo`          | string  | no        | Uno de `GET /api/vision/modelos`; por defecto, su `predeterminado`             |
 | `recortar_rostro` | boolean | no        | `true` por defecto: detecta el rostro más grande y clasifica su recorte. `false` si la imagen ya es un recorte |
 
 **200**
@@ -352,6 +352,10 @@ permite comparar los dos modelos de transfer learning sobre la misma imagen.
 - `puntajes` tiene las clases del modelo (`clases` de `GET /api/vision/modelos`), en ese orden, y suman 1.
 - Con `recortar_rostro=true` y sin rostro: `rostro`, `clase` y `confianza` son `null` y `puntajes` es `{}` (no es error).
 - Con `recortar_rostro=false`, `rostro` es `null`.
+
+- `proveedor` es el **efectivo**: `mock` con `PROVEEDOR_VISION=mock` y `propio` en los demás casos, también con
+  `azure_gemini` (Azure Face y Gemini no clasifican: la clasificación la hacen siempre los modelos propios). Lo mismo
+  vale para `/video`, `/modelos` y la latencia de `GET /api/metricas/latencia`.
 
 **Errores:** 400, 413, 415 (como `/emocion`), 404 (`modelo` inexistente), 503 (sin modelos propios descargados y
 `PROVEEDOR_VISION` distinto de `mock`).
@@ -459,3 +463,4 @@ Ver `backend/.env.example`. El archivo `.env` **nunca** se sube a git.
 | 2026-10-12 | Dev B | §5: emoción con Gemini sobre el recorte del rostro (Cloud Vision exige prepago); orden y límite de 3 rostros; 501; 502 con `motivo: "cuota"`. §6: `GEMINI_*` en lugar de `GOOGLE_APPLICATION_CREDENTIALS` |
 | 2026-11-21 | Dev 1 y Dev 2 | **v0.2 (Etapa 2).** §1.1: 413 `ARCHIVO_DEMASIADO_GRANDE`; 503 también para modelos propios. §1.3 límites y validación de subidas. §1.4 proveedores intercambiables. §2: `GET /api/metricas/latencia`. §4: `proveedor`, `duracion_s`, `latencia_ms` en `/transcribir`; `GET /api/voz/info`. §5: `proveedor`, `latencia_ms` y `clasificado` en `/emocion`; `POST /api/vision/clasificar`, `POST /api/vision/video`, `GET /api/vision/modelos`. §6: `PROVEEDOR_*`. Los campos nuevos son aditivos: un cliente de la v0.1 sigue funcionando |
 | 2026-11-21 | Dev 1 | **v0.2.1.** §5 `GET /api/vision/modelos`: `advertencia` y `metricas.f1_macro_validacion` por modelo; el predeterminado se elige por validación y nunca es un modelo de desarrollo (`advertencia` o carpeta `*_desarrollo`) ni uno sin F1 de validación (auditoría A1). Aditivo |
+| 2026-11-22 | Dev 1 | **v0.2.2.** §5 `/clasificar`, `/video` y `/modelos`: `proveedor` es el efectivo (`propio` también con `azure_gemini`, que no clasifica); la latencia se registra igual (auditoría A2). Aclaración: el valor por defecto de `modelo` es el `predeterminado` |

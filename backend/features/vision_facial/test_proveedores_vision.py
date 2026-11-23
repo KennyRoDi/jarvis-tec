@@ -247,10 +247,21 @@ def test_modelos_mock_es_el_ejemplo_del_contrato(cliente, mock):
     assert [modelo["nombre"] for modelo in cuerpo["modelos"]] == ["mobilenet_v3", "efficientnet_b0"]
 
 
+def test_con_azure_gemini_clasifica_y_se_declara_propio(cliente, monkeypatch, disco):
+    """Azure y Gemini no clasifican: con `azure_gemini` (el valor por defecto) clasifican los ONNX propios, y la respuesta
+    y la latencia lo dicen, para no mezclarlas con las de Azure + Gemini en la tabla del paper (A2)."""
+    monkeypatch.delenv("PROVEEDOR_VISION", raising=False)
+    disco("mobilenet_v3", 0.8)
+    latencia.reiniciar()
+    assert clasificar(cliente, recortar_rostro="false").json()["proveedor"] == "propio"
+    assert cliente.get("/api/vision/modelos").json()["proveedor"] == "propio"
+    assert [(fila["operacion"], fila["proveedor"]) for fila in latencia.resumen()] == [("vision.clasificar", "propio")]
+
+
 def test_modelos_sin_carpeta(cliente, monkeypatch, tmp_path):
     monkeypatch.delenv("PROVEEDOR_VISION", raising=False)
     monkeypatch.setattr(proveedores, "DIR_MODELOS", tmp_path / "no_existe")
-    assert cliente.get("/api/vision/modelos").json() == {"proveedor": "azure_gemini", "predeterminado": None, "modelos": []}
+    assert cliente.get("/api/vision/modelos").json() == {"proveedor": "propio", "predeterminado": None, "modelos": []}
 
 
 def test_proveedor_invalido_es_500(cliente, monkeypatch, assert_error):
