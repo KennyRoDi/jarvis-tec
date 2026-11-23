@@ -16,6 +16,10 @@ from PIL import Image
 from core.errores import ApiError
 
 FPS_CREIBLE = (1.0, 240.0)
+# Topes del trabajo de un pedido (A6 de la auditoría): sin ellos, un video largo o de mucha resolución ocupa la CPU
+# durante minutos (la petición no se cancela si el cliente se desconecta). 3000 cuadros = 100 s a 30 FPS.
+MAXIMO_CUADROS = 3000
+MAXIMO_PIXELES_CUADRO = 1920 * 1080
 
 
 @dataclass
@@ -66,6 +70,12 @@ def cuadros(contenido: bytes, cada_n: int, lectura: Lectura) -> Iterator[tuple[i
                 leido, cuadro = captura.read()
                 if not leido:
                     break
+                if lectura.total == 0 and cuadro.shape[0] * cuadro.shape[1] > MAXIMO_PIXELES_CUADRO:
+                    raise ApiError(413, "ARCHIVO_DEMASIADO_GRANDE", f"El video ({cuadro.shape[1]} × {cuadro.shape[0]}) "
+                                   "supera la resolución máxima de 1920 × 1080.")
+                if lectura.total >= MAXIMO_CUADROS:
+                    raise ApiError(413, "ARCHIVO_DEMASIADO_GRANDE",
+                                   f"El video supera el máximo de {MAXIMO_CUADROS} cuadros (100 s a 30 FPS).")
                 indice = lectura.total
                 lectura.marcas.append(max(0.0, captura.get(cv2.CAP_PROP_POS_MSEC) / 1000))
                 lectura.total += 1
