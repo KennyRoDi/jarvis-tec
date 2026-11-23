@@ -128,7 +128,13 @@ def test_el_archivo_temporal_se_borra_aunque_falle(monkeypatch, tmp_path):
     import tempfile
     rutas = []
     original = tempfile.mkstemp
-    monkeypatch.setattr(tempfile, "mkstemp", lambda **k: rutas.append(original(**k)[1]) or (os.open(rutas[-1], os.O_RDWR), rutas[-1]))
+
+    def mkstemp(**opciones):  # registra la ruta; cierra el descriptor original (en Windows, abierto impide borrarlo)
+        descriptor, ruta = original(**opciones)
+        os.close(descriptor)
+        rutas.append(ruta)
+        return os.open(ruta, os.O_RDWR), ruta
+    monkeypatch.setattr(tempfile, "mkstemp", mkstemp)
     lista = list(video.cuadros(grabar(tmp_path / "v.mp4", [ROJO] * 2), 1, video.Lectura()))
     assert len(lista) == 2 and not os.path.exists(rutas[-1])
     with pytest.raises(Exception):

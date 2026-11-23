@@ -46,7 +46,8 @@ jobs:
       - name: Dependencias (torch para CPU y FastAPI con la versión de la app)
         run: |
           pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
-          pip install -r entrenamiento_vision/requirements.txt "$(grep '^fastapi==' requirements.txt)"
+          pip install -r entrenamiento_vision/requirements.txt "$(grep '^fastapi==' requirements.txt)" \
+            "$(grep '^nbformat==' requirements.txt | cut -d' ' -f1)"
       - name: Pruebas de entrenamiento de visión (-rs lista lo omitido)
         run: python -m pytest -q -rs entrenamiento_vision
 
