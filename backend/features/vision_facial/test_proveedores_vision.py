@@ -143,8 +143,9 @@ def test_propio_con_modelos_elige_el_de_mayor_f1(cliente, monkeypatch, disco):
         "nombre": "efficientnet_b0", "arquitectura": "EFFICIENTNET_B0", "disponible": True,
         "clases": list(proveedores.CLASES_PROPIAS),
         "metricas": {"accuracy": 0.8, "f1_macro": 0.80, "f1_macro_validacion": 0.80, "ms_por_imagen": 20.0},
-        "advertencia": None,
+        "advertencia": None, "motivo": None,
     }
+    assert catalogo["modelos"][2]["motivo"] == "falta modelo.onnx"
     cuerpo = clasificar(cliente, recortar_rostro="false").json()
     assert (cuerpo["modelo"], cuerpo["proveedor"]) == ("mobilenet_v3", "propio")
 
@@ -293,3 +294,39 @@ def test_bomba_de_descompresion_es_413(monkeypatch):
     with pytest.raises(ApiError) as error:
         rostros.abrir(jpeg())
     assert error.value.status == 413
+
+
+@pytest.mark.parametrize("dano, motivo", [
+    ("metricas_truncado", "metricas.json ilegible"),
+    ("sin_preproceso", "falta preproceso.json"),
+    ("preproceso_incompleto", "le falta media"),
+    ("preproceso_no_soportado", "no soportados"),
+    ("clases_truncado", "JSON ilegible"),
+])
+def test_una_carpeta_danada_no_rompe_el_catalogo(cliente, monkeypatch, disco, assert_error, dano, motivo):
+    """M8: antes daba 500 en /modelos, /clasificar, /video y /emocion aunque hubiera otro modelo sano."""
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("efficientnet_b0", 0.9)
+    carpeta = disco("mobilenet_v3", 0.8)
+    if dano == "metricas_truncado":
+        (carpeta / "metricas.json").write_text('{"accuracy": 0.8,')
+    elif dano == "sin_preproceso":
+        (carpeta / "preproceso.json").unlink()
+    elif dano == "preproceso_incompleto":
+        preproceso = json.loads((carpeta / "preproceso.json").read_text())
+        del preproceso["media"]
+        (carpeta / "preproceso.json").write_text(json.dumps(preproceso))
+    elif dano == "preproceso_no_soportado":
+        preproceso = json.loads((carpeta / "preproceso.json").read_text())
+        (carpeta / "preproceso.json").write_text(json.dumps({**preproceso, "canales": "BGR"}))
+    else:
+        (carpeta / "clases.json").write_text("[")
+    catalogo = cliente.get("/api/vision/modelos")
+    assert catalogo.status_code == 200
+    danado = next(modelo for modelo in catalogo.json()["modelos"] if modelo["nombre"] == "mobilenet_v3")
+    assert danado["disponible"] is False and motivo in danado["motivo"]
+    assert catalogo.json()["predeterminado"] == "efficientnet_b0"
+    assert clasificar(cliente, recortar_rostro="false").json()["modelo"] == "efficientnet_b0"
+    respuesta = clasificar(cliente, recortar_rostro="false", modelo="mobilenet_v3")
+    assert_error(respuesta, 503, "MODELO_NO_ENTRENADO")
+    assert motivo in respuesta.json()["error"]["detalle"]["motivo"]

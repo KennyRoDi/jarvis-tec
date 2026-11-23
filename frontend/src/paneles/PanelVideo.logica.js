@@ -148,3 +148,36 @@ export function crearCancelable() {
 
 /** Si `error` es la cancelación de `crearCancelable` (no se muestra: la pidió el propio panel). */
 export const esCancelacion = (error) => error?.codigo === 'CANCELADO'
+
+/**
+ * Por qué no hay modelos para elegir (M14), o `null` si hay alguno o el catálogo aún no llegó. Sin esto los paneles
+ * quedaban deshabilitados sin explicación.
+ */
+export function avisoSinModelos(catalogo) {
+  if (!catalogo || catalogo.modelos.some((info) => info.disponible)) return null
+  if (!catalogo.modelos.length) {
+    return 'No hay modelos de visión propios descargados (backend/features/vision_facial/modelos/).'
+  }
+  const motivos = catalogo.modelos.map((info) => `${info.nombre}: ${info.motivo ?? 'no está descargado'}`)
+  return `Ningún modelo de visión se puede usar (${motivos.join('; ')}).`
+}
+
+/** Duración máxima de una grabación del panel de video (M15): 60 s de webm caben de sobra en los 100 MB del contrato. */
+export const LIMITE_GRABACION_MS = 60000
+
+/**
+ * Política de reintentos del modo en vivo (M15): un error suelto no detiene la cámara; `maximo` seguidos, sí.
+ * `fallo()` devuelve `true` cuando hay que detenerse; `exito()` reinicia la cuenta.
+ */
+export function crearReintentos(maximo = 3) {
+  let seguidos = 0
+  return {
+    fallo() {
+      seguidos += 1
+      return seguidos >= maximo
+    },
+    exito() {
+      seguidos = 0
+    },
+  }
+}

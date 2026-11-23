@@ -47,6 +47,10 @@ M = [
     (P, "caché sin mtime", "clave = (str(ruta), ruta.stat().st_mtime_ns)", "clave = (str(ruta), 0)"),
     (P, "onnx dañado no es 500", "except Exception as error:  # archivo dañado o incompleto", "except ZeroDivisionError as error:"),
     (P, "no valida el preproceso al crear", "        rostros.validar_preproceso(self.preproceso)\n", ""),
+    (P, "catálogo sin validar el preproceso", "        rostros.validar_preproceso(preproceso)\n    except ApiError", "        pass\n    except ApiError"),
+    (P, "catálogo sin exigir los 4 archivos", "faltan = [archivo for archivo in ARCHIVOS_MODELO if not (carpeta / archivo).is_file()]", "faltan = []"),
+    (P, "catálogo sin claves del preproceso", "(incompletas := [clave for clave in CLAVES_PREPROCESO if clave not in preproceso])", "(incompletas := [])"),
+    (P, "una carpeta dañada rompe el catálogo", "    except (OSError, ValueError) as error:\n        metricas, motivo", "    except ZeroDivisionError as error:\n        metricas, motivo"),
     (P, "clasifica 4 rostros", "MAXIMO_ROSTROS = 3", "MAXIMO_ROSTROS = 4"),
     (P, "clasificado siempre", "clasificado = indice < len(clasificados)", "clasificado = indice < 3 or True"),
     (P, "emoción sin normalizar a 8 claves", "puntajes = normalizar(clasificados[indice]) if clasificado else neutral()",
@@ -76,5 +80,5 @@ M = [
     ("medir_video.py", "cumple con >", "min(fps) >= FPS_MINIMO", "min(fps) > FPS_MINIMO"),
     ("medir_video.py", "no restaura PROVEEDOR_VISION", '            os.environ["PROVEEDOR_VISION"] = anterior', "            pass"),
     ("medir_video.py", "webm enviado como mp4", '"video/webm" if', '"video/mp4" if'),
-    ("medir_video.py", "cámara sin cada_n", "for jpeg in jpegs(contenido, cada_n_camara):", "for jpeg in jpegs(contenido, 1):"),
+    ("medir_video.py", "cámara sin cada_n", "cuadros_camara = jpegs(contenido, cada_n_camara)", "cuadros_camara = jpegs(contenido, 1)"),
 ]

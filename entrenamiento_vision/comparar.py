@@ -66,12 +66,35 @@ def mcnemar(aciertos_a: list[bool], aciertos_b: list[bool]) -> dict:
     return {"solo_a": solo_a, "solo_b": solo_b, "p_valor": round(min(1.0, 2 * cola), 4)}
 
 
-def conclusion(prueba: dict, nombre_a: str, nombre_b: str) -> str:
+def signo_por_persona(a: dict, b: dict) -> dict | None:
+    """Prueba de signo exacta por **persona** (M12 de la auditoría): las fotos de una misma persona no son independientes,
+    así que la unidad es la persona. `a_mejor` / `b_mejor`: personas de la prueba en que ese modelo acierta más
+    imágenes (los empates no cuentan). `None` sin identificador de persona (FER-2013)."""
+    aciertos: dict[str, list[int]] = {}
+    for fila_a, fila_b in zip(a["prueba"]["predicciones"], b["prueba"]["predicciones"], strict=True):
+        if not fila_a.get("persona"):
+            return None
+        cuenta = aciertos.setdefault(fila_a["persona"], [0, 0])
+        cuenta[0] += fila_a["predicha"] == fila_a["real"]
+        cuenta[1] += fila_b["predicha"] == fila_b["real"]
+    a_mejor = sum(1 for x, y in aciertos.values() if x > y)
+    b_mejor = sum(1 for x, y in aciertos.values() if y > x)
+    prueba = mcnemar([True] * a_mejor + [False] * b_mejor, [False] * a_mejor + [True] * b_mejor)
+    return {"personas": len(aciertos), "a_mejor": a_mejor, "b_mejor": b_mejor, "p_valor": prueba["p_valor"]}
+
+
+def conclusion(prueba: dict, nombre_a: str, nombre_b: str, por_persona: dict | None = None) -> str:
     if prueba["p_valor"] >= ALFA:
-        return (f"Sin diferencia significativa en la prueba (McNemar exacto, p = {prueba['p_valor']}; "
-                f"discrepan {prueba['solo_a'] + prueba['solo_b']} imágenes).")
-    mejor = nombre_a if prueba["solo_a"] > prueba["solo_b"] else nombre_b
-    return f"{mejor} acierta significativamente más en la prueba (McNemar exacto, p = {prueba['p_valor']})."
+        texto = (f"Sin diferencia significativa en la prueba (McNemar exacto, p = {prueba['p_valor']}; "
+                 f"discrepan {prueba['solo_a'] + prueba['solo_b']} imágenes).")
+    else:
+        mejor = nombre_a if prueba["solo_a"] > prueba["solo_b"] else nombre_b
+        texto = f"{mejor} acierta significativamente más en la prueba (McNemar exacto, p = {prueba['p_valor']})."
+    if por_persona:
+        texto += (f" McNemar trata cada imagen como independiente, pero vienen de {por_persona['personas']} personas: es "
+                  f"solo indicativo. Por persona (prueba de signo), {nombre_a} es mejor en {por_persona['a_mejor']} y "
+                  f"{nombre_b} en {por_persona['b_mejor']} (p = {por_persona['p_valor']}).")
+    return texto
 
 
 # ---------------------------------------------------------------- tabla
@@ -187,12 +210,14 @@ def comparar(a: dict, b: dict, onnx_a: dict | None = None, onnx_b: dict | None =
         raise ValueError("Comparación no justa: " + "; ".join(motivos))
     aciertos = [[fila["predicha"] == fila["real"] for fila in resumen["prueba"]["predicciones"]] for resumen in (a, b)]
     prueba = mcnemar(*aciertos)
+    signo = signo_por_persona(a, b)
     errores = seleccionar_errores(a, b)
     salida = {
         "fuente": a["fuente"], "a": a["arquitectura"], "b": b["arquitectura"],
         "imagenes_prueba": len(aciertos[0]),
         "tabla": [{"medida": medida, "a": valor_a, "b": valor_b} for medida, valor_a, valor_b in tabla(a, b, onnx_a, onnx_b)],
-        "mcnemar": prueba, "conclusion": conclusion(prueba, a["arquitectura"], b["arquitectura"]),
+        "mcnemar": prueba, "signo_por_persona": signo,
+        "conclusion": conclusion(prueba, a["arquitectura"], b["arquitectura"], signo),
         "errores": errores,
     }
     if len(errores) < MINIMO_ERRORES:

@@ -213,3 +213,30 @@ def test_figura_de_errores_solo_muestra_a_quien_acepto(tmp_path, monkeypatch):
                for persona in ("p01", "p02", None)]
     comparar.figura_errores(errores, "A", "B", tmp_path / "errores.png", con_permiso={"p02"})
     assert abiertas == ["p02.png", "fer.png"] and (tmp_path / "errores.png").is_file()
+
+
+def test_signo_por_persona_usa_la_persona_como_unidad(par):
+    """M12: con muchas imágenes de pocas personas McNemar es optimista; la prueba de signo cuenta personas."""
+    a, b = copy.deepcopy(par)
+    for indice, (fila_a, fila_b) in enumerate(zip(a["prueba"]["predicciones"], b["prueba"]["predicciones"])):
+        persona = f"p{indice % 3:02d}"
+        fila_a["persona"] = fila_b["persona"] = persona
+    signo = comparar.signo_por_persona(a, b)
+    assert signo["personas"] == 3 and signo["a_mejor"] + signo["b_mejor"] <= 3
+    assert 0 < signo["p_valor"] <= 1
+    salida = comparar.comparar(a, b)
+    assert salida["signo_por_persona"] == signo and "solo indicativo" in salida["conclusion"]
+    sin_persona = copy.deepcopy(par)
+    for resumen in sin_persona:
+        for fila in resumen["prueba"]["predicciones"]:
+            fila["persona"] = None
+    assert comparar.signo_por_persona(*sin_persona) is None
+
+
+def test_signo_por_persona_valores_conocidos():
+    """5 personas, A mejor en las 5: p bilateral exacto = 2 / 2**5 = 0.0625 (no significativo con tan pocas personas)."""
+    def resumen(aciertos):
+        return {"prueba": {"predicciones": [{"persona": f"p{i}", "real": "neutral", "predicha": "neutral" if ok else "felicidad"}
+                                            for i, ok in enumerate(aciertos)]}}
+    assert comparar.signo_por_persona(resumen([True] * 5), resumen([False] * 5)) == \
+        {"personas": 5, "a_mejor": 5, "b_mejor": 0, "p_valor": 0.0625}

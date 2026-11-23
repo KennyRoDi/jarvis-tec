@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { listarModelosVision } from '../api/cliente'
 import { obtenerStream } from '../flujos/medios'
 import { porcentaje } from '../utilidades/formato'
-import { crearCancelable, modeloInicial } from './PanelVideo.logica'
+import { avisoSinModelos, crearCancelable, modeloInicial } from './PanelVideo.logica'
 
 const CALIDAD_JPEG = 0.9
 
@@ -41,7 +41,7 @@ export function useModelosVision() {
   }, [])
 
   const disponibles = catalogo?.modelos.filter((info) => info.disponible) ?? []
-  return { catalogo, disponibles, error, modelo, setModelo }
+  return { catalogo, disponibles, error, aviso: avisoSinModelos(catalogo), modelo, setModelo }
 }
 
 /**

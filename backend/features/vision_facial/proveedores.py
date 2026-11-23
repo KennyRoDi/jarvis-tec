@@ -32,10 +32,10 @@ PUNTAJES_MOCK = {"felicidad": 0.91, "tristeza": 0.01, "enojo": 0.0, "sorpresa": 
 MODELOS_MOCK = [
     {"nombre": "mobilenet_v3", "arquitectura": "MobileNetV3-Large", "disponible": True, "clases": list(CLASES_PROPIAS),
      "metricas": {"accuracy": 0.86, "f1_macro": 0.85, "f1_macro_validacion": 0.84, "ms_por_imagen": 18.4},
-     "advertencia": None},
+     "advertencia": None, "motivo": None},
     {"nombre": "efficientnet_b0", "arquitectura": "EfficientNet-B0", "disponible": True, "clases": list(CLASES_PROPIAS),
      "metricas": {"accuracy": 0.88, "f1_macro": 0.87, "f1_macro_validacion": 0.86, "ms_por_imagen": 41.0},
-     "advertencia": None},
+     "advertencia": None, "motivo": None},
 ]
 
 
@@ -132,27 +132,67 @@ def puede_ser_predeterminado(modelo: dict) -> bool:
             and modelo["metricas"].get("f1_macro_validacion") is not None)
 
 
+ARCHIVOS_MODELO = ("modelo.onnx", "clases.json", "preproceso.json", "metricas.json")
+CLAVES_PREPROCESO = ("tamano", "media", "desviacion", "escala", "recorte_margen", "canales", "interpolacion")
+
+
+def _motivo_no_disponible(carpeta: Path) -> str | None:
+    """Por qué el modelo de `carpeta` no se puede usar (`None` si se puede): falta un archivo del contrato, un JSON no
+    se puede leer o `preproceso.json` está incompleto o pide algo que la app no sabe hacer (M8 de la auditoría)."""
+    faltan = [archivo for archivo in ARCHIVOS_MODELO if not (carpeta / archivo).is_file()]
+    if faltan:
+        return f"falta {', '.join(faltan)}"
+    try:
+        clases = _leer_json(carpeta / "clases.json")
+        preproceso = _leer_json(carpeta / "preproceso.json")
+    except (OSError, ValueError) as error:
+        return f"JSON ilegible: {error}"
+    if not isinstance(clases, list) or not clases:
+        return "clases.json no es una lista de clases"
+    if not isinstance(preproceso, dict) or (incompletas := [clave for clave in CLAVES_PREPROCESO if clave not in preproceso]):
+        return f"a preproceso.json le falta {', '.join(incompletas) if isinstance(preproceso, dict) else 'todo'}"
+    try:
+        rostros.validar_preproceso(preproceso)
+    except ApiError as error:
+        return error.mensaje
+    return None
+
+
+def _modelo_en_disco(carpeta: Path) -> dict:
+    try:
+        metricas = _leer_json(carpeta / "metricas.json")
+        if not isinstance(metricas, dict):
+            raise ValueError("no es un objeto")
+    except (OSError, ValueError) as error:
+        metricas, motivo = {}, f"metricas.json ilegible: {error}"
+    else:
+        motivo = _motivo_no_disponible(carpeta)
+    try:
+        clases = _leer_json(carpeta / "clases.json")
+    except (OSError, ValueError):
+        clases = []
+    return {
+        "nombre": carpeta.name,
+        "arquitectura": metricas.get("arquitectura"),
+        "disponible": motivo is None,
+        "motivo": motivo,
+        "clases": clases if isinstance(clases, list) else [],
+        "metricas": {"accuracy": metricas.get("accuracy"), "f1_macro": metricas.get("f1_macro"),
+                     "f1_macro_validacion": (metricas.get("validacion") or {}).get("f1_macro"),
+                     "ms_por_imagen": metricas.get("ms_por_imagen")},
+        "advertencia": metricas.get("advertencia") or (AVISO_DESARROLLO if carpeta.name.endswith("_desarrollo") else None),
+    }
+
+
 def modelos_en_disco() -> list[dict]:
-    """Modelos de `modelos/<nombre>/` con su `metricas.json`; `disponible` si además existe `modelo.onnx`.
+    """Modelos de `modelos/<nombre>/` con su `metricas.json`; `disponible` si están los 4 archivos del contrato y se
+    pueden leer (si no, `motivo` dice por qué: una carpeta dañada no rompe el catálogo ni a los demás modelos, M8).
     `advertencia` es la de `metricas.json` (p. ej. los provisionales de FER-2013) o `None`. Una carpeta `*_desarrollo` siempre
     lleva advertencia, aunque su `metricas.json` no la traiga (editado a mano o exportado antes de A1), igual que en `paper.py`."""
     if not DIR_MODELOS.is_dir():
         return []
-    modelos = []
-    for carpeta in sorted(ruta for ruta in DIR_MODELOS.iterdir() if (ruta / "metricas.json").is_file()):
-        metricas = _leer_json(carpeta / "metricas.json")
-        clases = _leer_json(carpeta / "clases.json") if (carpeta / "clases.json").is_file() else []
-        modelos.append({
-            "nombre": carpeta.name,
-            "arquitectura": metricas.get("arquitectura"),
-            "disponible": (carpeta / "modelo.onnx").is_file(),
-            "clases": clases,
-            "metricas": {"accuracy": metricas.get("accuracy"), "f1_macro": metricas.get("f1_macro"),
-                         "f1_macro_validacion": (metricas.get("validacion") or {}).get("f1_macro"),
-                         "ms_por_imagen": metricas.get("ms_por_imagen")},
-            "advertencia": metricas.get("advertencia") or (AVISO_DESARROLLO if carpeta.name.endswith("_desarrollo") else None),
-        })
-    return modelos
+    return [_modelo_en_disco(carpeta)
+            for carpeta in sorted(ruta for ruta in DIR_MODELOS.iterdir() if (ruta / "metricas.json").is_file())]
 
 
 def predeterminado(modelos: list[dict]) -> str | None:
@@ -300,5 +340,6 @@ def clasificador(activo: str, nombre: str | None) -> ClasificadorImagen:
     if info is None:
         raise ApiError(404, "NO_ENCONTRADO", f"No existe el modelo de visión '{nombre}'.")
     if not info["disponible"]:
-        raise ApiError(503, "MODELO_NO_ENTRENADO", f"El modelo de visión '{nombre}' no está descargado.", {"proveedor": activo})
+        raise ApiError(503, "MODELO_NO_ENTRENADO", f"El modelo de visión '{nombre}' no se puede usar "
+                       f"({info.get('motivo') or 'no está descargado'}).", {"proveedor": activo, "motivo": info.get("motivo")})
     return implementacion(info)

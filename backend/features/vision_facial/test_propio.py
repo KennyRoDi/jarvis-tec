@@ -147,7 +147,11 @@ def test_softmax_estable_con_logits_grandes():
 def test_preproceso_no_soportado_falla_aunque_no_haya_rostro(cliente, monkeypatch, disco, assert_error):  # noqa: F811
     monkeypatch.setenv("PROVEEDOR_VISION", "propio")
     disco("mobilenet_v3", 0.85, preproceso={**PREPROCESO_PRUEBA, "canales": "BGR"})
-    assert_error(clasificar(cliente, (MUESTRAS / "sin_rostro.jpg").read_bytes()), 500, "ERROR_INTERNO")
+    # M8: el modelo queda no disponible en el catálogo (no hay predeterminado) y pedido por nombre responde 503
+    assert_error(clasificar(cliente, (MUESTRAS / "sin_rostro.jpg").read_bytes()), 503, "MODELO_NO_ENTRENADO")
+    respuesta = clasificar(cliente, (MUESTRAS / "sin_rostro.jpg").read_bytes(), modelo="mobilenet_v3")
+    assert_error(respuesta, 503, "MODELO_NO_ENTRENADO")
+    assert "no soportados" in respuesta.json()["error"]["detalle"]["motivo"]
 
 
 def test_preprocesar_convierte_a_rgb():
@@ -156,10 +160,20 @@ def test_preprocesar_convierte_a_rgb():
 
 
 @pytest.mark.parametrize("cambio", [{"canales": "BGR"}, {"interpolacion": "bicubica"}])
-def test_preproceso_no_soportado_es_500(cliente, monkeypatch, disco, assert_error, cambio):  # noqa: F811
+def test_preproceso_no_soportado_no_esta_disponible(cliente, monkeypatch, disco, assert_error, cambio):  # noqa: F811
     monkeypatch.setenv("PROVEEDOR_VISION", "propio")
     disco("mobilenet_v3", 0.85, preproceso={**PREPROCESO_PRUEBA, **cambio})
-    assert_error(clasificar(cliente, png(lienzo()), recortar_rostro="false"), 500, "ERROR_INTERNO")
+    respuesta = clasificar(cliente, png(lienzo()), recortar_rostro="false", modelo="mobilenet_v3")
+    assert_error(respuesta, 503, "MODELO_NO_ENTRENADO")
+    assert "no soportados" in respuesta.json()["error"]["detalle"]["motivo"]
+
+
+def test_clasificador_valida_el_preproceso_aunque_no_pase_por_el_catalogo(monkeypatch, disco):  # noqa: F811
+    """Defensa en profundidad: crear el clasificador directamente también rechaza un preproceso no soportado."""
+    from core.errores import ApiError
+    disco("mobilenet_v3", 0.85, preproceso={**PREPROCESO_PRUEBA, "canales": "BGR"})
+    with pytest.raises(ApiError):
+        proveedores.ClasificadorPropio({"nombre": "mobilenet_v3", "clases": list(proveedores.CLASES_PROPIAS)})
 
 
 def test_yunet_real_encuentra_el_rostro_de_la_muestra():

@@ -174,6 +174,9 @@ def test_resumen():
 def rutas(monkeypatch, tmp_path):
     monkeypatch.setattr(p, "MANIFIESTO", tmp_path / "datos" / "manifiesto.csv")
     monkeypatch.setattr(p, "PARTICION_MANUAL", tmp_path / "no_existe.csv")
+    personas = tmp_path / "personas.csv"  # todas las personas de los conjuntos de prueba, con consentimiento (B11)
+    personas.write_text("persona,fecha_consentimiento\n" + "".join(f"p{n:02d},2026-11-24\n" for n in range(1, 31)))
+    monkeypatch.setattr(p, "PERSONAS", personas)
     return tmp_path
 
 
@@ -255,3 +258,17 @@ def test_permisos_solo_con_la_casilla_marcada(tmp_path):
 def test_el_registro_versionado_tiene_las_columnas_de_permisos():
     encabezado = capturar.PERSONAS.read_text(encoding="utf-8").splitlines()[0]
     assert encabezado.split(",") == ["persona", "fecha_consentimiento", *capturar.PERMISOS]
+
+
+def test_registro_de_personas_sin_repetidos_y_con_consentimiento(tmp_path):
+    """B11: un id repetido o una persona del manifiesto sin consentimiento registrado son errores."""
+    registro = tmp_path / "personas.csv"
+    registro.write_text("persona,fecha_consentimiento,publicar,video,figuras\np01,2026-11-24,si,si,si\np02,,,,\np01,2026-11-25,,,\n")
+    filas = [{"persona": "p01"}, {"persona": "p02"}, {"persona": "p03"}]
+    errores = p.verificar_registro(filas, registro)
+    assert errores == ["La persona 'p01' está 2 veces en personas.csv.",
+                       "La persona 'p02' del manifiesto no tiene consentimiento registrado en personas.csv.",
+                       "La persona 'p03' del manifiesto no tiene consentimiento registrado en personas.csv."]
+    registro.write_text("persona,fecha_consentimiento\np01,2026-11-24\n")
+    assert p.verificar_registro([{"persona": "p01"}], registro) == []
+    assert "No existe" in p.verificar_registro([], tmp_path / "no.csv")[0]

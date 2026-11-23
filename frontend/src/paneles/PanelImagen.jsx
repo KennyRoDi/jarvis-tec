@@ -12,7 +12,7 @@ import { esCancelacion, tituloComparacion, validarArchivo } from './PanelVideo.l
 import ESTILOS from './PanelImagenVideo.module.css'
 
 export function PanelImagen() {
-  const { disponibles, error: errorCatalogo, modelo, setModelo, catalogo } = useModelosVision()
+  const { disponibles, error: errorCatalogo, aviso, modelo, setModelo, catalogo } = useModelosVision()
   const [imagen, setImagen] = useState(null) // { blob, url, ancho, alto }
   const [recortar, setRecortar] = useState(true)
   const [resultados, setResultados] = useState([])
@@ -37,7 +37,10 @@ export function PanelImagen() {
     const url = URL.createObjectURL(blob)
     const elemento = new Image()
     elemento.onload = () => setImagen({ blob, url, ancho: elemento.naturalWidth, alto: elemento.naturalHeight })
-    elemento.onerror = () => setError('No se pudo leer la imagen.')
+    elemento.onerror = () => {
+      URL.revokeObjectURL(url) // nunca llega a `imagen`, así que el efecto de limpieza no la revocaría (M15)
+      setError('No se pudo leer la imagen.')
+    }
     elemento.src = url
   }
 
@@ -124,7 +127,7 @@ export function PanelImagen() {
               COMPARAR MODELOS
             </button>
           </div>
-          <MensajeError texto={errorCatalogo ?? error} />
+          <MensajeError texto={errorCatalogo ?? aviso ?? error} />
           {resultados.length > 1 ? (
             <div className={ESTILOS.comparacion}>
               {resultados.map((resultado) => (
