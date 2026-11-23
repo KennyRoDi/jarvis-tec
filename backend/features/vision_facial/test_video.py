@@ -220,3 +220,20 @@ def test_cumple_5_fps_exige_la_peor_corrida_y_la_camara(monkeypatch, fps_video, 
     resultado = medir_video.medir_modelo(Cliente(), "m", b"", len(fps_video), 1)
     assert resultado["cumple_5_fps"] is cumple and resultado["fps_inferencia"]["minimo"] == min(fps_video)
     assert resultado["camara"]["fps_camara"] == round(1000 / ms_camara, 1)
+
+
+def test_video_de_mas_cuadros_que_el_maximo_es_413(cliente, propio, detector_por_color, monkeypatch, assert_error, tmp_path):
+    """A6: el trabajo de un pedido tiene tope; con el máximo exacto pasa y con uno más no."""
+    monkeypatch.setattr(video, "MAXIMO_CUADROS", 4)
+    contenido = grabar(tmp_path / "v.mp4", [ROJO] * 4)
+    assert subir(cliente, contenido).status_code == 200
+    assert_error(subir(cliente, grabar(tmp_path / "w.mp4", [ROJO] * 5)), 413, "ARCHIVO_DEMASIADO_GRANDE")
+
+
+def test_video_de_mas_resolucion_que_el_maximo_es_413(cliente, propio, detector_por_color, monkeypatch, assert_error, tmp_path):
+    monkeypatch.setattr(video, "MAXIMO_PIXELES_CUADRO", 320 * 240)
+    assert subir(cliente, grabar(tmp_path / "u.mp4", [ROJO] * 2)).status_code == 200
+    monkeypatch.setattr(video, "MAXIMO_PIXELES_CUADRO", 320 * 240 - 1)
+    respuesta = subir(cliente, grabar(tmp_path / "v.mp4", [ROJO] * 2))
+    assert_error(respuesta, 413, "ARCHIVO_DEMASIADO_GRANDE")
+    assert "resolución" in respuesta.json()["error"]["mensaje"]

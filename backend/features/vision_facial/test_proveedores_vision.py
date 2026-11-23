@@ -8,6 +8,7 @@ import pytest
 from PIL import Image
 
 from core import latencia
+from core.errores import ApiError
 from features.vision_facial import proveedores
 from features.vision_facial.emociones import EMOCIONES
 
@@ -267,3 +268,28 @@ def test_modelos_sin_carpeta(cliente, monkeypatch, tmp_path):
 def test_proveedor_invalido_es_500(cliente, monkeypatch, assert_error):
     monkeypatch.setenv("PROVEEDOR_VISION", "azure")
     assert_error(cliente.get("/api/vision/modelos"), 500, "ERROR_INTERNO")
+
+
+def test_imagen_de_demasiados_pixeles_es_413_sin_decodificarla(cliente, monkeypatch, disco, assert_error):
+    """A3: el tamaño se mira en la cabecera; una imagen en el máximo exacto pasa y con un píxel más no."""
+    from features.vision_facial import rostros
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("mobilenet_v3", 0.8)
+    monkeypatch.setattr(rostros, "MAXIMO_PIXELES", 64 * 64)  # jpeg() es de 64 × 64
+    assert clasificar(cliente, jpeg(), recortar_rostro="false").status_code == 200
+    monkeypatch.setattr(rostros, "MAXIMO_PIXELES", 64 * 64 - 1)
+    assert_error(clasificar(cliente, jpeg(), recortar_rostro="false"), 413, "ARCHIVO_DEMASIADO_GRANDE")
+    monkeypatch.setattr(Image.Image, "convert", lambda *a, **k: pytest.fail("decodificó la imagen"))
+    with pytest.raises(ApiError) as error:
+        rostros.abrir(jpeg())
+    assert error.value.status == 413
+
+
+def test_bomba_de_descompresion_es_413(monkeypatch):
+    """Pillow lanza DecompressionBombError (no OSError) por encima de 2 × MAX_IMAGE_PIXELS: antes salía 500."""
+    from features.vision_facial import rostros
+    monkeypatch.setattr(rostros, "MAXIMO_PIXELES", 10**9)
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 100)
+    with pytest.raises(ApiError) as error:
+        rostros.abrir(jpeg())
+    assert error.value.status == 413
