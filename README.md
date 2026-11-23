@@ -69,7 +69,8 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Modelos propios (no están en git: se bajan del Release y se comprueba su SHA-256)
+# 2. Modelos propios (no están en git: se bajan del Release y se comprueba su SHA-256).
+#    Mientras el repositorio sea privado: gh auth login (una vez) o $env:GITHUB_TOKEN
 python herramientas\descargar_modelos.py
 
 # 3. Configuración: copiar la plantilla; ya trae PROVEEDOR_VOZ=propio
@@ -137,3 +138,17 @@ Cada carpeta de trabajo tiene un `SPEC.md` con su objetivo, tareas y criterios d
 [`specs/alcance_spec.md`](specs/alcance_spec.md) relaciona cada requisito del enunciado con su carpeta.
 
 Ver [`CONTRIBUTING.md`](CONTRIBUTING.md): flujo spec → feature, ramas, Conventional Commits y pull requests.
+
+## Licencia
+
+El código es [MIT](LICENSE). No cubre los datos ni los modelos de terceros, que conservan las suyas:
+- los datasets de Kaggle de la Etapa 1 (CC0, ODbL o "copyright-authors"; ver `specs/modelos_spec.md`);
+- los pesos preentrenados de XLS-R, MobileNetV3, EfficientNet-B0 y YuNet.
+
+Los audios y las imágenes propios de la Etapa 2 se usan con el consentimiento de las personas y no se publican.
+
+## Versiones
+
+- Etiqueta `etapa-1`: la entrega de la Etapa 1 (I Semestre 2026).
+- Release `modelos-etapa2-v1`: los modelos propios de la Etapa 2, que baja `herramientas/descargar_modelos.py`. Mientras
+  el repositorio sea privado, la descarga usa tu sesión de GitHub (`gh auth login` una vez) o un `GITHUB_TOKEN`.
