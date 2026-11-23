@@ -23,6 +23,9 @@ imageio-ffmpeg==0.6.0  # ffmpeg para convertir el webm del navegador a WAV (voz 
 google-genai==2.29.0  # API de Gemini: emoción sobre el recorte del rostro
 pillow==12.3.0  # recorte de los rostros
 
+# Etapa 2: modelos propios (ONNX)
+onnxruntime==1.32.0  # voz a texto con el modelo CTC propio (PROVEEDOR_VOZ=propio)
+
 # Pruebas
 pytest==9.1.1
 nbformat==5.11.1  # valida los notebooks de Colab (regenerarlos además necesita nbclient e ipykernel)

@@ -25,6 +25,7 @@ data/*.zip
 # Etapa 2: modelos propios (se publican en el Release) y datos crudos de entrenamiento
 backend/features/*/modelos/**/*.onnx
 backend/features/*/modelos/**/*.onnx.data
+backend/features/asistente_voz/modelos/
 entrenamiento_vision/datos/crudos/
 entrenamiento_voz/datos/crudos/
 entrenamiento_*/salidas/
