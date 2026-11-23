@@ -166,10 +166,15 @@ def test_la_validacion_no_influye_en_el_entrenamiento(ejemplos):
 
 
 @pytest.mark.reproduce
-def test_reproduce_las_metricas_guardadas(ejemplos):
-    """Reentrena en memoria (≈ 15 min) y exige las mismas cifras que `resultados/desde_cero/metricas.json`."""
-    guardadas = json.loads((train_ctc.CARPETA_RESULTADOS / "desde_cero" / "metricas.json").read_text(encoding="utf-8"))
-    nuevas = train_ctc.entrenar(ejemplos, semilla=guardadas["semilla"], mostrar=False)["metricas"]
+@pytest.mark.parametrize("nombre", ["desde_cero", "xlsr"])
+def test_reproduce_las_metricas_guardadas(ejemplos, nombre):
+    """Reentrena en memoria y exige las mismas cifras que `resultados/<modelo>/metricas.json` (A: ≈ 15 min en CPU;
+    B: ≈ 17 min, solo con la misma GPU, porque en CPU tardaría horas y las cuentas en coma flotante difieren)."""
+    guardadas = json.loads((train_ctc.CARPETA_RESULTADOS / nombre / "metricas.json").read_text(encoding="utf-8"))
+    if nombre == "xlsr" and (not torch.cuda.is_available() or torch.cuda.get_device_name(0) != guardadas["equipo"]):
+        pytest.skip(f"necesita la GPU con que se entrenó: {guardadas['equipo']}")
+    nuevas = train_ctc.entrenar(ejemplos, semilla=guardadas["semilla"], mostrar=False,
+                                receta=train_ctc.RECETAS[nombre])["metricas"]
     for clave in ("epocas_elegidas", "cer_val", "wer_val", "cer_entrenamiento", "wer_entrenamiento", "intencion_val",
                   "ejemplos_val", "curva_ajuste", "curva_final", "parametros"):
         assert nuevas[clave] == guardadas[clave], clave
@@ -184,10 +189,76 @@ def test_resumir_semillas():
     assert experimento["resumen"]["epocas_elegidas"] == {"minimo": 70, "mediana": 130.0, "maximo": 150}
 
 
-def test_el_experimento_guardado_incluye_la_semilla_publicada():
-    carpeta = train_ctc.CARPETA_RESULTADOS / "desde_cero"
+@pytest.mark.parametrize("nombre", ["desde_cero", "xlsr"])
+def test_el_experimento_guardado_incluye_la_semilla_publicada(nombre):
+    carpeta = train_ctc.CARPETA_RESULTADOS / nombre
     publicada = json.loads((carpeta / "metricas.json").read_text(encoding="utf-8"))
     experimento = json.loads((carpeta / "experimento_semillas.json").read_text(encoding="utf-8"))
     assert len(experimento["semillas"]) >= 5
     assert train_ctc.fila_de_semilla(publicada) in experimento["por_semilla"]
     assert experimento == train_ctc.resumir_semillas(experimento["por_semilla"])
+
+
+# --- Modelo B (XLS-R): piezas que no necesitan los pesos reales ------------------------------------------------------
+@pytest.fixture(scope="module")
+def xlsr_diminuto():
+    """Misma arquitectura que XLS-R (normalización de capa estable, máscara de atención) con 2 capas pequeñas al azar."""
+    from transformers import Wav2Vec2Config, Wav2Vec2ForCTC
+    torch.manual_seed(0)
+    configuracion = Wav2Vec2Config(hidden_size=32, num_hidden_layers=2, num_attention_heads=2, intermediate_size=64,
+                                   conv_dim=(16,) * 7, feat_extract_norm="layer", do_stable_layer_norm=True,
+                                   num_conv_pos_embeddings=16, num_conv_pos_embedding_groups=2, vocab_size=28,
+                                   pad_token_id=0, mask_time_prob=0.0)
+    modelo = Wav2Vec2ForCTC(configuracion).eval()
+    modelo.freeze_feature_encoder()
+    return modelo
+
+
+def test_armar_lote_onda(ejemplos):
+    import modelo_xlsr
+    ondas, muestras, objetivos, largos = train_ctc.armar_lote_onda(ejemplos[:3], None)
+    assert muestras.tolist() == [len(ejemplo.onda) for ejemplo in ejemplos[:3]]
+    assert ondas.shape == (3, int(muestras.max()))
+    for fila, largo in zip(ondas, muestras):
+        assert float(fila[:largo].mean()) == pytest.approx(0, abs=1e-4)
+        assert float(fila[:largo].std()) == pytest.approx(1, abs=1e-3)
+        assert not fila[largo:].any()  # relleno con ceros
+    assert largos.tolist() == [len(ejemplo.texto) for ejemplo in ejemplos[:3]] and len(objetivos) == int(largos.sum())
+    assert numpy.array_equal(ondas[0, :muestras[0]].numpy(), modelo_xlsr.normalizar_onda(ejemplos[0].onda))
+    aumentado = train_ctc.armar_lote_onda(ejemplos[:3], numpy.random.default_rng(0))[0]
+    assert not torch.equal(aumentado[0, :8_000], ondas[0, :8_000])
+
+
+def test_salida_xlsr_no_cambia_con_el_relleno(xlsr_diminuto):
+    import modelo_xlsr
+    corta = torch.randn(1, 16_000)
+    sola, cuadros_sola = modelo_xlsr.salida(xlsr_diminuto, (corta, torch.tensor([16_000])))
+    lote = torch.zeros(2, 40_000)
+    lote[0], lote[1, :16_000] = torch.randn(40_000), corta[0]
+    en_lote, cuadros = modelo_xlsr.salida(xlsr_diminuto, (lote, torch.tensor([40_000, 16_000])))
+    assert cuadros.tolist() == [124, 49] and cuadros_sola.tolist() == [49]  # un cuadro cada 20 ms
+    assert torch.allclose(en_lote[1, :49], sola[0], atol=1e-4)
+    assert torch.allclose(en_lote.exp().sum(dim=-1), torch.ones(2, en_lote.shape[1]), atol=1e-5)
+
+
+def test_congelar_transformer_deja_solo_la_capa_nueva(xlsr_diminuto):
+    import modelo_xlsr
+
+    def entrenables():
+        return {nombre.split(".")[0] if nombre.startswith("lm_head") else nombre.split(".")[1]
+                for nombre, parametro in xlsr_diminuto.named_parameters() if parametro.requires_grad}
+
+    modelo_xlsr.congelar_transformer(xlsr_diminuto, True)
+    assert entrenables() == {"lm_head"}
+    modelo_xlsr.congelar_transformer(xlsr_diminuto, False)
+    assert entrenables() == {"lm_head", "feature_projection", "encoder"}  # sin máscaras (mask_time_prob = 0)
+    assert not any(parametro.requires_grad for parametro in xlsr_diminuto.wav2vec2.feature_extractor.parameters())
+
+
+def test_receta_xlsr():
+    receta = train_ctc.RECETA_XLSR
+    assert receta.featurizador["tipo"] == "onda"
+    assert receta.tasa_aprendizaje == 1e-4 and receta.epocas_solo_cabeza == 5 and receta.calentamiento == 50
+    assert receta.epocas_maximas == 100
+    assert receta.hiperparametros["revision"] == "1a640f32ac3e39899438a2931f9924c02f080a54"
+    assert set(train_ctc.RECETAS) == {"desde_cero", "xlsr"}
