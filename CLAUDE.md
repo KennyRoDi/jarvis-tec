@@ -341,7 +341,7 @@ _Actualizar al cerrar cada tarea._ **Entrega: semana 11, tentativa** (puede move
 | Etapa 2: Panel de Métricas (A-07) | Listo (2026-11-23): `PanelMetricas.jsx` en vivo y `herramientas/bench/medir_latencia.py` → `latencia.json` (voz propia: 0.71 s para 5 s de audio). Falta medir visión cuando existan sus modelos (V-05, V-06) |
 | Etapa 2: instalación (A-08) | En curso (2026-11-23): `herramientas/descargar_modelos.py` (Release + SHA-256, manifiesto `herramientas/modelos.json`), precarga del modelo de voz al arrancar, README para Windows y `PROVEEDOR_VOZ=propio` en `.env.example`. Falta publicar el Release (P-01) y probar una instalación limpia |
 | Etapa 2: plataforma (P-01)   | Listo (2026-11-23): `LICENSE` MIT (los datos y pesos de terceros conservan sus licencias), etiqueta `etapa-1` en `179de64` y Release `modelos-etapa2-v1` con el modelo de voz. El repo es **privado**: `descargar_modelos.py` usa `GITHUB_TOKEN`/`GH_TOKEN` o la sesión de `gh` |
-| Etapa 2: paper (A-09)        | En curso (2026-11-23): `docs_paper/main.tex` ensambla visión (Dev 1) y voz + aplicación (Dev 2) con cifras de `entrenamiento_voz/paper.py` (nunca a mano) y referencias de voz verificadas. Falta compilar (sin LaTeX local), los `\pendiente{}` de visión, revisar contra el §5 del enunciado y el guion de la demo |
+| Etapa 2: paper (A-09)        | En curso (2026-11-23): `docs_paper/main.tex` ensambla visión (Dev 1) y voz + aplicación (Dev 2) con cifras de `entrenamiento_voz/paper.py` (nunca a mano) y referencias de voz verificadas. Compila con Tectonic. Guion de la demo con plan B en `docs_paper/guion_demo.md` y diapositivas de voz y demo listas. Falta: los `\pendiente{}` de visión, revisar contra el §5 del enunciado y el ensayo cronometrado |
 
 ## Documentación científica
 
