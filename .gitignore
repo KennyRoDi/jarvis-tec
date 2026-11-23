@@ -26,6 +26,7 @@ data/*.zip
 backend/features/*/modelos/**/*.onnx
 backend/features/*/modelos/**/*.onnx.data
 entrenamiento_vision/datos/crudos/
+entrenamiento_vision/datos/recortes/
 entrenamiento_voz/datos/crudos/
 entrenamiento_*/salidas/
 entrenamiento_vision/datos/desarrollo/

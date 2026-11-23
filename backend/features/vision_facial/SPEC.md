@@ -87,7 +87,9 @@ Contrato v0.2 (`specs/api_rest_spec.md` §1.3, §1.4 y §5). Plan y tareas: `spe
     cuadro en JPEG (la cámara en vivo, sin la red); `cumple_5_fps` exige las dos.
   - La CI usa `pruebas/modelo_prueba.onnx` (305 B, regenerable con `pruebas/generar_modelo_prueba.py`).
 - Endpoints `def` (no `async def`); límites de 10 MB por imagen y 100 MB por video (413); primeros bytes validados (400).
-- Endpoints nuevos: `POST /clasificar`, `POST /video`, `GET /modelos`. El predeterminado es el disponible con mayor F1 macro.
+- Endpoints nuevos: `POST /clasificar`, `POST /video`, `GET /modelos`. El predeterminado es el disponible con mayor F1 macro de **validación** entre los que
+  no tienen `advertencia` (una carpeta `*_desarrollo` siempre la tiene) y sí tienen ese F1; si ninguno cumple, no hay
+  predeterminado y las llamadas sin `modelo` responden 503 (A1 de la auditoría del 2026-11-21).
 
 ### Criterios de aceptación (Etapa 2)
 

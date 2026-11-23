@@ -4,6 +4,8 @@ import json
 import pytest
 
 import paper
+import particionar
+import recortar
 
 CLASES = list(paper.CLASES)
 
@@ -52,7 +54,7 @@ def manifiesto() -> list[dict]:
 
 def completo() -> dict[str, str]:
     return paper.generar(manifiesto(), comparacion(), {"mobilenet_v3": metricas(), "efficientnet_b0": metricas(5)},
-                         latencia())
+                         latencia(), sin_rostro=3)
 
 
 def test_sin_resultados_todo_queda_pendiente_y_compila_la_estructura():
@@ -156,12 +158,14 @@ def test_leer_todo_lee_solo_la_fuente_propia(tmp_path):
     (tmp_path / "datos").mkdir()
     (tmp_path / "datos" / "manifiesto.csv").write_text("ruta,sha256,persona,clase,particion\na,h,p01,felicidad,prueba\n",
                                                         encoding="utf-8")
+    (tmp_path / "datos" / "recortes.csv").write_text(
+        f"ruta,sha256,recorte,x,y,ancho,alto,huella\na,h,a.png,1,1,5,5,{recortar.huella()}\n", encoding="utf-8")
     for fuente in ("propio", "fer2013"):
         (tmp_path / "salidas" / fuente / "comparacion").mkdir(parents=True)
         (tmp_path / "salidas" / fuente / "comparacion" / "comparacion.json").write_text(
             json.dumps(comparacion(fuente=fuente)), encoding="utf-8")
-    manifiesto_leido, comparacion_leida, metricas_leidas, latencia_leida = paper.leer_todo(tmp_path)
-    assert manifiesto_leido[0]["persona"] == "p01"
+    manifiesto_leido, comparacion_leida, metricas_leidas, latencia_leida, sin_rostro = paper.leer_todo(tmp_path)
+    assert manifiesto_leido[0]["persona"] == "p01" and sin_rostro == 0
     assert comparacion_leida["fuente"] == "propio"
     assert metricas_leidas == {"mobilenet_v3": None, "efficientnet_b0": None}
     assert latencia_leida is None
@@ -176,3 +180,36 @@ def test_el_repositorio_tiene_las_tablas_al_dia():
     archivos = paper.generar(*paper.leer_todo())
     for nombre, contenido in archivos.items():
         assert (paper.DESTINO / nombre).read_text(encoding="utf-8") == contenido, f"regenerar {nombre}"
+
+
+def test_cuenta_solo_las_imagenes_con_rostro(tmp_path):
+    """La tabla de datos describe con qué se entrenó: sin las fotos que recortar.py descartó (C1)."""
+    (tmp_path / "datos").mkdir()
+    (tmp_path / "datos" / "manifiesto.csv").write_text(
+        "ruta,sha256,persona,clase,particion\na.jpg,h1,p01,felicidad,prueba\nb.jpg,h2,p01,neutral,prueba\n", encoding="utf-8")
+    (tmp_path / "datos" / "recortes.csv").write_text(
+        f"ruta,sha256,recorte,x,y,ancho,alto,huella\na.jpg,h1,a.png,1,1,5,5,{recortar.huella()}\n"
+        f"b.jpg,h2,,,,,,{recortar.huella()}\n", encoding="utf-8")
+    manifiesto_leido, *_, sin_rostro = paper.leer_todo(tmp_path)
+    assert [fila["ruta"] for fila in manifiesto_leido] == ["a.jpg"] and sin_rostro == 1
+    cifras = paper.generar(manifiesto_leido, None, {}, None, sin_rostro)["vision_cifras.tex"]
+    assert r"\newcommand{\VisionSinRostro}{1}" in cifras and r"\newcommand{\VisionImagenes}{1}" in cifras
+
+
+def test_manifiesto_sin_recortes_es_un_error(tmp_path):
+    """Con manifiesto y sin recortes.csv, la tabla contaría fotos con las que nunca se entrenó (C1)."""
+    (tmp_path / "datos").mkdir()
+    (tmp_path / "datos" / "manifiesto.csv").write_text("ruta,sha256,persona,clase,particion\na,h,p01,felicidad,prueba\n",
+                                                        encoding="utf-8")
+    with pytest.raises(particionar.ErrorDatos, match="recortar.py"):
+        paper.leer_todo(tmp_path)
+
+
+def test_recortes_de_otro_margen_son_un_error(tmp_path):
+    (tmp_path / "datos").mkdir()
+    (tmp_path / "datos" / "manifiesto.csv").write_text("ruta,sha256,persona,clase,particion\na,h,p01,felicidad,prueba\n",
+                                                        encoding="utf-8")
+    (tmp_path / "datos" / "recortes.csv").write_text(
+        f"ruta,sha256,recorte,x,y,ancho,alto,huella\na,h,a.png,1,1,5,5,{recortar.huella(0.25)}\n", encoding="utf-8")
+    with pytest.raises(particionar.ErrorDatos, match="otro recorte o margen"):
+        paper.leer_todo(tmp_path)

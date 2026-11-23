@@ -43,11 +43,14 @@ def disco(monkeypatch, tmp_path):
     de `pruebas/`); devuelve su carpeta."""
     monkeypatch.setattr(proveedores, "DIR_MODELOS", tmp_path)
 
-    def agregar(nombre, f1, onnx=True, preproceso=None):
+    def agregar(nombre, f1, onnx=True, preproceso=None, f1_validacion=None, advertencia=None):
         carpeta = tmp_path / nombre
         carpeta.mkdir()
-        (carpeta / "metricas.json").write_text(json.dumps(
-            {"arquitectura": nombre.upper(), "accuracy": 0.8, "f1_macro": f1, "ms_por_imagen": 20.0, "otra": 1}))
+        metricas = {"arquitectura": nombre.upper(), "accuracy": 0.8, "f1_macro": f1, "ms_por_imagen": 20.0, "otra": 1,
+                    "validacion": {"f1_macro": f1 if f1_validacion is None else f1_validacion}}
+        if advertencia:
+            metricas["advertencia"] = advertencia
+        (carpeta / "metricas.json").write_text(json.dumps(metricas))
         (carpeta / "clases.json").write_text(json.dumps(list(proveedores.CLASES_PROPIAS)))
         (carpeta / "preproceso.json").write_text(json.dumps(preproceso or PREPROCESO_PRUEBA))
         if onnx:
@@ -138,10 +141,68 @@ def test_propio_con_modelos_elige_el_de_mayor_f1(cliente, monkeypatch, disco):
     assert catalogo["modelos"][0] == {
         "nombre": "efficientnet_b0", "arquitectura": "EFFICIENTNET_B0", "disponible": True,
         "clases": list(proveedores.CLASES_PROPIAS),
-        "metricas": {"accuracy": 0.8, "f1_macro": 0.80, "ms_por_imagen": 20.0},
+        "metricas": {"accuracy": 0.8, "f1_macro": 0.80, "f1_macro_validacion": 0.80, "ms_por_imagen": 20.0},
+        "advertencia": None,
     }
     cuerpo = clasificar(cliente, recortar_rostro="false").json()
     assert (cuerpo["modelo"], cuerpo["proveedor"]) == ("mobilenet_v3", "propio")
+
+
+def test_predeterminado_por_validacion_no_por_prueba(cliente, monkeypatch, disco):
+    """Elegir por la prueba la usaría para seleccionar (A1): gana el mejor en validación aunque pierda en prueba."""
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("efficientnet_b0", 0.90, f1_validacion=0.70)
+    disco("mobilenet_v3", 0.80, f1_validacion=0.75)
+    assert cliente.get("/api/vision/modelos").json()["predeterminado"] == "mobilenet_v3"
+
+
+def test_un_modelo_de_desarrollo_nunca_es_el_predeterminado(cliente, monkeypatch, disco, assert_error):
+    """Un provisional de FER-2013 con mejores cifras no reemplaza en silencio al modelo propio (A1)."""
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("mobilenet_v3_fer2013_desarrollo", 0.95, advertencia="FER-2013: datos de DESARROLLO")
+    disco("mobilenet_v3", 0.60)
+    catalogo = cliente.get("/api/vision/modelos").json()
+    assert catalogo["predeterminado"] == "mobilenet_v3"
+    assert catalogo["modelos"][1]["advertencia"] == "FER-2013: datos de DESARROLLO"
+    assert clasificar(cliente, recortar_rostro="false").json()["modelo"] == "mobilenet_v3"
+    pedido = clasificar(cliente, recortar_rostro="false", modelo="mobilenet_v3_fer2013_desarrollo")
+    assert pedido.status_code == 200 and pedido.json()["modelo"] == "mobilenet_v3_fer2013_desarrollo"
+
+
+def test_solo_modelos_de_desarrollo_no_hay_predeterminado(cliente, monkeypatch, disco, assert_error):
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("efficientnet_b0_fer2013_desarrollo", 0.95, advertencia="FER-2013: datos de DESARROLLO")
+    assert cliente.get("/api/vision/modelos").json()["predeterminado"] is None
+    respuesta = clasificar(cliente, recortar_rostro="false")
+    assert_error(respuesta, 503, "MODELO_NO_ENTRENADO")
+    assert "desarrollo" in respuesta.json()["error"]["mensaje"]
+    assert clasificar(cliente, recortar_rostro="false", modelo="efficientnet_b0_fer2013_desarrollo").status_code == 200
+
+
+def test_carpeta_de_desarrollo_sin_advertencia_tampoco_es_el_predeterminado(cliente, monkeypatch, disco):
+    """El nombre `*_desarrollo` basta (como en `paper.py`): un `metricas.json` sin `advertencia` no lo vuelve propio."""
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    disco("mobilenet_v3_fer2013_desarrollo", 0.95)
+    disco("mobilenet_v3", 0.60)
+    catalogo = cliente.get("/api/vision/modelos").json()
+    assert catalogo["predeterminado"] == "mobilenet_v3"
+    assert catalogo["modelos"][1]["advertencia"] == proveedores.AVISO_DESARROLLO
+    assert catalogo["modelos"][0]["advertencia"] is None
+
+
+def test_modelo_sin_f1_de_validacion_no_es_el_predeterminado(cliente, monkeypatch, disco, assert_error):
+    """Sin `validacion.f1_macro` no hay base para elegirlo, aunque sea el único (antes contaba como 0.0)."""
+    monkeypatch.setenv("PROVEEDOR_VISION", "propio")
+    carpeta = disco("mobilenet_v3", 0.90)
+    metricas = json.loads((carpeta / "metricas.json").read_text())
+    metricas["validacion"] = None
+    (carpeta / "metricas.json").write_text(json.dumps(metricas))
+    assert cliente.get("/api/vision/modelos").json()["predeterminado"] is None
+    respuesta = clasificar(cliente, recortar_rostro="false")
+    assert_error(respuesta, 503, "MODELO_NO_ENTRENADO")
+    assert "mobilenet_v3" in respuesta.json()["error"]["mensaje"]
+    disco("efficientnet_b0", 0.50, f1_validacion=0.40)
+    assert cliente.get("/api/vision/modelos").json()["predeterminado"] == "efficientnet_b0"
 
 
 # ---------------------------------------------------------------- /video

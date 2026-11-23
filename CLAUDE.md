@@ -24,14 +24,18 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   V-04 comparación (`comparar.py`: justicia, McNemar, errores), V-05 inferencia (`rostros.py`: YuNet MIT versionado; ONNX
   Runtime en CPU; Pillow 13.0.0 en los dos `requirements.txt`, otra versión cambia el redimensionado), V-06 video
   (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`).
-  **Falta, con datos propios:** las capturas reales; recortarlas con YuNet al entrenar; entrenar, exportar y comparar; grabar el
-  video propio y medirlo en el equipo de la demo. **V-07 paneles listos** en `feature/v07-paneles-vision` (`frontend/src/paneles/PanelImagen*` y
-  `PanelVideo*`); falta probar la grabación y la pestaña En vivo con una cámara física. **V-09** en
-  `feature/v09-paper-vision`: secciones de visión (`docs_paper/secciones/vision_*.tex`) y diapositivas Beamer
+  **Falta, con datos propios:** las capturas reales; recortarlas (`recortar.py`, con el código de la app en `vision_facial/recorte.py`: el entrenamiento
+  usa solo los recortes); entrenar, exportar y comparar; grabar el
+  video propio y medirlo en el equipo de la demo. **V-07 paneles** en `main` (PR #43; `frontend/src/paneles/PanelImagen*` y
+  `PanelVideo*`); falta probar la grabación y la pestaña En vivo con una cámara física. **V-09** en `main` (PR #44):
+  secciones de visión (`docs_paper/secciones/vision_*.tex`) y diapositivas Beamer
   (`docs_paper/diapositivas/`); **las cifras nunca se escriben a mano**: `python entrenamiento_vision/paper.py` genera
   `docs_paper/generado/` desde los resultados propios (rechaza FER-2013) y marca lo que falta con `\pendiente{}`. Falta
   compilar en Overleaf (no hay LaTeX local) y regenerar y redactar la interpretación con los datos propios. Entorno de
   entrenamiento aparte: `venv-vision/` (torch CPU; el entrenamiento real va en Colab con GPU).
+  **Modelo predeterminado de visión:** el de mayor F1 de **validación** entre los que no tienen `advertencia`. Con solo los
+  provisionales FER-2013 no hay predeterminado: las llamadas sin `modelo` (y `/emocion` con `propio`) responden 503 y los
+  paneles eligen el primero con el aviso "MODELO DE DESARROLLO". Auditoría completa del 2026-11-21: `AUDITORIA_2026-11-21.md`.
 - **Fusionar una pila:** de abajo hacia arriba y cambiando cada PR a base `main` **antes** de fusionarlo, comprobando que el
   cambio se aplicó: `gh pr edit --base` falla por la API de Projects classic (2026-11-21). Mirar la base con `gh pr view N --json baseRefName`;
   la alternativa (aún sin probar) es `gh api -X PATCH repos/KennyRoDi/jarvis-tec/pulls/N -f base=main`. Al terminar, `git diff origin/main origin/<punta>` debe quedar vacío.

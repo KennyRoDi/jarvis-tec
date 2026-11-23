@@ -19,6 +19,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import recortar
+
 CARPETA = Path(__file__).resolve().parent
 DESTINO = CARPETA.parent / "docs_paper" / "generado"
 FIGURAS = CARPETA.parent / "docs_paper" / "figuras"
@@ -150,7 +152,7 @@ def tabla_latencia(comparacion: dict | None, latencia: dict | None) -> str:
         r"\midrule", *filas, r"\bottomrule", r"\end{tabular}", ""])
 
 
-def cifras(datos: dict | None, comparacion: dict | None, latencia: dict | None) -> str:
+def cifras(datos: dict | None, comparacion: dict | None, latencia: dict | None, sin_rostro: int | None = None) -> str:
     medidas = {fila["medida"]: fila for fila in comparacion["tabla"]} if comparacion else {}
     mcnemar = comparacion["mcnemar"] if comparacion else {}
 
@@ -160,6 +162,7 @@ def cifras(datos: dict | None, comparacion: dict | None, latencia: dict | None) 
     macros = {
         "VisionImagenes": str(datos["total"]) if datos else None,
         "VisionPersonas": str(datos["personas_total"]) if datos else None,
+        "VisionSinRostro": str(sin_rostro) if sin_rostro is not None else None,
         "VisionImagenesPrueba": str(comparacion["imagenes_prueba"]) if comparacion else None,
         "VisionMcNemarP": num(mcnemar.get("p_valor"), 4) if mcnemar else None,
         "VisionMcNemarSoloA": str(mcnemar["solo_a"]) if mcnemar else None,
@@ -184,15 +187,16 @@ def cifras(datos: dict | None, comparacion: dict | None, latencia: dict | None) 
 
 
 def generar(manifiesto: list[dict] | None, comparacion: dict | None, metricas: dict[str, dict | None],
-            latencia: dict | None) -> dict[str, str]:
-    """Función pura: devuelve {archivo: contenido}. Falla si algún resultado es de desarrollo."""
+            latencia: dict | None, sin_rostro: int | None = None) -> dict[str, str]:
+    """Función pura: devuelve {archivo: contenido}. Falla si algún resultado es de desarrollo. `manifiesto` son las
+    imágenes con las que se entrenó (con rostro) y `sin_rostro`, cuántas descartó `recortar.py`."""
     rechazar_desarrollo(comparacion, "comparacion.json")
     for arq, resultado in metricas.items():
         rechazar_desarrollo(resultado, f"{arq}/metricas.json")
     if comparacion and comparacion.get("fuente") != "propio":
         raise DatosDeDesarrollo(f"comparacion.json es de la fuente {comparacion.get('fuente')!r}, no de 'propio'")
     datos = conteos(manifiesto)
-    salida = {"vision_cifras.tex": cifras(datos, comparacion, latencia),
+    salida = {"vision_cifras.tex": cifras(datos, comparacion, latencia, sin_rostro),
               "vision_tabla_datos.tex": tabla_datos(datos),
               "vision_tabla_clases.tex": tabla_clases(comparacion),
               "vision_tabla_latencia.tex": tabla_latencia(comparacion, latencia)}
@@ -207,10 +211,16 @@ def leer_todo(carpeta: Path = CARPETA) -> tuple:
     if ruta_manifiesto.is_file():
         with ruta_manifiesto.open(encoding="utf-8", newline="") as archivo:
             manifiesto = list(csv.DictReader(archivo))
+    sin_rostro = None
+    if manifiesto:
+        # Sin recortes.csv se contarían fotos con las que nunca se entrenó (C1): leer_registro falla con ErrorDatos.
+        registro = recortar.leer_registro(carpeta / "datos" / "recortes.csv")
+        conservadas = recortar.conservadas(manifiesto, registro)  # falla si los recortes están desactualizados
+        sin_rostro, manifiesto = len(manifiesto) - len(conservadas), conservadas
     salidas = carpeta / "salidas" / "propio"
     comparacion = leer_json(salidas / "comparacion" / "comparacion.json")
     metricas = {arq: leer_json(salidas / arq / "metricas.json") for arq in ARQUITECTURAS}
-    return manifiesto, comparacion, metricas, leer_json(carpeta / "latencia.json")
+    return manifiesto, comparacion, metricas, leer_json(carpeta / "latencia.json"), sin_rostro
 
 
 def figuras(carpeta: Path = CARPETA) -> dict[str, Path]:

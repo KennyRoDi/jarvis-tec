@@ -44,7 +44,10 @@ Lo que hace la app (`backend/features/vision_facial/rostros.py`, V-05) y debe ha
 
 Los pasos 1 y 4 coinciden con la transformación de evaluación de `train.py` hasta 7e-7 **solo con la misma versión de
 Pillow** (13.0.0 en los dos `requirements.txt`: con 12.3.0 el redimensionado difiere en 1/255 en el 18 % de los píxeles).
-_Pendiente con las capturas propias_: aplicar los pasos 2 y 3 a las fotos antes de entrenar (FER-2013 ya viene recortado).
+Los pasos 2 y 3 los aplica `recortar.py` a las fotos **antes de entrenar**, con el mismo código de la app
+(`vision_facial/recorte.py`): escribe `datos/recortes/` (PNG, no versionado) y `datos/recortes.csv` (versionado). Las fotos
+sin rostro se descartan, como en la app; _por completar_: cuántas por persona y clase (lo imprime `recortar.py`).
+FER-2013 ya viene recortado y no pasa por este paso.
 El aumento de datos es solo para el entrenamiento.
 
 ## Video de prueba

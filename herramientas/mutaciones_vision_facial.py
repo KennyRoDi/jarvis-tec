@@ -1,18 +1,18 @@
-"""Mutaciones del proveedor propio de visión (V-05): rostros.py, proveedores.py y video.py (V-05 y V-06). Uso desde backend/:
-python ../herramientas/mutar.py vision_facial 0 99"""
-R, P, V = "rostros.py", "proveedores.py", "video.py"
+"""Mutaciones del proveedor propio de visión (V-05): recorte.py, rostros.py, proveedores.py y video.py (V-05, V-06, C1 y A1).
+Uso desde backend/: python ../herramientas/mutar.py vision_facial 0 99"""
+R, P, V, C = "rostros.py", "proveedores.py", "video.py", "recorte.py"
 M = [
-    (R, "BGR -> RGB a YuNet", "[:, :, ::-1]", ""),
-    (R, "sin ordenar de izquierda a derecha", "key=lambda rostro: (rostro[\"x\"], rostro[\"y\"]))", "key=lambda rostro: 0)"),
-    (R, "ordenar por y", "(rostro[\"x\"], rostro[\"y\"])", "(rostro[\"y\"], rostro[\"x\"])"),
-    (R, "sin descartar vacíos", "if x1 <= x0 or y1 <= y0:", "if False:"),
-    (R, "sin recortar x0 a 0", "x0, y0 = max(0, round(float(fila[0])))", "x0, y0 = (round(float(fila[0])))"),
-    (R, "x1 sin límite", "x1 = min(ancho_imagen, round(float(fila[0] + fila[2])))", "x1 = round(float(fila[0] + fila[2]))"),
-    (R, "más grande por ancho", "rostro[\"ancho\"] * rostro[\"alto\"])", "rostro[\"ancho\"])"),
-    (R, "margen solo en x", "rectangulo[\"alto\"] * margen", "0"),
-    (R, "margen y con el ancho", "rectangulo[\"alto\"] * margen", "rectangulo[\"ancho\"] * margen"),
-    (R, "recorte sin límite inferior", "max(0, round(rectangulo[\"x\"] - margen_x))", "round(rectangulo[\"x\"] - margen_x)"),
-    (R, "recorte sin límite derecho", "min(imagen.width, round(rectangulo[\"x\"] + rectangulo[\"ancho\"] + margen_x))",
+    (C, "BGR -> RGB a YuNet", "[:, :, ::-1]", ""),
+    (C, "sin ordenar de izquierda a derecha", "key=lambda rostro: (rostro[\"x\"], rostro[\"y\"]))", "key=lambda rostro: 0)"),
+    (C, "ordenar por y", "(rostro[\"x\"], rostro[\"y\"])", "(rostro[\"y\"], rostro[\"x\"])"),
+    (C, "sin descartar vacíos", "if x1 <= x0 or y1 <= y0:", "if False:"),
+    (C, "sin recortar x0 a 0", "x0, y0 = max(0, round(float(fila[0])))", "x0, y0 = (round(float(fila[0])))"),
+    (C, "x1 sin límite", "x1 = min(ancho_imagen, round(float(fila[0] + fila[2])))", "x1 = round(float(fila[0] + fila[2]))"),
+    (C, "más grande por ancho", "rostro[\"ancho\"] * rostro[\"alto\"])", "rostro[\"ancho\"])"),
+    (C, "margen solo en x", "rectangulo[\"alto\"] * margen", "0"),
+    (C, "margen y con el ancho", "rectangulo[\"alto\"] * margen", "rectangulo[\"ancho\"] * margen"),
+    (C, "recorte sin límite inferior", "max(0, round(rectangulo[\"x\"] - margen_x))", "round(rectangulo[\"x\"] - margen_x)"),
+    (C, "recorte sin límite derecho", "min(imagen.width, round(rectangulo[\"x\"] + rectangulo[\"ancho\"] + margen_x))",
      "round(rectangulo[\"x\"] + rectangulo[\"ancho\"] + margen_x)"),
     (R, "tamaño (alto, ancho) invertido", "resize((ancho, alto)", "resize((alto, ancho)"),
     (R, "sin escala", "* np.float32(config[\"escala\"])", ""),
@@ -24,6 +24,15 @@ M = [
     (R, "no valida canales", "config.get(\"canales\") != \"RGB\" or ", ""),
     (R, "no valida interpolación", " or config.get(\"interpolacion\") not in INTERPOLACIONES", ""),
     (R, "imagen ilegible no es 400", "except (UnidentifiedImageError, OSError, ValueError)", "except ZeroDivisionError"),
+    (P, "predeterminado por la prueba", "key=lambda modelo: modelo[\"metricas\"][\"f1_macro_validacion\"]",
+     "key=lambda modelo: modelo[\"metricas\"][\"f1_macro\"]"),
+    (P, "sin F1 de validación puede ser el predeterminado",
+     "\n            and modelo[\"metricas\"].get(\"f1_macro_validacion\") is not None)", ")"),
+    (P, "un modelo de desarrollo puede ser el predeterminado", " and not modelo.get(\"advertencia\")", ""),
+    (P, "no expone la advertencia", "\"advertencia\": metricas.get(\"advertencia\") or (", "\"advertencia\": None or ("),
+    (P, "carpeta *_desarrollo sin advertencia", "AVISO_DESARROLLO if carpeta.name.endswith(\"_desarrollo\") else None",
+     "None"),
+    (P, "sin f1 de validación en el catálogo", "(metricas.get(\"validacion\") or {}).get(\"f1_macro\")", "None"),
     (P, "softmax sin restar el máximo", "logits - logits.max(axis=1, keepdims=True)", "logits"),
     (P, "softmax por columnas", "exponentes.sum(axis=1, keepdims=True)", "exponentes.sum(axis=0, keepdims=True)"),
     (P, "sin softmax", "probabilidades = softmax(logits.astype(np.float64))", "probabilidades = logits.astype(np.float64)"),

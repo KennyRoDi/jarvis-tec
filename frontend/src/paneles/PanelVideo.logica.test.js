@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  crearMedidorFps, cuadroEnTiempo, filasPuntajes, filasResumen, LIMITE_IMAGEN, LIMITE_VIDEO, recuadroRelativo,
-  tipoGrabacion, validarArchivo,
+  advertenciaDe, crearMedidorFps, cuadroEnTiempo, modeloInicial, filasPuntajes, filasResumen, LIMITE_IMAGEN, LIMITE_VIDEO, recuadroRelativo,
+  tipoGrabacion, tituloComparacion, validarArchivo,
 } from './PanelVideo.logica'
 
 describe('validarArchivo', () => {
@@ -111,5 +111,35 @@ describe('tipoGrabacion', () => {
     expect(tipoGrabacion(() => true)).toBe('video/webm;codecs=vp8')
     expect(tipoGrabacion((tipo) => tipo === 'video/mp4')).toBe('video/mp4')
     expect(tipoGrabacion(() => false)).toBeNull()
+  })
+})
+
+describe('modeloInicial y advertenciaDe (A1)', () => {
+  const desarrollo = { nombre: 'mobilenet_v3_fer2013_desarrollo', disponible: true, advertencia: 'FER-2013: DESARROLLO' }
+  const propio = { nombre: 'mobilenet_v3', disponible: true, advertencia: null }
+  it('empieza en el predeterminado de la API', () => {
+    expect(modeloInicial({ predeterminado: 'mobilenet_v3', modelos: [desarrollo, propio] })).toBe('mobilenet_v3')
+  })
+  it('sin predeterminado (solo de desarrollo) toma el primero disponible', () => {
+    const sinDescargar = { nombre: 'efficientnet_b0', disponible: false, advertencia: null }
+    expect(modeloInicial({ predeterminado: null, modelos: [sinDescargar, desarrollo] })).toBe(desarrollo.nombre)
+    expect(modeloInicial({ predeterminado: null, modelos: [] })).toBeNull()
+    expect(modeloInicial(null)).toBeNull()
+  })
+  it('da la advertencia solo del modelo elegido', () => {
+    expect(advertenciaDe([desarrollo, propio], desarrollo.nombre)).toBe('FER-2013: DESARROLLO')
+    expect(advertenciaDe([desarrollo, propio], 'mobilenet_v3')).toBeNull()
+    expect(advertenciaDe([], null)).toBeNull()
+  })
+})
+
+describe('tituloComparacion (A1)', () => {
+  const disponibles = [
+    { nombre: 'mobilenet_v3_fer2013_desarrollo', advertencia: 'FER-2013: DESARROLLO' },
+    { nombre: 'mobilenet_v3', advertencia: null },
+  ]
+  it('marca solo los modelos de desarrollo', () => {
+    expect(tituloComparacion(disponibles, 'mobilenet_v3_fer2013_desarrollo')).toBe('MOBILENET_V3_FER2013_DESARROLLO · MODELO DE DESARROLLO')
+    expect(tituloComparacion(disponibles, 'mobilenet_v3')).toBe('MOBILENET_V3')
   })
 })

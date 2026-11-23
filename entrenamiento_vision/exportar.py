@@ -31,12 +31,13 @@ import torch
 import datos
 import modelos
 import particionar
+import recortar
 
 CARPETA = Path(__file__).resolve().parent
 SALIDAS = CARPETA / "salidas"
 DESTINO = CARPETA.parent / "backend" / "features" / "vision_facial" / "modelos"
 TOLERANCIA = 1e-4
-RECORTE_MARGEN = 0.15   # margen alrededor del rostro detectado (YuNet, V-05), como fracción del lado del recuadro
+RECORTE_MARGEN = recortar.MARGEN   # el mismo margen con que recortar.py preparó las fotos de entrenamiento (C1)
 OPSET = 18
 
 

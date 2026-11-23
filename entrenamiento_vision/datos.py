@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 import particionar
+import recortar
 
 CLASES = particionar.CLASES
 PARTICIONES = particionar.PARTICIONES
@@ -31,14 +32,23 @@ class Muestra:
         return CLASES.index(self.clase)
 
 
-def desde_manifiesto(filas: list[dict] | None = None, crudos: Path | None = None) -> list[Muestra]:
-    """Conjunto propio: la partición por persona del manifiesto (V-01), verificado antes de usarlo."""
+def desde_manifiesto(filas: list[dict] | None = None, recortes: Path | None = None,
+                     registro: dict[str, dict] | None = None) -> list[Muestra]:
+    """Conjunto propio: la partición por persona del manifiesto (V-01), verificado antes de usarlo, con **los recortes del
+    rostro** de `recortar.py` (lo mismo que clasifica la app). Las fotos sin rostro se descartan; falla si los recortes
+    están desactualizados o si, sin esas fotos, el conjunto deja de cumplir el SPEC."""
     filas = particionar.leer() if filas is None else filas
     errores = particionar.verificar(filas)
     if errores:
         raise particionar.ErrorDatos("El manifiesto no cumple el SPEC: " + "; ".join(errores))
-    crudos = crudos or particionar.CRUDOS
-    return [Muestra(crudos / fila["ruta"], fila["clase"], fila["particion"], fila["persona"]) for fila in filas]
+    registro = recortar.leer_registro() if registro is None else registro
+    quedan = recortar.conservadas(filas, registro)
+    errores = particionar.verificar(quedan)
+    if errores:
+        raise particionar.ErrorDatos("Sin las fotos sin rostro, el conjunto no cumple el SPEC: " + "; ".join(errores))
+    recortes = recortes or recortar.RECORTES
+    return [Muestra(recortes / registro[fila["ruta"]]["recorte"], fila["clase"], fila["particion"], fila["persona"])
+            for fila in quedan]
 
 
 def _imagenes(carpeta: Path) -> list[Path]:

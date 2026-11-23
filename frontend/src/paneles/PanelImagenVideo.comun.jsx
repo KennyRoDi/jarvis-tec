@@ -2,23 +2,28 @@
 // `/clasificar`. Los hooks están en PanelImagenVideo.hooks.js y la lógica pura en PanelVideo.logica.js.
 
 import { porcentaje } from '../utilidades/formato'
-import { filasPuntajes, recuadroRelativo } from './PanelVideo.logica'
+import { advertenciaDe, filasPuntajes, recuadroRelativo } from './PanelVideo.logica'
 import ESTILOS from './PanelImagenVideo.module.css'
 
 export function SelectorModelo({ disponibles, modelo, alCambiar, deshabilitado = false }) {
+  const advertencia = advertenciaDe(disponibles, modelo)
   return (
-    <label className={ESTILOS.etiquetaCampo}>
-      MODELO
-      <select className={ESTILOS.selector} value={modelo ?? ''} disabled={deshabilitado || !disponibles.length}
-        onChange={(evento) => alCambiar(evento.target.value)}>
-        {!disponibles.length && <option value="">sin modelos</option>}
-        {disponibles.map((info) => (
-          <option key={info.nombre} value={info.nombre}>
-            {info.arquitectura ?? info.nombre} · F1 {info.metricas.f1_macro?.toFixed(2) ?? '—'}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label className={ESTILOS.etiquetaCampo}>
+        MODELO
+        <select className={ESTILOS.selector} value={modelo ?? ''} disabled={deshabilitado || !disponibles.length}
+          onChange={(evento) => alCambiar(evento.target.value)}>
+          {!disponibles.length && <option value="">sin modelos</option>}
+          {disponibles.map((info) => (
+            <option key={info.nombre} value={info.nombre}>
+              {info.arquitectura ?? info.nombre} · F1 {info.metricas?.f1_macro?.toFixed(2) ?? '—'}
+              {info.advertencia ? ' · DESARROLLO' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      {advertencia && <p className={ESTILOS.error} role="note">MODELO DE DESARROLLO: {advertencia}</p>}
+    </>
   )
 }
 

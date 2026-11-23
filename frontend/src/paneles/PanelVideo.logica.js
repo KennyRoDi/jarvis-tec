@@ -107,3 +107,22 @@ export function recuadroRelativo(rostro, ancho, alto) {
 export function tipoGrabacion(admite) {
   return ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((tipo) => admite(tipo)) ?? null
 }
+
+/**
+ * Modelo con que empieza el panel: el predeterminado de la API o, si no hay (solo modelos de desarrollo), el primero
+ * disponible. Elegirlo aquí es explícito y la advertencia se muestra (ver `advertenciaDe`).
+ */
+export function modeloInicial(catalogo) {
+  return catalogo?.predeterminado ?? catalogo?.modelos.find((info) => info.disponible)?.nombre ?? null
+}
+
+/** Advertencia del modelo elegido (p. ej. entrenado con FER-2013 de desarrollo) o `null`. */
+export function advertenciaDe(disponibles, modelo) {
+  return disponibles.find((info) => info.nombre === modelo)?.advertencia ?? null
+}
+
+/** Título de un resultado en la comparación: el nombre y, si es de desarrollo, la marca (el aviso del selector solo
+ * cubre el modelo elegido, y en la comparación aparecen todos). */
+export function tituloComparacion(disponibles, modelo) {
+  return modelo.toUpperCase() + (advertenciaDe(disponibles, modelo) ? ' · MODELO DE DESARROLLO' : '')
+}
