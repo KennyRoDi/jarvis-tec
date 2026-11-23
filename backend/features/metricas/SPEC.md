@@ -45,5 +45,6 @@ ms por imagen en el equipo de la demostración). Las cifras del paper salen de a
 - **Variación entre sesiones:** el día anterior, la misma medida de 5 s dio 0.49 s (mediana). La diferencia se repite
   con audio real y sintético, así que es el estado del equipo y no el audio. Por eso se mide justo antes de la demo, con
   otras aplicaciones cerradas. Las dos cifras quedan unas 7 a 10 veces por debajo del límite de 5 s.
-- **La primera transcripción incluye la carga del modelo** (1.2 GB, entre 1.3 y 4 s). En el panel en vivo eso infla el
-  p95 hasta que se acumulan mediciones. El bench la descarta como calentamiento.
+- **La primera transcripción ya no incluye la carga del modelo** (1.2 GB, entre 1.3 y 4 s). Desde A-08, el servidor lo
+  precarga al arrancar, y la primera tardó 0.74 s. Antes, esa carga inflaba el p95 del panel en vivo. El bench descarta
+  igual sus primeras llamadas como calentamiento.

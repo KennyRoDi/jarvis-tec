@@ -115,7 +115,10 @@ transcripciones de validación** que PyTorch (CER 0.0936, WER 0.4605).
 - **Confianza:** el promedio de la probabilidad del símbolo elegido en los cuadros que emiten una letra o un espacio. Los
   cuadros de blank, que son la mayoría y casi siempre seguros, la inflarían. **No está calibrada:** una transcripción mala
   también puede dar 0.94, así que no sirve para decidir si se entendió.
-- **Carga:** el modelo (1.2 GB) se carga en la primera petición (1.3 s) y queda en memoria para las siguientes.
+- **Carga:** con `PROVEEDOR_VOZ=propio`, el `lifespan` del router (A-08) carga el modelo (1.2 GB, de 1.3 a 4 s) en un hilo
+  aparte al arrancar el servidor, y queda en memoria. Sin esa precarga, la primera transcripción esperaba la carga; con
+  ella, la primera tardó 0.74 s. Si la precarga falla, la app sigue y la petición responde el 503 con su causa. Si llega
+  una petición mientras se carga, espera al mismo cerrojo y no se carga dos veces.
 - **Errores:** si falta un archivo, el ONNX está dañado, el featurizador no es la onda a 16 kHz o no está `onnxruntime`,
   responde 503 `MODELO_NO_ENTRENADO`, con la causa en `detalle`. Un audio de menos de 400 muestras (25 ms, menos que la
   primera convolución) da `texto: ""` sin llamar al modelo.
