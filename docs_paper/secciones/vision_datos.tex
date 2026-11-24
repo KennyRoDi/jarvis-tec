@@ -5,15 +5,16 @@
 \subsection{Conjunto de imágenes de expresión facial}
 \label{sec:vision-datos}
 
-% PENDIENTE (auditoría M1): esta sección está en pasado para la versión final. Antes de entregar, comprobar que
-% la captura, los consentimientos y el video ya ocurrieron como se describe (hoy todavía no).
-El conjunto se construyó con capturas propias de la cámara web, tomadas con \texttt{capturar.py} a
-\VisionPersonas{} personas que firmaron un formulario de consentimiento (archivado fuera del repositorio). Cada
-persona tiene un identificador anónimo y posó cuatro expresiones: \emph{felicidad}, \emph{tristeza}, \emph{sorpresa} y
-\emph{neutral}. Se descartaron las otras emociones básicas porque, con unas trescientas imágenes, ocho clases dejarían
-menos de cuarenta ejemplos por clase, y el desprecio y el disgusto resultaron difíciles de posar. El total es de
-\VisionImagenes{} imágenes (Tabla~\ref{tab:vision-datos}); su procedencia, el etiquetado y la licencia se documentan en
-\texttt{entrenamiento\_vision/DATASET.md}.
+% Decisión del 2026-11-23: por ahora no se pueden capturar fotos de personas; el conjunto es KDEF. Si más adelante se
+% suman capturas propias, describirlas aquí (origen_datos de metricas.json dice cuál se usó).
+Como no fue posible fotografiar a personas para este trabajo, el conjunto se tomó de la base \emph{Karolinska Directed
+Emotional Faces} (KDEF)~\cite{Lundqvist1998}, de uso académico no comercial: \VisionPersonas{} actores fotografiados en
+dos sesiones con expresiones posadas. Se usaron cuatro expresiones, \emph{felicidad}, \emph{tristeza}, \emph{sorpresa} y
+\emph{neutral}, en las vistas de frente y de medio perfil; el perfil completo se descartó porque el detector de rostros
+de la aplicación casi no lo reconoce y la cámara web ve al usuario de frente. Cada actor recibe un identificador
+anónimo que reúne sus dos sesiones. El total es de \VisionImagenes{} imágenes (Tabla~\ref{tab:vision-datos}); la
+procedencia, el etiquetado y la licencia se documentan en \texttt{entrenamiento\_vision/DATASET.md}. Las imágenes no se
+redistribuyen.
 
 \begin{table}[t]
   \centering

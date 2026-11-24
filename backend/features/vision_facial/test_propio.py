@@ -176,6 +176,53 @@ def test_clasificador_valida_el_preproceso_aunque_no_pase_por_el_catalogo(monkey
         proveedores.ClasificadorPropio({"nombre": "mobilenet_v3", "clases": list(proveedores.CLASES_PROPIAS)})
 
 
+
+# ---------------------------------------------------------------- vistas (TTA)
+
+def test_vistas_por_defecto_solo_la_original():
+    lote = np.arange(2 * 3 * 2 * 3, dtype=np.float32).reshape(2, 3, 2, 3)
+    np.testing.assert_array_equal(rostros.vistas(lote, PREPROCESO_PRUEBA), lote)
+
+
+def test_vistas_con_espejo_concatena_la_original_y_la_reflejada_en_el_ancho():
+    lote = np.arange(2 * 3 * 2 * 3, dtype=np.float32).reshape(2, 3, 2, 3)
+    salida = rostros.vistas(lote, {**PREPROCESO_PRUEBA, "tta": ["original", "espejo"]})
+    assert salida.shape == (4, 3, 2, 3) and salida.flags["C_CONTIGUOUS"]
+    np.testing.assert_array_equal(salida[:2], lote)
+    np.testing.assert_array_equal(salida[2:], lote[:, :, :, ::-1])  # el ancho, no el alto ni los canales
+
+
+@pytest.mark.parametrize("tta", [[], ["rotada"], ["original", "original"], "espejo", None])
+def test_tta_no_soportada_es_error(tta):
+    from core.errores import ApiError
+    with pytest.raises(ApiError):
+        rostros.validar_preproceso({**PREPROCESO_PRUEBA, "tta": tta})
+
+
+def test_puntajes_promedian_las_probabilidades_de_la_imagen_y_su_espejo(monkeypatch, disco):  # noqa: F811
+    """Un modelo falso cuyos logits dependen del píxel izquierdo: la vista espejo cambia la predicción y el resultado es
+    el promedio de las dos probabilidades (no de los logits), una fila por imagen."""
+    disco("mobilenet_v3", 0.85, preproceso={**PREPROCESO_PRUEBA, "tamano": [2, 2], "tta": ["original", "espejo"]})
+
+    class Sesion:
+        def get_inputs(self):
+            return [type("Entrada", (), {"name": "entrada"})()]
+
+        def run(self, _salidas, entradas):
+            izquierda = entradas["entrada"][:, 0, 0, 0]
+            return [np.stack([izquierda * 4, -izquierda * 4, np.zeros_like(izquierda), np.zeros_like(izquierda)], 1)]
+
+    monkeypatch.setattr(proveedores, "_sesion", lambda ruta: Sesion())
+    clasificador = proveedores.ClasificadorPropio({"nombre": "mobilenet_v3", "clases": list(proveedores.CLASES_PROPIAS)})
+    imagen = Image.new("RGB", (2, 2), (0, 0, 0))
+    imagen.putpixel((0, 0), (255, 0, 0))
+    imagen.putpixel((0, 1), (255, 0, 0))
+    puntajes = clasificador.puntajes([imagen, Image.new("RGB", (2, 2), (255, 0, 0))])
+    vista = proveedores.softmax(np.array([[4.0, -4.0, 0.0, 0.0], [-4.0, 4.0, 0.0, 0.0]]))
+    assert list(puntajes[0].values()) == pytest.approx(vista.mean(axis=0).tolist(), abs=1e-6)
+    assert list(puntajes[1].values()) == pytest.approx(vista[0].tolist(), abs=1e-6)  # roja entera: el espejo no cambia
+
+
 def test_yunet_real_encuentra_el_rostro_de_la_muestra():
     imagen = rostros.abrir((MUESTRAS / "rostro.jpg").read_bytes())
     [rostro] = rostros.detectar(imagen)

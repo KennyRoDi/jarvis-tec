@@ -24,7 +24,17 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   V-04 comparación (`comparar.py`: justicia, McNemar, errores), V-05 inferencia (`rostros.py`: YuNet MIT versionado; ONNX
   Runtime en CPU; Pillow 13.0.0 en los dos `requirements.txt`, otra versión cambia el redimensionado), V-06 video
   (`video.py`, `medir_video.py` → `entrenamiento_vision/latencia.json`).
-  **Falta, con datos propios:** las capturas reales; recortarlas (`recortar.py`, con el código de la app en `vision_facial/recorte.py`: el entrenamiento
+  **Datos de terceros (2026-11-23):** por ahora no se pueden capturar fotos de personas; las imágenes son **KDEF** (70 actores,
+  pedirlo en kdef.se, no se redistribuye). `importar_kdef.py` lo copia a `datos/crudos/kdef_<sexo><número>/` con **las dos
+  sesiones del actor en la misma persona** (si no, hay fuga) y lo registra en `personas.csv` sin permisos; `train.py` guarda
+  `origen_datos` en `metricas.json`. Rama `feature/vision-kdef`.
+  **Robustez (2026-11-23):** aumento fuerte (espejo, desplazamiento, rotación, escala, perspectiva, luz, gris, desenfoque,
+  oclusión), **TTA** imagen + espejo en el entrenamiento y en la app (`tta` en `preproceso.json`, `rostros.vistas`; sin la
+  clave = solo la original) y `robustez` en `metricas.json` (13 versiones fijas de la prueba con su consistencia).
+  **Modelos KDEF exportados (2026-11-23, Colab T4):** EfficientNet-B0 (val 0.950, prueba F1 0.937) es el predeterminado;
+  MobileNetV3-L val 0.909, prueba 0.942. Cifras en `entrenamiento_vision/SPEC.md`. Publicados en el Release
+  `modelos-etapa2-v1` (`python herramientas/descargar_modelos.py --solo vision_facial`). Falta `--por-persona`, semillas y el video.
+  **Falta, con KDEF (o datos propios):** importarlo; recortarlas (`recortar.py`, con el código de la app en `vision_facial/recorte.py`: el entrenamiento
   usa solo los recortes); entrenar, exportar y comparar; grabar el
   video propio y medirlo en el equipo de la demo. **V-07 paneles** en `main` (PR #43; `frontend/src/paneles/PanelImagen*` y
   `PanelVideo*`); falta probar la grabación y la pestaña En vivo con una cámara física. **V-09** en `main` (PR #44):

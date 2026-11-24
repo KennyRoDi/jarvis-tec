@@ -80,10 +80,11 @@ def diferencia_maxima(modelo: torch.nn.Module, ruta: Path, tamano: int, lotes=(1
     return peor
 
 
-def latencia_onnx(ruta: Path, tamano: int, repeticiones: int = 50) -> float:
-    """Mediana de ms por imagen (lote de 1) con ONNX Runtime en CPU, tras 5 de calentamiento."""
+def latencia_onnx(ruta: Path, tamano: int, repeticiones: int = 50, vistas: int = 1) -> float:
+    """Mediana de ms por imagen con ONNX Runtime en CPU, tras 5 de calentamiento. El lote es de `vistas` (2 con TTA: la
+    imagen y su espejo en una sola llamada, como `ClasificadorPropio.puntajes`)."""
     onnx = sesion(ruta)
-    entrada = np.random.default_rng(0).standard_normal((1, 3, tamano, tamano)).astype(np.float32)
+    entrada = np.random.default_rng(0).standard_normal((vistas, 3, tamano, tamano)).astype(np.float32)
     tiempos = []
     for repeticion in range(repeticiones + 5):
         inicio = time.perf_counter()
@@ -93,10 +94,17 @@ def latencia_onnx(ruta: Path, tamano: int, repeticiones: int = 50) -> float:
     return round(statistics.median(tiempos), 2)
 
 
-def preproceso(tamano: int) -> dict:
+def vistas(config: dict) -> list[str]:
+    """Las versiones de cada imagen que promedia la app (`rostros.VISTAS`): las del entrenamiento (`Config.tta`). Un
+    `metricas.json` anterior a la TTA no trae `tta` y se predijo sin ella."""
+    return ["original", "espejo"] if config.get("tta") else ["original"]
+
+
+def preproceso(tamano: int, tta: list[str] | None = None) -> dict:
     """Lo mismo que `train.transformaciones(entrenamiento=False)`: RGB, redimensión bilineal a `tamano`, [0, 1], normalizar."""
     return {"tamano": [tamano, tamano], "media": list(modelos.MEDIA), "desviacion": list(modelos.DESVIACION),
-            "interpolacion": "bilineal", "canales": "RGB", "escala": 1 / 255, "recorte_margen": RECORTE_MARGEN}
+            "interpolacion": "bilineal", "canales": "RGB", "escala": 1 / 255, "recorte_margen": RECORTE_MARGEN,
+            "tta": list(tta or ["original"])}
 
 
 def huella_entrenamiento(resumen: dict) -> str | None:
@@ -133,7 +141,7 @@ def metricas_app(resumen: dict, ms_por_imagen: float, diferencia: float, manifie
         "manifiesto_sha256": manifiesto,
         "onnx": {"opset": OPSET, "diferencia_maxima_torch": diferencia, "tolerancia": TOLERANCIA},
     }
-    for clave in ("validacion_por_persona", "advertencia"):
+    for clave in ("validacion_por_persona", "advertencia", "origen_datos", "robustez"):
         if clave in resumen:
             salida[clave] = resumen[clave]
     return salida
@@ -151,10 +159,12 @@ def exportar(origen: Path, destino: Path) -> dict:
         diferencia = diferencia_maxima(modelo, ruta, tamano)
         if not diferencia <= TOLERANCIA:
             raise ValueError(f"ONNX difiere de PyTorch en {diferencia:.2e} (> {TOLERANCIA:.0e}); no se exporta.")
-        salida = metricas_app(resumen, latencia_onnx(ruta, tamano), round(diferencia, 8), huella_entrenamiento(resumen))
+        tta = vistas(resumen["config"])
+        salida = metricas_app(resumen, latencia_onnx(ruta, tamano, vistas=len(tta)), round(diferencia, 8),
+                              huella_entrenamiento(resumen))
         destino.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ruta, destino / "modelo.onnx")
-    escribir = {"clases.json": list(datos.CLASES), "preproceso.json": preproceso(tamano), "metricas.json": salida}
+    escribir = {"clases.json": list(datos.CLASES), "preproceso.json": preproceso(tamano, tta), "metricas.json": salida}
     for nombre, contenido in escribir.items():
         (destino / nombre).write_text(json.dumps(contenido, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return salida

@@ -157,6 +157,13 @@ def test_experimento_y_guardar(propio, config, tmp_path):
     assert resumen["arquitectura"] == "MobileNetV3-Large"
     assert resumen["ms_por_imagen_torch"] > 0
     assert "advertencia" not in resumen
+    robustez = resumen["robustez"]
+    assert set(robustez["variantes"]) == set(train.VARIANTES)
+    original = robustez["variantes"]["original"]
+    assert (original["accuracy"], original["f1_macro"], original["consistencia"]) == (
+        resumen["prueba"]["accuracy"], resumen["prueba"]["f1_macro"], 1.0)
+    assert 0 <= robustez["consistencia_todas"] <= min(valor["consistencia"] for valor in robustez["variantes"].values())
+    assert robustez["f1_macro_peor"] == min(valor["f1_macro"] for valor in robustez["variantes"].values())
     train.guardar(resultado, tmp_path / "salida")
     assert {ruta.name for ruta in (tmp_path / "salida").iterdir()} == {
         "modelo.pt", "metricas.json", "curvas.png", "matriz_confusion.png"}
@@ -268,3 +275,46 @@ def test_semillas_piden_algoritmos_deterministas(monkeypatch):
     assert torch.are_deterministic_algorithms_enabled() and torch.is_deterministic_algorithms_warn_only_enabled()
     assert train.os.environ["CUBLAS_WORKSPACE_CONFIG"] == ":4096:8"
     torch.use_deterministic_algorithms(False)
+
+
+# ---------------------------------------------------------------- robustez (aumento, TTA y variantes)
+
+def test_aumento_del_entrenamiento_es_variado_y_la_evaluacion_no_aumenta():
+    from torchvision import transforms as T
+    del_entrenamiento = {type(paso) for paso in train.transformaciones(32, entrenamiento=True).transforms}
+    assert {T.RandomResizedCrop, T.RandomHorizontalFlip, T.RandomAffine, T.RandomPerspective, T.ColorJitter,
+            T.RandomGrayscale, T.RandomApply, T.RandomErasing} <= del_entrenamiento
+    de_evaluacion = {type(paso) for paso in train.transformaciones(32, entrenamiento=False).transforms}
+    assert de_evaluacion == {T.Resize, T.ToTensor, T.Normalize}
+
+
+def test_tta_promedia_la_imagen_y_su_espejo_y_es_invariante_al_espejo():
+    torch.manual_seed(0)  # lineal: la MobileNet sin preentrenar da casi la misma salida con o sin espejo
+    modelo = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(3 * 32 * 32, len(datos.CLASES))).eval()
+    entrada = torch.randn(3, 3, 32, 32, generator=torch.Generator().manual_seed(1))
+    espejo = torch.flip(entrada, dims=[3])
+    with torch.no_grad():
+        con, sin = train.probabilidades(modelo, entrada, True), train.probabilidades(modelo, entrada, False)
+        esperado = (sin + train.probabilidades(modelo, espejo, False)) / 2
+        torch.testing.assert_close(con, esperado)
+        assert not torch.allclose(con, sin)
+        torch.testing.assert_close(train.probabilidades(modelo, espejo, True), con, atol=1e-6, rtol=0)
+
+
+def test_cada_variante_altera_la_imagen_salvo_la_original():
+    pixeles = np.random.default_rng(3).integers(0, 256, (30, 40, 3)).astype("uint8")
+    base = Image.fromarray(pixeles)
+    for nombre, variante in train.VARIANTES.items():
+        resultado = variante(base)
+        assert resultado.mode == "RGB", nombre
+        if nombre == "original":
+            assert resultado is base
+        else:
+            assert resultado.size != base.size or not np.array_equal(np.asarray(resultado), pixeles), nombre
+
+
+def test_la_variante_se_aplica_antes_del_preprocesamiento(propio, config):
+    prueba = [muestra for muestra in propio if muestra.particion == "prueba"][:2]
+    original = next(iter(train.cargador(prueba, config, entrenamiento=False)))[0]
+    espejo = next(iter(train.cargador(prueba, config, entrenamiento=False, variante="espejo")))[0]
+    torch.testing.assert_close(espejo, torch.flip(original, dims=[3]), atol=1e-5, rtol=0)

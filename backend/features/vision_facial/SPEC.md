@@ -78,6 +78,9 @@ Contrato v0.2 (`specs/api_rest_spec.md` §1.3, §1.4 y §5). Plan y tareas: `spe
   - Recorte con `recorte_margen` de `preproceso.json` (el mismo de `gemini.recortar`). Preprocesamiento idéntico a la
     transformación de evaluación de `train.py` (diferencia ≤ 7e-7) con **la misma versión de Pillow** en los dos entornos.
   - ONNX Runtime en CPU; una sesión por archivo (se recarga si cambia su fecha). Softmax en float64: los puntajes suman 1.
+  - **TTA** (`tta` de `preproceso.json`, por defecto `["original"]`): con `["original", "espejo"]` cada imagen se clasifica
+    tal cual y reflejada en un solo lote (`rostros.vistas`) y se promedian las probabilidades, igual que
+    `train.probabilidades`. Otra vista o una lista vacía o repetida → 500.
   - `preproceso.json` con canales o interpolación desconocidos, ONNX dañado o `clases.json` distinto de la salida → 500.
   - **Video (V-06)** en `video.py`: el contenido va a un archivo temporal (se borra siempre) y `cv2.VideoCapture` lo lee
     en orden; se procesa uno de cada `cada_n`. `t_seg` sale de la marca de cada cuadro; `frames_total` se cuenta leyendo;

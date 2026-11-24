@@ -28,6 +28,7 @@ backend/features/*/modelos/**/*.onnx.data
 backend/features/asistente_voz/modelos/
 entrenamiento_vision/datos/crudos/
 entrenamiento_vision/datos/recortes/
+entrenamiento_vision/datos/terceros/
 entrenamiento_voz/datos/crudos/
 entrenamiento_*/salidas/
 entrenamiento_vision/datos/desarrollo/
@@ -41,3 +42,5 @@ backend/features/vision_facial/modelos/*_desarrollo/
 *.mp4
 *.webm
 *.mov
+# KDEF (licencia: no se redistribuye) por si se descarga fuera de datos/terceros/
+KDEF_and_AKDEF*.zip

@@ -1,0 +1,228 @@
+{
+  "arquitectura": "EfficientNet-B0",
+  "fuente": "propio",
+  "accuracy": 0.9372,
+  "f1_macro": 0.9368,
+  "ms_por_imagen": 16.61,
+  "ms_por_imagen_equipo": "ONNX Runtime CPU, x86_64, Linux",
+  "por_clase": {
+    "felicidad": {
+      "precision": 0.9677,
+      "recall": 1.0,
+      "f1": 0.9836,
+      "soporte": 60
+    },
+    "tristeza": {
+      "precision": 0.8507,
+      "recall": 0.95,
+      "f1": 0.8976,
+      "soporte": 60
+    },
+    "sorpresa": {
+      "precision": 0.9831,
+      "recall": 0.9831,
+      "f1": 0.9831,
+      "soporte": 59
+    },
+    "neutral": {
+      "precision": 0.9608,
+      "recall": 0.8167,
+      "f1": 0.8829,
+      "soporte": 60
+    }
+  },
+  "matriz_confusion": [
+    [
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      57,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      58,
+      0
+    ],
+    [
+      0,
+      10,
+      1,
+      49
+    ]
+  ],
+  "orden_clases": [
+    "felicidad",
+    "tristeza",
+    "sorpresa",
+    "neutral"
+  ],
+  "validacion": {
+    "accuracy": 0.9506,
+    "f1_macro": 0.9503,
+    "por_clase": {
+      "felicidad": {
+        "precision": 0.9846,
+        "recall": 0.9697,
+        "f1": 0.9771,
+        "soporte": 66
+      },
+      "tristeza": {
+        "precision": 0.9014,
+        "recall": 0.9697,
+        "f1": 0.9343,
+        "soporte": 66
+      },
+      "sorpresa": {
+        "precision": 0.942,
+        "recall": 0.9848,
+        "f1": 0.963,
+        "soporte": 66
+      },
+      "neutral": {
+        "precision": 0.9828,
+        "recall": 0.8769,
+        "f1": 0.9268,
+        "soporte": 65
+      }
+    },
+    "matriz_confusion": [
+      [
+        64,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        64,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        65,
+        0
+      ],
+      [
+        0,
+        6,
+        2,
+        57
+      ]
+    ],
+    "orden_clases": [
+      "felicidad",
+      "tristeza",
+      "sorpresa",
+      "neutral"
+    ]
+  },
+  "semilla": 42,
+  "config": {
+    "arquitectura": "efficientnet_b0",
+    "tamano": 224,
+    "lote": 32,
+    "epocas_cabeza": 3,
+    "epocas_ajuste": 6,
+    "lr_cabeza": 0.001,
+    "lr_ajuste": 0.0001,
+    "bloques_ajuste": 3,
+    "paciencia": 3,
+    "semilla": 42,
+    "preentrenado": true,
+    "dispositivo": "cuda",
+    "trabajadores": 0,
+    "tta": true
+  },
+  "imagenes": {
+    "entrenamiento": 1174,
+    "validacion": 263,
+    "prueba": 239
+  },
+  "manifiesto_sha256": "c0473c4625f6",
+  "onnx": {
+    "opset": 18,
+    "diferencia_maxima_torch": 1.4e-06,
+    "tolerancia": 0.0001
+  },
+  "origen_datos": "kdef",
+  "robustez": {
+    "variantes": {
+      "original": {
+        "accuracy": 0.9372,
+        "f1_macro": 0.9368,
+        "consistencia": 1.0
+      },
+      "espejo": {
+        "accuracy": 0.9372,
+        "f1_macro": 0.9368,
+        "consistencia": 1.0
+      },
+      "desplazada": {
+        "accuracy": 0.9456,
+        "f1_macro": 0.946,
+        "consistencia": 0.9414
+      },
+      "rotada_+15": {
+        "accuracy": 0.9456,
+        "f1_macro": 0.9461,
+        "consistencia": 0.9414
+      },
+      "rotada_-15": {
+        "accuracy": 0.9623,
+        "f1_macro": 0.9628,
+        "consistencia": 0.9331
+      },
+      "acercada": {
+        "accuracy": 0.9623,
+        "f1_macro": 0.9626,
+        "consistencia": 0.9498
+      },
+      "alejada": {
+        "accuracy": 0.9582,
+        "f1_macro": 0.9585,
+        "consistencia": 0.9582
+      },
+      "oscura": {
+        "accuracy": 0.9289,
+        "f1_macro": 0.9278,
+        "consistencia": 0.9498
+      },
+      "clara": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9406,
+        "consistencia": 0.9582
+      },
+      "bajo_contraste": {
+        "accuracy": 0.9414,
+        "f1_macro": 0.9413,
+        "consistencia": 0.9707
+      },
+      "borrosa": {
+        "accuracy": 0.9289,
+        "f1_macro": 0.9269,
+        "consistencia": 0.9623
+      },
+      "gris": {
+        "accuracy": 0.9247,
+        "f1_macro": 0.9243,
+        "consistencia": 0.9247
+      },
+      "espejo_desplazada_rotada": {
+        "accuracy": 0.954,
+        "f1_macro": 0.9549,
+        "consistencia": 0.9456
+      }
+    },
+    "consistencia_todas": 0.8577,
+    "f1_macro_peor": 0.9243
+  }
+}

@@ -275,14 +275,15 @@ class ClasificadorPropio:
         rostros.validar_preproceso(self.preproceso)
 
     def puntajes(self, imagenes: list) -> list[dict[str, float]]:
-        """Probabilidades de cada imagen (ya recortada) en el orden de `clases.json`."""
+        """Probabilidades de cada imagen (ya recortada) en el orden de `clases.json`. Con `tta` en preproceso.json, el
+        promedio de las probabilidades de sus vistas (la imagen y su espejo), en una sola llamada al modelo."""
         sesion = _sesion(self.carpeta / "modelo.onnx")
-        entrada = rostros.preprocesar(imagenes, self.preproceso)
+        entrada = rostros.vistas(rostros.preprocesar(imagenes, self.preproceso), self.preproceso)
         logits = sesion.run(None, {sesion.get_inputs()[0].name: entrada})[0]
-        if logits.shape != (len(imagenes), len(self.clases)):
+        if logits.shape != (len(entrada), len(self.clases)):
             raise ApiError(500, "ERROR_INTERNO", f"El modelo '{self.nombre}' devolvió {logits.shape[1:]} salidas "
                            f"y clases.json tiene {len(self.clases)} clases.")
-        probabilidades = softmax(logits.astype(np.float64))
+        probabilidades = softmax(logits.astype(np.float64)).reshape(-1, len(imagenes), len(self.clases)).mean(axis=0)
         return [{clase: float(fila[indice]) for indice, clase in enumerate(self.clases)} for fila in probabilidades]
 
     def _clasificar_imagen(self, imagen, recortar_rostro: bool) -> dict:

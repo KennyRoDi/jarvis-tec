@@ -27,7 +27,7 @@ Leyenda: Listo · En curso · Pendiente · Por definir (requiere decisión del p
 
 | Requisito | Cómo se cumple | Dónde | Estado |
 |---|---|---|---|
-| ≥ 200 imágenes etiquetadas, ≥ 2 clases | ~300 imágenes propias en 4 clases, capturadas con consentimiento | `entrenamiento_vision/` ([SPEC](../../entrenamiento_vision/SPEC.md)) | Pendiente |
+| ≥ 200 imágenes etiquetadas, ≥ 2 clases | KDEF (70 actores, ≈ 1680 imágenes en 4 clases; decisión del 2026-11-23: por ahora no se pueden capturar fotos de personas). Las capturas propias se pueden sumar después | `entrenamiento_vision/` ([SPEC](../../entrenamiento_vision/SPEC.md)) | Pendiente |
 | Partición entrenamiento / validación / prueba sin fuga | Partición **por persona** (no por archivo), deduplicación por hash, prueba automática | `entrenamiento_vision/` | Pendiente |
 | ≥ 100 audios con transcripción | ≥ 100 WAV propios de comandos de Jarvis en es-CR | `entrenamiento_voz/` ([SPEC](../../entrenamiento_voz/SPEC.md)) | Pendiente |
 | Muestreo y formato uniformes, transcripciones normalizadas, partición | WAV mono 16 kHz; minúsculas sin puntuación; validación con frases (y, si se puede, hablantes) fuera del entrenamiento | `entrenamiento_voz/` | Pendiente |

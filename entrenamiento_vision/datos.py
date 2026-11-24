@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import importar_kdef
 import particionar
 import recortar
 
@@ -93,6 +94,14 @@ def desde_fer2013(raiz: Path = FER2013, por_clase: int | None = 500, por_clase_p
         azar.shuffle(prueba)
         muestras += [Muestra(ruta, clase, "prueba") for ruta in (prueba[:por_clase_prueba] if por_clase_prueba else prueba)]
     return muestras
+
+
+def origen(muestras: list[Muestra]) -> str:
+    """De dónde salen las imágenes del manifiesto: `kdef` (actores importados con `importar_kdef.py`), `capturas propias`
+    o `kdef + capturas propias`. Va a `metricas.json` para que el paper no presente a KDEF como datos propios."""
+    partes = {"kdef" if (muestra.persona or "").startswith(importar_kdef.PREFIJO) else "capturas propias"
+              for muestra in muestras}
+    return " + ".join(sorted(partes))
 
 
 def por_particion(muestras: list[Muestra]) -> dict[str, list[Muestra]]:

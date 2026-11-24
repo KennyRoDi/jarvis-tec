@@ -25,6 +25,54 @@
       "nombre_release": "asistente_voz--modelos--ctc--vocabulario.json",
       "bytes": 142,
       "sha256": "5bc54869e6a8f29191440752f64f0b9e49ddc4c26a31bc48eb2a430ff847c28f"
+    },
+    {
+      "ruta": "vision_facial/modelos/efficientnet_b0/clases.json",
+      "nombre_release": "vision_facial--modelos--efficientnet_b0--clases.json",
+      "bytes": 59,
+      "sha256": "cb8be3dfc633cdcf452127b70c179baedd0b1e8c2bde55e0b8ec6acd105386fb"
+    },
+    {
+      "ruta": "vision_facial/modelos/efficientnet_b0/metricas.json",
+      "nombre_release": "vision_facial--modelos--efficientnet_b0--metricas.json",
+      "bytes": 4206,
+      "sha256": "086bfd7e2c446c4fb4c1368cac2353c775877959cd2f97b54d0fe0fe01dabdb7"
+    },
+    {
+      "ruta": "vision_facial/modelos/efficientnet_b0/modelo.onnx",
+      "nombre_release": "vision_facial--modelos--efficientnet_b0--modelo.onnx",
+      "bytes": 16717739,
+      "sha256": "83f796e64e18ebb6d65600602cb283f3180cbc73f15662c4d20d9945acac3444"
+    },
+    {
+      "ruta": "vision_facial/modelos/efficientnet_b0/preproceso.json",
+      "nombre_release": "vision_facial--modelos--efficientnet_b0--preproceso.json",
+      "bytes": 299,
+      "sha256": "6e7ee6ef4be60497709b695472b288c716a6729fbe28496558de0d2233f8f5b6"
+    },
+    {
+      "ruta": "vision_facial/modelos/mobilenet_v3/clases.json",
+      "nombre_release": "vision_facial--modelos--mobilenet_v3--clases.json",
+      "bytes": 59,
+      "sha256": "cb8be3dfc633cdcf452127b70c179baedd0b1e8c2bde55e0b8ec6acd105386fb"
+    },
+    {
+      "ruta": "vision_facial/modelos/mobilenet_v3/metricas.json",
+      "nombre_release": "vision_facial--modelos--mobilenet_v3--metricas.json",
+      "bytes": 4201,
+      "sha256": "ddf3f10bd88d804ddc15da018b7a9b3f32557db51244e47bc385bc7991d92775"
+    },
+    {
+      "ruta": "vision_facial/modelos/mobilenet_v3/modelo.onnx",
+      "nombre_release": "vision_facial--modelos--mobilenet_v3--modelo.onnx",
+      "bytes": 17188253,
+      "sha256": "1f9a857375dd13c0d163d59fd100d3461f56a93cb8efccb49a37d210315130d0"
+    },
+    {
+      "ruta": "vision_facial/modelos/mobilenet_v3/preproceso.json",
+      "nombre_release": "vision_facial--modelos--mobilenet_v3--preproceso.json",
+      "bytes": 299,
+      "sha256": "6e7ee6ef4be60497709b695472b288c716a6729fbe28496558de0d2233f8f5b6"
     }
   ]
 }

@@ -228,17 +228,23 @@ with Image.open(MUESTRAS[0][0]) as ejemplo:
     print("Tamaño y modo de una imagen:", ejemplo.size, ejemplo.mode)""")
 c.md("""Las imágenes de FER-2013 son pequeñas y en gris; las redes preentrenadas esperan 224x224 en color, así que se convierten a RGB (repitiendo el canal) y se escalan. Se normalizan con la media y la desviación de ImageNet, las mismas con las que se entrenaron los pesos.
 
-**Aumento de datos** (solo en entrenamiento): recorte aleatorio entre 80 y 100 % del área, espejo horizontal (una expresión no cambia al reflejarla), rotación de hasta 10 grados y cambios de brillo, contraste y saturación (la iluminación de una webcam varía).""")
+**Aumento de datos** (solo en entrenamiento), para que la emoción se reconozca en cualquier versión de la imagen: recorte aleatorio entre 70 y 100 % del área (rostro más cerca o más lejos), espejo horizontal (una expresión no cambia al reflejarla), desplazamiento de hasta 10 %, rotación de hasta 15 grados, inclinación y perspectiva leves (cabeza girada), cambios de brillo, contraste, saturación y tono, a veces en gris o desenfocada (la webcam varía) y, a veces, un trozo pequeño tapado (mano o lentes). Los rangos son moderados: más fuertes cortarían la boca o las cejas.
+
+**Predicción con vistas (TTA):** al evaluar, cada imagen se clasifica dos veces, tal cual y reflejada, y se promedian las probabilidades. La aplicación hace lo mismo (`tta` en `preproceso.json`).""")
 c.code("""# Transformaciones y conjuntos de datos
 MEDIA, DESVIACION = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 def transformaciones(entrenamiento):
     if entrenamiento:
-        pasos = [T.RandomResizedCrop(TAMANO, scale=(0.8, 1.0), ratio=(0.9, 1.1)), T.RandomHorizontalFlip(),
-                 T.RandomRotation(10), T.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2)]
+        pasos = [T.RandomResizedCrop(TAMANO, scale=(0.7, 1.0), ratio=(0.85, 1.15)), T.RandomHorizontalFlip(),
+                 T.RandomAffine(degrees=15, translate=(0.1, 0.1), scale=(0.9, 1.1), shear=5),
+                 T.RandomPerspective(distortion_scale=0.15, p=0.2),
+                 T.ColorJitter(brightness=0.4, contrast=0.4, saturation=0.3, hue=0.03), T.RandomGrayscale(0.1),
+                 T.RandomApply([T.GaussianBlur(5, sigma=(0.1, 1.5))], p=0.2)]
+        finales = [T.RandomErasing(p=0.25, scale=(0.02, 0.1), value=0)]
     else:
-        pasos = [T.Resize((TAMANO, TAMANO))]
-    return T.Compose([*pasos, T.ToTensor(), T.Normalize(MEDIA, DESVIACION)])
+        pasos, finales = [T.Resize((TAMANO, TAMANO))], []
+    return T.Compose([*pasos, T.ToTensor(), T.Normalize(MEDIA, DESVIACION), *finales])
 
 class Conjunto(Dataset):
     def __init__(self, muestras, entrenamiento):
@@ -305,7 +311,9 @@ def predecir(modelo, muestras):
     reales, predichas = [], []
     with torch.no_grad():
         for imagenes, etiquetas in cargador(muestras, entrenamiento=False):
-            predichas.append(modelo(imagenes.to(DISPOSITIVO)).argmax(1).cpu().numpy())
+            imagenes = imagenes.to(DISPOSITIVO)
+            probabilidades = (modelo(imagenes).softmax(1) + modelo(torch.flip(imagenes, dims=[3])).softmax(1)) / 2  # TTA
+            predichas.append(probabilidades.argmax(1).cpu().numpy())
             reales.append(etiquetas.numpy())
     return np.concatenate(reales), np.concatenate(predichas)
 
@@ -401,10 +409,10 @@ for eje, (arquitectura, resultado) in zip(np.atleast_1d(ejes), RESULTADOS.items(
             eje.text(j, i, matriz[i, j], ha="center", va="center", fontsize=9)
 plt.tight_layout()
 plt.show()""")
-c.code("""# Tiempo de inferencia por imagen (lote de 1, mediana de 30 repeticiones tras 5 de calentamiento)
+c.code("""# Tiempo de inferencia por imagen (lote de 2: la imagen y su espejo; mediana de 30 repeticiones tras 5 de calentamiento)
 def medir_latencia(modelo, repeticiones=30):
     modelo.eval()
-    entrada = torch.randn(1, 3, TAMANO, TAMANO, device=DISPOSITIVO)
+    entrada = torch.randn(2, 3, TAMANO, TAMANO, device=DISPOSITIVO)
     tiempos = []
     with torch.no_grad():
         for i in range(repeticiones + 5):
