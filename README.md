@@ -73,7 +73,7 @@ pip install -r requirements.txt
 #    Mientras el repositorio sea privado: gh auth login (una vez) o $env:GITHUB_TOKEN
 python herramientas\descargar_modelos.py
 
-# 3. Configuración: copiar la plantilla; ya trae PROVEEDOR_VOZ=propio
+# 3. Configuración: copiar la plantilla; ya trae PROVEEDOR_VOZ=propio y PROVEEDOR_VISION=propio
 Copy-Item backend\.env.example backend\.env
 
 # 4. Interfaz

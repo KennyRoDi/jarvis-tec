@@ -125,8 +125,8 @@ los mocks del contrato).
   - un WAV del conjunto de validación se transcribió y, al enviarlo, el asistente ejecutó el modelo de bitcoin;
   - un MP3 se rechazó con su mensaje;
   - la vista se comprobó también a 960×600, el tamaño mínimo;
-  - **queda pendiente probar la grabación con el micrófono en la ventana de Windows**, porque el navegador de
-    desarrollo bloquea el micrófono.
+  - la grabación con el micrófono en la ventana de Windows funcionó (2026-11-24, confirmado por Dev 2): el registro
+    del servidor muestra las transcripciones y los comandos enviados desde la ventana.
 
 ## 1. Arquitectura y estructura de `src/`
 

@@ -66,11 +66,11 @@
 \end{frame}
 
 % ------------------------------------------------------------------ visión (≈ 4 min)
-\begin{frame}{Visión: datos propios y partición por persona}
+\begin{frame}{Visión: datos (KDEF) y partición por persona}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{itemize}
-        \item \VisionImagenes{} imágenes de \VisionPersonas{} personas, con consentimiento firmado.
+        \item \VisionImagenes{} imágenes de \VisionPersonas{} actores de KDEF~\cite{Lundqvist1998} (uso académico; no se redistribuyen).
         \item 4 expresiones posadas: felicidad, tristeza, sorpresa y neutral.
         \item La partición asigna \textbf{personas}, no fotos: nadie está en dos particiones (prueba en la CI).
         \item Deduplicación por SHA-256.
@@ -136,9 +136,8 @@
   \vspace{4mm}
   \begin{itemize}
     \item McNemar exacto~\cite{McNemar1947}: $p = \VisionMcNemarP{}$ (\VisionMcNemarSoloA{} contra \VisionMcNemarSoloB{}
-          imágenes en que solo acierta uno de los dos).
-    \item Dejando fuera una persona, el F1 macro va de \VisionPersonaMinA{} a \VisionPersonaMaxA{} (MobileNetV3-L) y de
-          \VisionPersonaMinB{} a \VisionPersonaMaxB{} (EfficientNet-B0).
+          imágenes en que solo acierta uno de los dos): \textbf{no hay diferencia demostrable}.
+    \item La prueba son personas que no se vieron al entrenar.
   \end{itemize}
 \end{frame}
 
@@ -149,17 +148,17 @@
   \figuravision{vision_errores.png}{0.34\textwidth}
 
   \vspace{3mm}
-  \pendiente{par más confundido y causa observada (iluminación, pose, expresión ambigua)}
+  Felicidad y sorpresa casi no fallan. El error típico es \emph{neutral} $\rightarrow$ \emph{tristeza}
+  (10 de 60 en EfficientNet-B0, 5 en MobileNetV3-L): una cara relajada se parece a una triste leve.
 \end{frame}
 
-\begin{frame}{Visión: latencia y video en el equipo de la demostración}
-  \centering\footnotesize
-  \input{../generado/vision_tabla_latencia}
-  \vspace{4mm}
+\begin{frame}{Visión: latencia}
   \begin{itemize}
-    \item Medido en \VisionEquipo{}, CPU, ONNX Runtime~\cite{ONNXRuntime}; requisito: $\geq 5$ FPS.
-    \item Video propio de una persona fuera del entrenamiento: \VisionFPSA{} FPS (MobileNetV3-L) y \VisionFPSB{} FPS
-          (EfficientNet-B0), incluida la detección del rostro.
+    \item Clasificador en CPU con ONNX Runtime~\cite{ONNXRuntime}: \VisionMsOnnxA{}\,ms (MobileNetV3-L) y
+          \VisionMsOnnxB{}\,ms (EfficientNet-B0) por imagen, medido donde se exportó.
+    \item En la app, la cámara en vivo y el video cuadro a cuadro usan la misma cadena (YuNet + ONNX); el panel de
+          Métricas muestra la latencia medida en el equipo.
+    \item \textbf{Limitación:} no se grabó un video propio, así que los $\geq 5$ FPS en video no se reportan.
   \end{itemize}
 \end{frame}
 
@@ -212,11 +211,11 @@
 % ------------------------------------------------------------------ cierre (≈ 1 min)
 \begin{frame}{Conclusiones y limitaciones de la parte de visión}
   \begin{itemize}
-    \item \pendiente{modelo elegido para la demostración y por qué (diferencia significativa o latencia)}
-    \item Pocas personas: la cifra de una sola partición no es la típica; por eso se reporta el rango por persona.
-    \item Expresiones \emph{posadas}, en pocas condiciones de luz: no se espera el mismo rendimiento con
-          expresiones espontáneas.
-    \item El video y las fotos son datos personales: no se publican.
+    \item Demo con EfficientNet-B0 (mayor F1 de validación, regla fijada antes); MobileNetV3-L es igual de bueno
+          ($p = \VisionMcNemarP{}$) y unas 2.5 veces más rápido.
+    \item Una sola partición: no se calculó la variación por persona.
+    \item Expresiones \emph{posadas}, con luz de estudio: con una cámara web y expresiones espontáneas se espera menos.
+    \item Sin video propio: el rendimiento en video no se midió.
   \end{itemize}
 \end{frame}
 

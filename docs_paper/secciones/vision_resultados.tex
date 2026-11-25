@@ -1,8 +1,8 @@
 % Sección de resultados de visión (V-09, Dev 1). Se incluye desde main.tex con \input{secciones/vision_resultados}.
 % Tablas y cifras: entrenamiento_vision/paper.py (docs_paper/generado/). Figuras: docs_paper/figuras/, copiadas por el
 % mismo guion; si faltan se muestra un recuadro "pendiente".
-% PENDIENTE al tener los datos propios: redactar la interpretación (párrafos marcados con \pendiente{}) según las cifras
-% reales. No afirmar que un modelo es mejor si McNemar no es significativo.
+% Interpretación redactada con las cifras de KDEF (2026-11-24, Dev 2). Si se regeneran las cifras, revisar que el texto
+% siga siendo cierto. No afirmar que un modelo es mejor si McNemar no es significativo.
 
 \providecommand{\figuravision}[2]{\IfFileExists{figuras/#1}{\includegraphics[width=#2]{figuras/#1}}%
   {\fbox{\parbox[c][3cm][c]{#2}{\centering\footnotesize Figura pendiente:\\\texttt{\detokenize{#1}}}}}}
@@ -15,8 +15,11 @@ que no participaron en el entrenamiento. MobileNetV3-L obtuvo un F1 macro de \Vi
 \VisionAccuracyA{}) y EfficientNet-B0, de \VisionFUnoMacroB{} (accuracy \VisionAccuracyB{}); en validación, los
 valores fueron \VisionFUnoValidacionA{} y \VisionFUnoValidacionB{}. Los modelos discrepan en
 \VisionMcNemarSoloA{} imágenes que solo acierta MobileNetV3-L y \VisionMcNemarSoloB{} que solo acierta EfficientNet-B0
-(McNemar exacto, $p = \VisionMcNemarP{}$). \pendiente{interpretar: si $p \geq 0.05$, no hay diferencia demostrable y la
-elección se decide por la latencia}.
+(McNemar exacto, $p = \VisionMcNemarP{}$). Con tan pocas discrepancias y casi repartidas por igual, no hay una diferencia
+demostrable entre los dos modelos: el orden se invierte entre validación y prueba, y las dos cifras de F1 caben dentro de
+la variación esperable con \VisionImagenesPrueba{} imágenes. La aplicación usa por defecto el de mayor F1 de validación
+(EfficientNet-B0), según la regla fijada antes de entrenar; MobileNetV3-L, que clasifica en \VisionMsOnnxA{}\,ms frente a
+\VisionMsOnnxB{}\,ms, sería una elección igual de válida si la latencia fuera la restricción.
 
 \begin{table}[t]
   \centering
@@ -27,11 +30,6 @@ elección se decide por la latencia}.
   \input{generado/vision_tabla_clases}
 \end{table}
 
-\textbf{Estabilidad por persona.} Al dejar fuera a una persona cada vez, el F1 macro de MobileNetV3-L varió entre
-\VisionPersonaMinA{} y \VisionPersonaMaxA{} (mediana \VisionPersonaMedA{}) y el de EfficientNet-B0, entre
-\VisionPersonaMinB{} y \VisionPersonaMaxB{} (mediana \VisionPersonaMedB{}). Con pocas personas, esta dispersión es
-una medida más honesta de lo que puede esperarse con un usuario nuevo que la cifra de una sola partición.
-
 \begin{figure}[t]
   \centering
   \figuravision{vision_confusion_mobilenet_v3.png}{0.48\columnwidth}\hfill
@@ -40,10 +38,12 @@ una medida más honesta de lo que puede esperarse con un usuario nuevo que la ci
   \label{fig:vision-confusion}
 \end{figure}
 
-\textbf{Errores.} La Fig.~\ref{fig:vision-confusion} muestra las confusiones. \pendiente{describir los pares más
-confundidos (en los datos de desarrollo fue \emph{neutral} con \emph{tristeza}) y las causas observadas en
-\texttt{errores.md}: iluminación, pose o expresión ambigua}. La Fig.~\ref{fig:vision-errores} reúne los errores con
-mayor confianza.
+\textbf{Errores.} La Fig.~\ref{fig:vision-confusion} muestra las confusiones. Felicidad y sorpresa casi no fallan
+(F1 de 0.97 a 0.98 en los dos modelos): son las expresiones con rasgos más marcados, la sonrisa y la boca y los ojos
+abiertos. El error dominante es \emph{neutral} predicho como \emph{tristeza}: 10 de 60 imágenes neutrales en
+EfficientNet-B0 y 5 en MobileNetV3-L, más unas pocas en sentido contrario (2 y 3). Es el par con menos diferencia visible
+entre una cara relajada y una triste leve, y explica que neutral tenga el F1 más bajo en ambos modelos. La
+Fig.~\ref{fig:vision-errores} reúne los errores con mayor confianza.
 
 \begin{figure}[t]
   \centering
@@ -60,23 +60,18 @@ mayor confianza.
   \label{fig:vision-curvas}
 \end{figure}
 
-\textbf{Curvas de aprendizaje.} \pendiente{comentar la Fig.~\ref{fig:vision-curvas}: si el F1 de validación mejora
-al descongelar los bloques y si la mejor época es la última (en ese caso, más épocas podrían ayudar)}.
+\textbf{Curvas de aprendizaje.} En la Fig.~\ref{fig:vision-curvas}, entrenar solo la cabeza deja el F1 de validación
+en 0.70 (EfficientNet-B0) y 0.84 (MobileNetV3-L). Descongelar los últimos bloques es lo que más aporta: en las dos o tres
+épocas siguientes el F1 sube a 0.92 y 0.88, y la pérdida de entrenamiento cae a la mitad. En ambos modelos la mejor época
+es la 6 y no la última: después la pérdida de entrenamiento sigue bajando mientras el F1 de validación se estanca o baja
+(0.92--0.94 y 0.88--0.90). Eso indica el inicio del sobreajuste, así que más épocas no deberían ayudar, y la elección por
+validación cortó en el punto adecuado.
 
-% Todas las columnas de la tabla salen de latencia.json (medir_video.py en el equipo de la demo), incluida ms/img
-% (auditoría M1); solo el tamaño del ONNX viene de la exportación.
-\textbf{Latencia y video.} Todas las mediciones de la Tabla~\ref{tab:vision-latencia} se hicieron en el equipo de la
-demostración (\VisionEquipo{}), en CPU, con ONNX Runtime. Sobre el video propio, MobileNetV3-L procesó
-\VisionFPSA{} cuadros por segundo y EfficientNet-B0, \VisionFPSB{} (mediana de tres corridas, incluida la detección del
-rostro); el requisito es de al menos 5. La latencia de la cámara en vivo incluye la decodificación del JPEG y la
-respuesta del servidor, pero no la red ni la captura del navegador.
-
-\begin{table}[t]
-  \centering
-  \caption{Tamaño, latencia por imagen (solo el clasificador) y rendimiento sobre el video y la cámara en el equipo
-           de la demostración.}
-  \label{tab:vision-latencia}
-  \footnotesize
-  \setlength{\tabcolsep}{2.5pt}
-  \input{generado/vision_tabla_latencia}
-\end{table}
+% Sin video propio (decisión del equipo, 2026-11-24) no hay latencia.json de medir_video.py; la tabla de latencia y las
+% cifras de FPS quedan fuera. Si se graba un video, volver a medir y restaurar la tabla (generado/vision_tabla_latencia).
+\textbf{Latencia y limitaciones.} En la CPU donde se exportaron, con ONNX Runtime, el clasificador tarda
+\VisionMsOnnxA{}\,ms por imagen en MobileNetV3-L y \VisionMsOnnxB{}\,ms en EfficientNet-B0. Esto no incluye la
+detección del rostro ni el servidor, y no se midió en el equipo de la demostración. El requisito de al menos 5 cuadros
+por segundo en video no se demuestra aquí, porque no se grabó un video propio. Tampoco se calculó la variación por
+persona, que dejaría fuera a un actor cada vez. Además, KDEF tiene expresiones posadas, con luz y fondo de estudio: con
+una cámara web y expresiones espontáneas el rendimiento esperado es menor que el de la Tabla~\ref{tab:vision-clases}.
