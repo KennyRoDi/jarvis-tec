@@ -31,7 +31,7 @@ Leyenda: Listo · En curso · Pendiente · Por definir (requiere decisión del p
 | Partición entrenamiento / validación / prueba sin fuga | Partición **por persona** (no por archivo), deduplicación por hash, prueba automática | `entrenamiento_vision/` | Pendiente |
 | ≥ 100 audios con transcripción | ≥ 100 WAV propios de comandos de Jarvis en es-CR | `entrenamiento_voz/` ([SPEC](../../entrenamiento_voz/SPEC.md)) | Pendiente |
 | Muestreo y formato uniformes, transcripciones normalizadas, partición | WAV mono 16 kHz; minúsculas sin puntuación; validación con frases (y, si se puede, hablantes) fuera del entrenamiento | `entrenamiento_voz/` | Pendiente |
-| ≥ 1 video de prueba propio | Video grabado aparte, con una persona o escena fuera del entrenamiento | `entrenamiento_vision/` | Pendiente |
+| ≥ 1 video de prueba propio | Video grabado aparte, con una persona o escena fuera del entrenamiento | `entrenamiento_vision/` | **No se cumple**: el equipo decidió no grabar a nadie (2026-11-24); el paper lo declara como limitación |
 | Documentar fuente, licencia, etiquetado, ejemplos por clase y preprocesamiento | `DATASET.md` por conjunto | ambas carpetas | Pendiente |
 | Consentimiento de las personas | Formulario firmado, archivado fuera del repositorio | ambas carpetas | Pendiente |
 
@@ -57,7 +57,7 @@ Leyenda: Listo · En curso · Pendiente · Por definir (requiere decisión del p
 | Requisito | Cómo se cumple | Estado |
 |---|---|---|
 | Una sola aplicación: imagen, video cuadro a cuadro, audio a texto | Modos de la interfaz; endpoints §4 y §5 de [api_rest_spec](../api_rest_spec.md) | En curso (base con mocks) |
-| Video ≥ 5 FPS, medido y reportado | `POST /api/vision/video` (`fps_inferencia`) y cámara en vivo | En curso: endpoint y `medir_video.py` listos; falta medir el video propio en el equipo de la demo |
+| Video ≥ 5 FPS, medido y reportado | `POST /api/vision/video` (`fps_inferencia`) y cámara en vivo | Implementado (endpoint, `medir_video.py` y cámara en vivo), pero **sin medir**: no hay video propio (2026-11-24) |
 | Audio corto en < 5 s, medido y reportado | `POST /api/voz/transcribir` (`latencia_ms`) | Pendiente |
 | README y archivo de dependencias | `README.md`, `requirements.txt`, descarga de modelos desde el Release | En curso |
 

@@ -95,7 +95,11 @@ Los modelos propios reemplazan a los servicios en la nube dentro del mismo asist
 la voz cumple con holgura el límite de 5\,s para un audio corto. En voz, el preentrenamiento autosupervisado marca la diferencia con cien
 audios: XLS-R ajustado supera al modelo desde cero en todas las semillas, y la corrección contra los comandos convierte
 una transcripción imperfecta en la intención correcta en la mayoría de los casos, sin ejecutar nunca un modelo
-equivocado. \pendiente{Conclusión de visión (Dev 1), según las cifras reales y la prueba de McNemar.}
+equivocado. En visión, el ajuste fino de dos redes preentrenadas en ImageNet alcanza un F1 macro de 0.94 con personas
+que no se vieron al entrenar, y lo que más aporta es descongelar los últimos bloques. MobileNetV3-L y EfficientNet-B0
+no se distinguen estadísticamente (McNemar, $p = \VisionMcNemarP{}$), así que la latencia, unas 2.5 veces menor en
+MobileNetV3-L, es un criterio legítimo para elegir. El error que queda es confundir una cara neutral con una triste. Las
+expresiones son posadas y con luz de estudio, por lo que con una cámara web y expresiones espontáneas se espera menos.
 
 Tres lecciones de método atraviesan el trabajo: separar los datos por la unidad que podría filtrarse (la persona en
 visión, la frase en voz), decidir sin mirar la validación, y reportar rangos de varias semillas en lugar de una cifra
