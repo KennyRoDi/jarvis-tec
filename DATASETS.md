@@ -24,10 +24,13 @@ versiona: se descarga con `bash data/descargar_datasets.sh` (requiere token de K
 | 10 S&P 500 | [Kaggle `camnugent/sandp500`](https://www.kaggle.com/camnugent/sandp500) | **CC0: Public Domain** (ficha de Kaggle) | Permitida |
 
 > **Estado de la verificación (2026-12-04):** las licencias de Kaggle (01, 03, 05, 06, 07, 08, 09 y 10) y el
-> repositorio de IBM (04) se leyeron en sus páginas. Sigue sin verificarse el 02 (autos): el repositorio no declara
-> licencia. En el 06 y el 09 la ficha corta el texto de la licencia («Contents: …»). Los `dataset.csv` de los modelos con
-> redistribución **no permitida** (02, 05, 07 y 08) siguen versionados; la alternativa segura es quitarlos y dejar solo el
-> script de descarga (`data/descargar_datasets.sh`).
+> repositorio de IBM (04) se leyeron en sus páginas. No se pudo completar la licencia del 02 (autos; el repositorio no
+> la declara) ni el texto completo del 06 y el 09 (la ficha lo corta). **Esos conjuntos fueron proporcionados por el
+> docente** como material del curso; se conservan en el repositorio por el momento.
+>
+> **Nota:** los `dataset.csv` de los modelos 02, 05, 07 y 08 tienen redistribución no permitida o restringida según la
+> tabla. Se conservan **por ahora**, por ser material académico del curso. Si el repositorio se usa fuera del curso, la
+> alternativa segura es quitarlos y dejar solo el script de descarga (`data/descargar_datasets.sh`).
 
 Los datos de salud (05, 06, 07 y 08) son de investigación y **no** sirven para decisiones clínicas; los modelos son
 ejercicios académicos.
