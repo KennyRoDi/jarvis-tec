@@ -57,7 +57,7 @@ Leyenda: Listo · En curso · Pendiente · Por definir (requiere decisión del p
 | Requisito | Cómo se cumple | Estado |
 |---|---|---|
 | Una sola aplicación: imagen, video cuadro a cuadro, audio a texto | Modos de la interfaz; endpoints §4 y §5 de [api_rest_spec](../api_rest_spec.md) | Listo (probado en Chrome el 2026-11-30 con `propio` en voz y visión) |
-| Video ≥ 5 FPS, medido y reportado | `POST /api/vision/video` (`fps_inferencia`) y cámara en vivo | **Pendiente**: implementado (endpoint, `medir_video.py`, cámara en vivo), falta medirlo con el video propio en el equipo de la demo |
+| Video ≥ 5 FPS, medido y reportado | `POST /api/vision/video` (`fps_inferencia`) y cámara en vivo | **No cumplido**: el endpoint, `medir_video.py` y la cámara en vivo existen, pero no se grabó ni se midió un video propio porque faltó implementar que el modelo detecte objetos y cuente cuántas veces aparecen en un video; el paper lo declara como limitación |
 | Audio corto en < 5 s, medido y reportado | `POST /api/voz/transcribir` (`latencia_ms`) | Listo (0.71 s de mediana para 5 s de audio, Windows) |
 | README y archivo de dependencias | `README.md`, `requirements.txt`, descarga de modelos desde el Release | Listo (instalación limpia probada en Windows 11, 2026-11-24) |
 

@@ -182,7 +182,7 @@ Los resultados (`salidas/propio/`) vienen de `salidas_propio.zip`, guardado en `
 - [x] Estrategia de fine-tuning definida (capas congeladas, tasa de aprendizaje, aumento); falta justificarla con resultados en `analisis.md`
 - [ ] Exportación ONNX que carga `ClasificadorPropio` (V-05) y mismo resultado que PyTorch (tolerancia 1e-4)
   (exportación y paridad listas en `exportar.py`; la carga en la app es V-05)
-- [ ] ≥ 1 video propio clasificado a ≥ 5 FPS en el equipo de la demo
+- [ ] ≥ 1 video propio clasificado a ≥ 5 FPS en el equipo de la demo (no cumplido: faltó implementar que el modelo detecte objetos y cuente cuántas veces aparecen en un video; limitación declarada en el paper)
 
 ## Modelos provisionales (FER-2013, solo desarrollo)
 

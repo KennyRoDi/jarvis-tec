@@ -67,7 +67,7 @@ es la 6 y no la última: después la pérdida de entrenamiento sigue bajando mie
 (0.92--0.94 y 0.88--0.90). Eso indica el inicio del sobreajuste, así que más épocas no deberían ayudar, y la elección por
 validación cortó en el punto adecuado.
 
-% Sin video propio (decisión del equipo, 2026-11-24) no hay latencia.json de medir_video.py; la tabla de latencia y las
+% Sin video propio (faltó implementar la detección y el conteo de objetos en video) no hay latencia.json de medir_video.py; la tabla de latencia y las
 % cifras de FPS quedan fuera. Si se graba un video, volver a medir y restaurar la tabla (generado/vision_tabla_latencia).
 \textbf{Latencia y limitaciones.} En la CPU donde se exportaron, con ONNX Runtime, el clasificador tarda
 \VisionMsOnnxA{}\,ms por imagen en MobileNetV3-L y \VisionMsOnnxB{}\,ms en EfficientNet-B0. Esto no incluye la

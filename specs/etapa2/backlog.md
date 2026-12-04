@@ -60,7 +60,7 @@ desarrolladores empiezan desde ahí y trabajan contra los mocks desde el primer 
 | Riesgo | Mitigación |
 |---|---|
 | Pocas personas: la prueba por persona tiene mucha varianza | Validación dejando fuera una persona cada vez; reportar mínimo, mediana y máximo |
-| Expresiones posadas en el entrenamiento, espontáneas en la demo | El video propio (persona fuera del entrenamiento) mide la diferencia; reportarla |
+| Expresiones posadas en el entrenamiento, espontáneas en la demo | Sin video propio no se midió la diferencia (faltó implementar la detección y el conteo de objetos en video); se reporta como limitación |
 | WER alto con 100 audios | El criterio de éxito de la app es el acierto de intención (A-04); el WER se reporta y se analiza |
 | XLS-R en CPU > 5 s | Medir en la semana 1; plan B: wav2vec2-base o el modelo A |
 | Archivos de modelo grandes (wav2vec2-base ≈ 360 MB) | No van en git: Release + `descargar_modelos.py` |
