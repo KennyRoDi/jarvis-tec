@@ -3,7 +3,7 @@
 El código del repositorio es [MIT](LICENSE). **Los datos y modelos de terceros conservan su licencia original**; este
 archivo dice de dónde sale cada uno. La columna "Licencia" es la que declara la fuente según la información del equipo y
 debe **verificarse en la página de origen antes de reutilizar o redistribuir** los datos; donde dice *por verificar*, el
-equipo no ha confirmado la licencia. Si eres autor de alguno de estos datos y quieres que se retire, abre un issue.
+equipo no ha confirmado la licencia (las fichas de Kaggle no se pudieron consultar de forma automática). Si eres autor de alguno de estos datos y quieres que se retire, abre un issue.
 
 ## Etapa 1: diez modelos de aprendizaje automático
 
@@ -14,7 +14,7 @@ versiona: se descarga con `bash data/descargar_datasets.sh` (requiere token de K
 |---|---|---|
 | 01 Bitcoin | [Kaggle `team-ai/bitcoin-price-prediction`](https://www.kaggle.com/team-ai/bitcoin-price-prediction) | por verificar |
 | 02 Autos | [`amankharwal/Website-data`](https://github.com/amankharwal/Website-data) (`car data.csv`) | por verificar |
-| 03 Vino | [Kaggle `rajyellow46/wine-quality`](https://www.kaggle.com/rajyellow46/wine-quality) | por verificar (ODbL según la ficha de Kaggle) |
+| 03 Vino | [Kaggle `rajyellow46/wine-quality`](https://www.kaggle.com/rajyellow46/wine-quality) | por verificar en Kaggle; los datos originales de UCI son CC BY 4.0 (citar a Cortez et al.) |
 | 04 Churn | [IBM `telco-customer-churn-on-icp4d`](https://github.com/IBM/telco-customer-churn-on-icp4d) (muestra ficticia) | por verificar |
 | 05 ACV | [Kaggle `fedesoriano/stroke-prediction-dataset`](https://www.kaggle.com/fedesoriano/stroke-prediction-dataset) | por verificar (fuente original declarada confidencial) |
 | 06 Hepatitis | [Kaggle `fedesoriano/hepatitis-c-dataset`](https://www.kaggle.com/fedesoriano/hepatitis-c-dataset) | por verificar (datos de UCI) |
@@ -31,8 +31,10 @@ ejercicios académicos.
 - **KDEF** (*Karolinska Directed Emotional Faces*; Lundqvist, Flykt y Öhman, 1998): 70 actores. **Las imágenes no están en
   el repositorio ni en el Release y no se redistribuyen**: se piden a los autores en <https://kdef.se>. Solo se versionan
   los nombres de archivo y las huellas SHA-256 (`entrenamiento_vision/datos/manifiesto.csv` y `recortes.csv`) y el
-  script `entrenamiento_vision/importar_kdef.py`. Los modelos publicados en el Release se entrenaron con KDEF; quien los
-  use debe citar KDEF y respetar sus términos. Referencia en `docs_latex/referencias.bib` (`Lundqvist1998`).
+  script `entrenamiento_vision/importar_kdef.py`. KDEF se ofrece sin costo para investigación no comercial y pide citar la
+  base de datos; el equipo no versiona las imágenes. Los términos exactos de redistribución **no se pudieron confirmar**
+  (consultar kdef.se). Los modelos publicados en el Release se entrenaron con KDEF; quien los use debe citar KDEF y
+  respetar sus términos. Referencia en `docs_latex/referencias.bib` (`Lundqvist1998`).
 - **FER-2013:** solo se usó para desarrollo de las herramientas. No se entrega ni se publica.
 - **Datos propios:** no se capturaron fotos ni videos de personas; no hay consentimientos registrados porque no hay datos
   propios de rostros (`entrenamiento_vision/CONSENTIMIENTO.md` es una plantilla).
@@ -55,6 +57,6 @@ ejercicios académicos.
 
 ## Otros
 
-- `frontend/public/audio/intro.mp3`: audio de la intro de la interfaz. Su origen y licencia **no están documentados**; los
-  autores deben confirmarlos o reemplazarlo.
+- `frontend/public/audio/intro.mp3`: es la canción «Back in Black» de AC/DC, **con derechos de autor y sin licencia de
+  redistribución**. Está pendiente de retirarse del repositorio público y de reemplazarse por un audio libre.
 - `backend/features/vision_facial/muestras/rostro.jpg`: foto oficial de Grace Hopper (Marina de EE. UU., dominio público).

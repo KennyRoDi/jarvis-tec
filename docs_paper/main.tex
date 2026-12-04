@@ -31,7 +31,7 @@
 JarvisTEC es un asistente de escritorio que reconoce la expresión facial del usuario, recibe órdenes habladas y
 responde consultando diez modelos de aprendizaje automático. En su primera versión, la percepción dependía de
 servicios en la nube. Este trabajo los reemplaza por modelos propios que corren en la CPU del equipo. Para la visión
-se ajustaron dos redes preentrenadas, MobileNetV3 y EfficientNet-B0, sobre \VisionImagenes{} imágenes propias de cuatro
+se ajustaron dos redes preentrenadas, MobileNetV3 y EfficientNet-B0, sobre \VisionImagenes{} imágenes del conjunto KDEF de cuatro
 expresiones con partición por persona; el F1 macro en prueba fue de \VisionFUnoMacroA{} y \VisionFUnoMacroB{}. Para la
 voz se entrenaron con CTC, sobre \VozAudios{} audios propios, una red convolucional-recurrente desde cero y el modelo
 autosupervisado XLS-R ajustado. Con cinco semillas, el segundo reduce la tasa de error de caracteres mediana de

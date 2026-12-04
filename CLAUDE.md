@@ -37,7 +37,7 @@ en tareas nuevas (clasificar imágenes y video, métricas en vivo). Paper IEEE d
   **Falta, con KDEF (o datos propios):** importarlo; recortarlas (`recortar.py`, con el código de la app en `vision_facial/recorte.py`: el entrenamiento
   usa solo los recortes); entrenar, exportar y comparar; grabar el
   el video propio **no se hizo**: faltó implementar que el modelo detecte objetos y cuente cuántas veces aparecen en un video (2026-12-04); queda como limitación en el paper. **V-07 paneles** en `main` (PR #43; `frontend/src/paneles/PanelImagen*` y
-  `PanelVideo*`); falta probar la grabación y la pestaña En vivo con una cámara física. **V-09** en `main` (PR #44):
+  `PanelVideo*`); la grabación y la pestaña En vivo ya se probaron con una cámara física (2026-12-04). **V-09** en `main` (PR #44):
   secciones de visión (`docs_paper/secciones/vision_*.tex`) y diapositivas Beamer
   (`docs_paper/diapositivas/`); **las cifras nunca se escriben a mano**: `python entrenamiento_vision/paper.py` genera
   `docs_paper/generado/` desde los resultados propios (rechaza FER-2013) y marca lo que falta con `\pendiente{}`. Falta
