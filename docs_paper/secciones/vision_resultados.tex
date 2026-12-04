@@ -72,6 +72,7 @@ validación cortó en el punto adecuado.
 \textbf{Latencia y limitaciones.} En la CPU donde se exportaron, con ONNX Runtime, el clasificador tarda
 \VisionMsOnnxA{}\,ms por imagen en MobileNetV3-L y \VisionMsOnnxB{}\,ms en EfficientNet-B0. Esto no incluye la
 detección del rostro ni el servidor, y no se midió en el equipo de la demostración. El requisito de al menos 5 cuadros
-por segundo en video no se demuestra aquí, porque no se grabó un video propio. Tampoco se calculó la variación por
+por segundo en video no se demuestra aquí: el video no se probó por falta de implementación del flujo de captura y
+evaluación con un video propio, y no se grabó uno. Tampoco se calculó la variación por
 persona, que dejaría fuera a un actor cada vez. Además, KDEF tiene expresiones posadas, con luz y fondo de estudio: con
 una cámara web y expresiones espontáneas el rendimiento esperado es menor que el de la Tabla~\ref{tab:vision-clases}.

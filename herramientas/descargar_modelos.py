@@ -11,8 +11,8 @@ Release, su tamaño y su SHA-256. Este script:
 - descarga a un `.parcial`, comprueba tamaño y huella y solo entonces lo renombra: un corte de red o un archivo alterado
   nunca deja un modelo a medias donde la app lo cargaría.
 
-Mientras el repositorio sea privado, los recursos del Release solo se pueden bajar con un token: el script usa
-`GITHUB_TOKEN` / `GH_TOKEN` o, si no están, la sesión de `gh` (`gh auth login` una vez). Sin token prueba las URL públicas.
+El repositorio es público: el Release se baja sin token. Si hay `GITHUB_TOKEN` / `GH_TOKEN` o una sesión de `gh`, el script
+la usa (sirve si el repositorio vuelve a ser privado); sin token prueba las URL públicas.
 
 `--generar` lo usa quien publica: calcula tamaño y huella de los archivos locales de esa carpeta, los escribe en el
 manifiesto, deja enlaces con el nombre del Release en una carpeta temporal e imprime el comando `gh release upload`.

@@ -1,0 +1,60 @@
+# Datasets, datos de terceros y atribuciones
+
+El código del repositorio es [MIT](LICENSE). **Los datos y modelos de terceros conservan su licencia original**; este
+archivo dice de dónde sale cada uno. La columna "Licencia" es la que declara la fuente según la información del equipo y
+debe **verificarse en la página de origen antes de reutilizar o redistribuir** los datos; donde dice *por verificar*, el
+equipo no ha confirmado la licencia. Si eres autor de alguno de estos datos y quieres que se retire, abre un issue.
+
+## Etapa 1: diez modelos de aprendizaje automático
+
+Cada `dataset.csv` está en `backend/features/modelo_XX_<slug>/`. El S&P 500 completo (`data/all_stocks_5yr.csv`) no se
+versiona: se descarga con `bash data/descargar_datasets.sh` (requiere token de Kaggle).
+
+| Modelo | Fuente | Licencia |
+|---|---|---|
+| 01 Bitcoin | [Kaggle `team-ai/bitcoin-price-prediction`](https://www.kaggle.com/team-ai/bitcoin-price-prediction) | por verificar |
+| 02 Autos | [`amankharwal/Website-data`](https://github.com/amankharwal/Website-data) (`car data.csv`) | por verificar |
+| 03 Vino | [Kaggle `rajyellow46/wine-quality`](https://www.kaggle.com/rajyellow46/wine-quality) | por verificar (ODbL según la ficha de Kaggle) |
+| 04 Churn | [IBM `telco-customer-churn-on-icp4d`](https://github.com/IBM/telco-customer-churn-on-icp4d) (muestra ficticia) | por verificar |
+| 05 ACV | [Kaggle `fedesoriano/stroke-prediction-dataset`](https://www.kaggle.com/fedesoriano/stroke-prediction-dataset) | por verificar (fuente original declarada confidencial) |
+| 06 Hepatitis | [Kaggle `fedesoriano/hepatitis-c-dataset`](https://www.kaggle.com/fedesoriano/hepatitis-c-dataset) | por verificar (datos de UCI) |
+| 07 Cirrosis | [Kaggle `fedesoriano/cirrhosis-prediction-dataset`](https://www.kaggle.com/fedesoriano/cirrhosis-prediction-dataset) (ensayo de la Clínica Mayo) | por verificar |
+| 08 Grasa corporal | [Kaggle `fedesoriano/body-fat-prediction-dataset`](https://www.kaggle.com/fedesoriano/body-fat-prediction-dataset) | por verificar |
+| 09 Aguacate | [Kaggle `neuromusic/avocado-prices`](https://www.kaggle.com/neuromusic/avocado-prices) | por verificar (ODbL según la ficha de Kaggle) |
+| 10 S&P 500 | [Kaggle `camnugent/sandp500`](https://www.kaggle.com/camnugent/sandp500) | por verificar (CC0 según la ficha de Kaggle) |
+
+Los datos de salud (05, 06, 07 y 08) son de investigación y **no** sirven para decisiones clínicas; los modelos son
+ejercicios académicos.
+
+## Etapa 2: visión (expresiones faciales)
+
+- **KDEF** (*Karolinska Directed Emotional Faces*; Lundqvist, Flykt y Öhman, 1998): 70 actores. **Las imágenes no están en
+  el repositorio ni en el Release y no se redistribuyen**: se piden a los autores en <https://kdef.se>. Solo se versionan
+  los nombres de archivo y las huellas SHA-256 (`entrenamiento_vision/datos/manifiesto.csv` y `recortes.csv`) y el
+  script `entrenamiento_vision/importar_kdef.py`. Los modelos publicados en el Release se entrenaron con KDEF; quien los
+  use debe citar KDEF y respetar sus términos. Referencia en `docs_latex/referencias.bib` (`Lundqvist1998`).
+- **FER-2013:** solo se usó para desarrollo de las herramientas. No se entrega ni se publica.
+- **Datos propios:** no se capturaron fotos ni videos de personas; no hay consentimientos registrados porque no hay datos
+  propios de rostros (`entrenamiento_vision/CONSENTIMIENTO.md` es una plantilla).
+- Detalle y justificación en `entrenamiento_vision/DATASET.md`.
+
+## Etapa 2: voz
+
+- 100 audios propios en español de Costa Rica, un solo hablante (`h01`), grabados el 2026-11-22 con su consentimiento. **Los
+  audios no se publican.** En el repositorio están las frases (`entrenamiento_voz/frases.txt`) y sus transcripciones.
+- `backend/features/asistente_voz/muestras/comando_bitcoin.wav` es voz sintética generada con Azure (`es-CR-JuanNeural`).
+- Detalle en `entrenamiento_voz/DATASET.md`.
+
+## Modelos y recursos preentrenados
+
+| Recurso | Uso | Licencia |
+|---|---|---|
+| YuNet (OpenCV Zoo, `face_detection_yunet_2023mar.onnx`) | Detección de rostros; versionado en el repositorio | MIT (`backend/features/vision_facial/yunet/LICENSE`) |
+| XLS-R 300M | Punto de partida del modelo de voz | ver la ficha del modelo en Hugging Face |
+| MobileNetV3-L, EfficientNet-B0 (pesos de torchvision) | Punto de partida de los modelos de visión | ver la documentación de torchvision |
+
+## Otros
+
+- `frontend/public/audio/intro.mp3`: audio de la intro de la interfaz. Su origen y licencia **no están documentados**; los
+  autores deben confirmarlos o reemplazarlo.
+- `backend/features/vision_facial/muestras/rostro.jpg`: foto oficial de Grace Hopper (Marina de EE. UU., dominio público).
