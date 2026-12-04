@@ -57,6 +57,6 @@ ejercicios académicos.
 
 ## Otros
 
-- `frontend/public/audio/intro.mp3`: es la canción «Back in Black» de AC/DC, **con derechos de autor y sin licencia de
-  redistribución**. Está pendiente de retirarse del repositorio público y de reemplazarse por un audio libre.
+- `frontend/public/audio/intro.mp3`: pista electrónica sintética de autoría propia (CC0), generada con
+  `herramientas/generar_intro.py`. Reemplaza a un audio con derechos de autor que estaba en versiones anteriores (2026-12-04).
 - `backend/features/vision_facial/muestras/rostro.jpg`: foto oficial de Grace Hopper (Marina de EE. UU., dominio público).

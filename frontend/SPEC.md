@@ -667,7 +667,7 @@ Carpeta local en la raíz del repo, **ignorada por git** (en `.git/info/exclude`
 ni se importa). Contiene `JarvisTEC.dc.html` (pantalla y arranque), los tableros `Nucleo Estados`,
 `Arranque Storyboard` y `Estados de Error`, y `jarvis-core.js`. `support.js` es el runtime de la herramienta de
 diseño: no se copia ni se usa. El audio de la intro está versionado en
-`frontend/public/audio/intro.mp3` (tiene derechos de autor: revisarlo antes de hacer público el repositorio).
+`frontend/public/audio/intro.mp3` (pista sintética propia, CC0, generada con `herramientas/generar_intro.py`).
 Sin él, la intro corre en silencio.
 
 ## Reglas
