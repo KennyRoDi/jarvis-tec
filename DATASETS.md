@@ -12,22 +12,22 @@ versiona: se descarga con `bash data/descargar_datasets.sh` (requiere token de K
 
 | Modelo | Fuente | Licencia o términos declarados | Redistribución |
 |---|---|---|---|
-| 01 Bitcoin | [Kaggle `team-ai/bitcoin-price-prediction`](https://www.kaggle.com/team-ai/bitcoin-price-prediction) | Sin licencia estándar; los agradecimientos dicen que los datos (de CoinMarketCap) son de uso libre | Poco clara |
+| 01 Bitcoin | [Kaggle `team-ai/bitcoin-price-prediction`](https://www.kaggle.com/team-ai/bitcoin-price-prediction) | **CC0: Public Domain** (ficha de Kaggle); los datos vienen de CoinMarketCap | Permitida |
 | 02 Autos | [`amankharwal/Website-data`](https://github.com/amankharwal/Website-data) (`car data.csv`) | Sin licencia (el repositorio no tiene `LICENSE`) | **No permitida**, salvo permiso |
-| 03 Vino | [Kaggle `rajyellow46/wine-quality`](https://www.kaggle.com/rajyellow46/wine-quality) | «Other (specified in description)»; el original de UCI es CC BY 4.0 | Con atribución a Cortez et al. (2009) y UCI |
-| 04 Churn | [IBM `telco-customer-churn-on-icp4d`](https://github.com/IBM/telco-customer-churn-on-icp4d) (muestra ficticia) | Apache 2.0 en el repositorio; hay incidencias abiertas sobre si cubre el CSV o solo el código | Probable, con la ambigüedad indicada |
-| 05 ACV | [Kaggle `fedesoriano/stroke-prediction-dataset`](https://www.kaggle.com/fedesoriano/stroke-prediction-dataset) | «Confidential Source - Use only for educational purposes» | Restringida a uso educativo |
-| 06 Hepatitis | [Kaggle `fedesoriano/hepatitis-c-dataset`](https://www.kaggle.com/fedesoriano/hepatitis-c-dataset) | Base de datos abierta, contenido © autores originales (UCI: CC BY 4.0) | Con atribución |
-| 07 Cirrosis | [Kaggle `fedesoriano/cirrhosis-prediction-dataset`](https://www.kaggle.com/fedesoriano/cirrhosis-prediction-dataset) (ensayo de la Clínica Mayo; Fleming y Harrington) | Archivos © autores originales | **No permitida**, salvo permiso |
-| 08 Grasa corporal | [Kaggle `fedesoriano/body-fat-prediction-dataset`](https://www.kaggle.com/fedesoriano/body-fat-prediction-dataset) | Uso educativo o no comercial (datos de Penrose et al.) | Restringida a uso educativo o no comercial |
-| 09 Aguacate | [Kaggle `neuromusic/avocado-prices`](https://www.kaggle.com/neuromusic/avocado-prices) | Base de datos abierta, contenido © autores originales (Hass Avocado Board) | Con atribución |
-| 10 S&P 500 | [Kaggle `camnugent/sandp500`](https://www.kaggle.com/camnugent/sandp500) | Figura como CC0 (dominio público) | Permitida; confirmar en la ficha |
+| 03 Vino | [Kaggle `rajyellow46/wine-quality`](https://www.kaggle.com/rajyellow46/wine-quality) | «Other (specified in description)»; la descripción dice que se descargó de UCI (original CC BY 4.0) | Con atribución a Cortez et al. (2009) y UCI |
+| 04 Churn | [IBM `telco-customer-churn-on-icp4d`](https://github.com/IBM/telco-customer-churn-on-icp4d) (`data/Telco-Customer-Churn.csv`; muestra ficticia) | Apache 2.0 en el repositorio (archivado desde 2024-07-22); no aclara si cubre el CSV | Probable, con la ambigüedad indicada |
+| 05 ACV | [Kaggle `fedesoriano/stroke-prediction-dataset`](https://www.kaggle.com/fedesoriano/stroke-prediction-dataset) | **Data files © Original Authors** (ficha de Kaggle); fuente original declarada confidencial | **No permitida**, salvo permiso |
+| 06 Hepatitis | [Kaggle `fedesoriano/hepatitis-c-dataset`](https://www.kaggle.com/fedesoriano/hepatitis-c-dataset) | «Database: Open Database, Con…» (texto cortado en la ficha); datos de UCI (CC BY 4.0) | Con atribución; leer el texto completo |
+| 07 Cirrosis | [Kaggle `fedesoriano/cirrhosis-prediction-dataset`](https://www.kaggle.com/fedesoriano/cirrhosis-prediction-dataset) (ensayo de la Clínica Mayo; Fleming y Harrington) | **Data files © Original Authors** (ficha de Kaggle) | **No permitida**, salvo permiso |
+| 08 Grasa corporal | [Kaggle `fedesoriano/body-fat-prediction-dataset`](https://www.kaggle.com/fedesoriano/body-fat-prediction-dataset) | **Data files © Original Authors** (ficha de Kaggle); la ficha lo presenta para uso educativo (Penrose et al.) | **No permitida**, salvo permiso |
+| 09 Aguacate | [Kaggle `neuromusic/avocado-prices`](https://www.kaggle.com/neuromusic/avocado-prices) | «Database: Open Database, Con…» (texto cortado en la ficha); datos del Hass Avocado Board | Con atribución; leer el texto completo |
+| 10 S&P 500 | [Kaggle `camnugent/sandp500`](https://www.kaggle.com/camnugent/sandp500) | **CC0: Public Domain** (ficha de Kaggle) | Permitida |
 
-> **Estado de la verificación (2026-12-04):** esta tabla sale de una consulta externa que no se contrastó con cada ficha
-> de origen (las páginas de Kaggle no se pudieron leer de forma automática). Falta confirmar, en la pestaña *License* de
-> cada ficha, sobre todo el 01, el 02, el 05, el 07 y el 08. Mientras tanto, los `dataset.csv` de los modelos con
-> redistribución **no permitida o restringida** (02, 05, 07 y 08) siguen versionados; la alternativa segura es
-> quitarlos y dejar solo el script de descarga (`data/descargar_datasets.sh`).
+> **Estado de la verificación (2026-12-04):** las licencias de Kaggle (01, 03, 05, 06, 07, 08, 09 y 10) y el
+> repositorio de IBM (04) se leyeron en sus páginas. Sigue sin verificarse el 02 (autos): el repositorio no declara
+> licencia. En el 06 y el 09 la ficha corta el texto de la licencia («Contents: …»). Los `dataset.csv` de los modelos con
+> redistribución **no permitida** (02, 05, 07 y 08) siguen versionados; la alternativa segura es quitarlos y dejar solo el
+> script de descarga (`data/descargar_datasets.sh`).
 
 Los datos de salud (05, 06, 07 y 08) son de investigación y **no** sirven para decisiones clínicas; los modelos son
 ejercicios académicos.
