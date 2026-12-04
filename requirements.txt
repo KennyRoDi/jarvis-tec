@@ -3,6 +3,7 @@
 # Escritorio y API
 pywebview==6.2.1
 fastapi==0.142.2
+opentelemetry-api==1.45.0  # dependencia de fastapi: con 1.46.0 falla get_logger() en fastapi/telemetry (CI roja, 2026-12-04)
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32
 python-dotenv==1.2.4
