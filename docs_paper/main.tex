@@ -52,16 +52,40 @@ etapa de este proyecto, JarvisTEC resolvió la percepción con servicios en la n
 y Gemini para la emoción) y concentró el aprendizaje automático en diez modelos tabulares que el asistente consulta
 por voz. Esa solución depende de credenciales, de la red y de cuotas gratuitas limitadas.
 
-Esta segunda etapa reemplaza ambos servicios por modelos entrenados por el equipo, con datos propios y poco abundantes:
-algunos cientos de imágenes y cien audios. Las contribuciones son:
+Esta segunda etapa reemplaza ambos servicios por modelos entrenados por el equipo con pocos datos: \VisionImagenes{}
+imágenes de \VisionPersonas{} personas de un conjunto público de expresiones posadas y \VozAudios{} audios propios. Las contribuciones son:
 (1) dos clasificadores de expresión facial con \emph{transfer learning}, comparados con la misma partición por persona;
 (2) dos reconocedores de voz con CTC, uno desde cero y otro a partir de un modelo autosupervisado, con un procedimiento
 de selección que no usa la validación y resultados reportados como rangos de varias semillas; y
 (3) su integración en la aplicación, con proveedores intercambiables, inferencia en CPU y latencias medidas en el
 equipo de la demostración.
 
-\section{Trabajo relacionado}
+El artículo sigue el orden de la metodología: la Sección~\ref{sec:relacionado} resume el marco teórico; las
+Secciones~\ref{sec:vision} y~\ref{sec:voz} describen, para cada modalidad, los datos, los modelos, el entrenamiento y
+los resultados; la Sección~\ref{sec:sistema} presenta la aplicación integrada y su latencia, y la
+Sección~\ref{sec:conclusiones} cierra con las conclusiones y los trabajos futuros.
+
+\section{Marco teórico}
 \label{sec:relacionado}
+
+\textbf{Transfer learning.} Una red convolucional entrenada en un conjunto grande aprende en sus primeras capas rasgos
+generales (bordes, texturas) y en las últimas rasgos propios de la tarea original. Para una tarea nueva con pocos datos
+se reemplaza la capa de clasificación y se ajustan solo algunas capas: primero la cabeza con el resto congelado y
+después, con una tasa de aprendizaje menor, los últimos bloques, para no destruir lo aprendido. El aumento de datos
+(transformaciones aleatorias de cada imagen) actúa como regularizador.
+
+\textbf{CTC.} Un reconocedor de voz produce una distribución sobre caracteres en cada cuadro de audio, pero la
+transcripción es más corta que la secuencia de cuadros y no se sabe qué cuadro corresponde a qué letra. La pérdida CTC
+añade un símbolo \emph{vacío} y suma la probabilidad de todos los alineamientos que, al unir repeticiones y quitar los
+vacíos, producen el texto correcto: $\mathcal{L} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_t p(\pi_t \mid x)$.
+La decisión más simple, la voraz, toma el carácter más probable en cada cuadro y aplica la misma reducción.
+
+\textbf{WER y CER.} La tasa de error de palabras es la distancia de edición entre la transcripción y la referencia,
+$(S + D + I)/N$, con $S$ sustituciones, $D$ borrados e $I$ inserciones sobre $N$ palabras de la referencia; la de
+caracteres es la misma medida sobre letras. Con pocos audios, el CER es más informativo porque una palabra con una sola
+letra equivocada cuenta como error completo en el WER.
+
+\textbf{Trabajo relacionado.}
 
 \textbf{Visión.} Ajustar una red preentrenada en ImageNet~\cite{Deng2009imagenet} es la estrategia habitual cuando hay
 pocos datos, porque sus primeras capas aprenden rasgos generales que se transfieren
@@ -88,7 +112,7 @@ XLS-R~\cite{Babu2022xlsr} extendió ese preentrenamiento a 128 idiomas.
 
 \input{secciones/sistema}
 
-\section{Conclusiones}
+\section{Conclusiones y trabajos futuros}
 \label{sec:conclusiones}
 
 Los modelos propios reemplazan a los servicios en la nube dentro del mismo asistente y corren en la CPU del equipo;
@@ -104,8 +128,10 @@ expresiones son posadas y con luz de estudio, por lo que con una cámara web y e
 Tres lecciones de método atraviesan el trabajo: separar los datos por la unidad que podría filtrarse (la persona en
 visión, la frase en voz), decidir sin mirar la validación, y reportar rangos de varias semillas en lugar de una cifra
 favorable; en voz, la semilla publicada resultó la menos favorable de cinco. Las principales limitaciones son el
-tamaño de los conjuntos y, en voz, un único hablante. Como trabajo futuro quedan grabar más voces, tolerar las palabras
-unidas en la corrección de comandos y probar un decodificador con vocabulario o modelo de lenguaje.
+tamaño de los conjuntos y, en voz, un único hablante. Como trabajo futuro quedan, en voz, grabar más voces, tolerar las palabras
+unidas en la corrección de comandos y probar un decodificador con vocabulario o modelo de lenguaje; y en visión, sumar
+imágenes propias con expresiones espontáneas y cámara web, estimar la variación por persona dejando fuera a un actor
+cada vez, repetir el entrenamiento con varias semillas y ampliar las clases a las siete expresiones de KDEF.
 
 \section*{Declaración de uso de IA generativa}
 
@@ -115,11 +141,11 @@ Opus 5.5) para escribir la mayor parte del código, las pruebas, la documentaci�
 grabó los audios, tomó las decisiones de diseño, dirigió cada tarea y revisó y aprobó los resultados. Para reducir el
 riesgo de errores, las cifras de este artículo se generan automáticamente a partir de los resultados guardados, los
 entrenamientos tienen pruebas que los reproducen y las referencias se verificaron mediante búsqueda web.
-En la parte de visión (importación y recorte de los datos, entrenamiento, exportación, comparación, paneles de Imagen
-y Video, y las secciones de visión de este artículo) el autor usó Claude Code (Anthropic) para escribir parte del
-código, las pruebas, la documentación y borradores de texto. El autor tomó las decisiones de diseño, dirigió cada tarea
-y revisó y aprobó los resultados. Las cifras de visión también se generan automáticamente a partir de los resultados
-guardados.
+En la parte de visión (preparación del conjunto de imágenes, entrenamiento, exportación, comparación, integración en
+la aplicación, paneles de Imagen y Video y las secciones de visión de este artículo) también se usó Claude Code
+(Anthropic) para escribir la mayor parte del código, las pruebas, la documentación y los borradores de texto. El autor
+eligió el conjunto de datos y las arquitecturas, ejecutó los entrenamientos, dirigió cada tarea y revisó y aprobó los
+resultados, con las mismas salvaguardas: cifras generadas desde los resultados guardados y referencias verificadas.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../docs_latex/referencias}
