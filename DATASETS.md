@@ -40,10 +40,19 @@ ejercicios académicos.
 - **KDEF** (*Karolinska Directed Emotional Faces*; Lundqvist, Flykt y Öhman, 1998): 70 actores. **Las imágenes no están en
   el repositorio ni en el Release y no se redistribuyen**: se piden a los autores en <https://kdef.se>. Solo se versionan
   los nombres de archivo y las huellas SHA-256 (`entrenamiento_vision/datos/manifiesto.csv` y `recortes.csv`) y el
-  script `entrenamiento_vision/importar_kdef.py`. KDEF se ofrece sin costo para investigación no comercial y pide citar la
-  base de datos; el equipo no versiona las imágenes. Los términos exactos de redistribución **no se pudieron confirmar**
-  (consultar kdef.se). Los modelos publicados en el Release se entrenaron con KDEF; quien los use debe citar KDEF y
-  respetar sus términos. Referencia en `docs_latex/referencias.bib` (`Lundqvist1998`).
+  script `entrenamiento_vision/importar_kdef.py`. Términos de uso de KDEF (leídos en kdef.se, «Using and publishing KDEF
+  and AKDEF», 2026-12-04):
+  - Solo para **investigación científica no comercial**.
+  - **No se pueden redistribuir** los estímulos sin consentimiento escrito del titular (Karolinska Institutet, sección de
+    Psicología), ni usarlos o redistribuirlos abiertamente en aplicaciones, servicios web o similares.
+  - Hay que citar: Lundqvist, D., Flykt, A. y Öhman, A. (1998). *The Karolinska Directed Emotional Faces - KDEF*, CD ROM,
+    Department of Clinical Neuroscience, Psychology section, Karolinska Institutet, ISBN 91-630-7164-9
+    (`docs_latex/referencias.bib`, `Lundqvist1998`).
+  - Si un estímulo aparece en una figura de un artículo, se indica su identificador (p. ej. `F01HAS`). La figura de errores
+    del paper (`docs_paper/figuras/vision_errores.png`) no muestra rostros, solo etiquetas.
+  - Los modelos publicados en el Release se entrenaron con KDEF. Los términos hablan de los **estímulos**, no de modelos
+    entrenados con ellos, pero no aclaran si publicarlos abiertamente en una aplicación está permitido: **conviene pedir
+    confirmación escrita al titular** (contacto en kdef.se) antes de difundir el repositorio más allá del curso.
 - **FER-2013:** solo se usó para desarrollo de las herramientas. No se entrega ni se publica.
 - **Datos propios:** no se capturaron fotos ni videos de personas; no hay consentimientos registrados porque no hay datos
   propios de rostros (`entrenamiento_vision/CONSENTIMIENTO.md` es una plantilla).
