@@ -2,7 +2,7 @@
 // línea de tiempo lee el beat de los graves. Si el archivo no existe o no suena, leerBeat() devuelve null y la
 // secuencia usa el beat simulado, en silencio y sin errores visibles.
 //
-// El archivo vive en frontend/public/audio/intro.mp3 (versionado; tiene derechos de autor).
+// El archivo vive en frontend/public/audio/intro.mp3 (versionado; pista sintética propia, CC0: ver herramientas/generar_intro.py).
 
 import { crearOrigenElemento } from './fuenteNivel'
 

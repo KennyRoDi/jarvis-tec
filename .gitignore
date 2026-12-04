@@ -44,3 +44,6 @@ backend/features/vision_facial/modelos/*_desarrollo/
 *.mov
 # KDEF (licencia: no se redistribuye) por si se descarga fuera de datos/terceros/
 KDEF_and_AKDEF*.zip
+
+# PDF generados (se compilan en local u Overleaf; no se versionan)
+*.pdf

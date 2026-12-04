@@ -75,6 +75,6 @@ pudieron verificar y no se citan).
 - [x] Secciones de voz y de la aplicación con cifras generadas (`entrenamiento_voz/paper.py`) y referencias verificadas
 - [x] Compila sin errores con Tectonic (`tectonic -X compile main.tex`, 2026-11-23): 6 páginas con los huecos de visión; revisar
       el largo cuando entren sus cifras y figuras (máximo 8)
-- [ ] Huecos `\pendiente{}`: nombre de Dev 1, cifras y conclusión de visión, uso de IA de la parte de visión
-- [ ] Revisar contra los apartados del §5 del enunciado (el PDF no está en el repositorio)
-- [x] Guion de la demo con plan B (`mock` / `azure`): `guion_demo.md` (falta el ensayo cronometrado en el equipo de la demo)
+- [x] Huecos `\pendiente{}`: nombre de Dev 1 y uso de IA de la parte de visión resueltos (2026-12-04)
+- [x] Revisar contra los apartados del §5 del enunciado (el PDF no está en el repositorio)
+- [x] Guion de la demo con plan B (`mock` / `azure`): `guion_demo.md` (ensayo cronometrado hecho)

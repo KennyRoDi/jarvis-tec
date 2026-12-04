@@ -70,7 +70,6 @@ python -m venv venv
 pip install -r requirements.txt
 
 # 2. Modelos propios (no están en git: se bajan del Release y se comprueba su SHA-256).
-#    Mientras el repositorio sea privado: gh auth login (una vez) o $env:GITHUB_TOKEN
 python herramientas\descargar_modelos.py
 
 # 3. Configuración: copiar la plantilla; ya trae PROVEEDOR_VOZ=propio y PROVEEDOR_VISION=propio
@@ -142,13 +141,13 @@ Ver [`CONTRIBUTING.md`](CONTRIBUTING.md): flujo spec → feature, ramas, Convent
 ## Licencia
 
 El código es [MIT](LICENSE). No cubre los datos ni los modelos de terceros, que conservan las suyas:
-- los datasets de Kaggle de la Etapa 1 (CC0, ODbL o "copyright-authors"; ver `specs/modelos_spec.md`);
+- los datasets de la Etapa 1 y las imágenes KDEF: ver [`DATASETS.md`](DATASETS.md) (fuente, licencia y atribución);
 - los pesos preentrenados de XLS-R, MobileNetV3, EfficientNet-B0 y YuNet.
 
-Los audios y las imágenes propios de la Etapa 2 se usan con el consentimiento de las personas y no se publican.
+Las imágenes KDEF no se redistribuyen (se piden a sus autores). Los audios de la Etapa 2 son de un solo hablante y no se publican.
 
 ## Versiones
 
 - Etiqueta `etapa-1`: la entrega de la Etapa 1 (I Semestre 2026).
-- Release `modelos-etapa2-v1`: los modelos propios de la Etapa 2, que baja `herramientas/descargar_modelos.py`. Mientras
-  el repositorio sea privado, la descarga usa tu sesión de GitHub (`gh auth login` una vez) o un `GITHUB_TOKEN`.
+- Release `modelos-etapa2-v1`: los modelos propios de la Etapa 2, que baja `herramientas/descargar_modelos.py` (sin token,
+  porque el repositorio es público).

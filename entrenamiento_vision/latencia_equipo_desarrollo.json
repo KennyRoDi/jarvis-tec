@@ -1,0 +1,25 @@
+{
+  "nota": "Latencia por imagen del clasificador (preproceso + ONNX Runtime, sin YuNet) medida con backend/features/vision_facial/medir_video.py en el equipo de desarrollo. Solo modelos KDEF. No incluye FPS de video: el video no se probó.",
+  "fecha": "2026-12-04T19:24:10+00:00",
+  "equipo": {
+    "sistema": "Linux-6.12.118+deb13-amd64-x86_64-with-glibc2.41",
+    "procesador": "x86_64",
+    "nucleos": 8,
+    "python": "3.13.5",
+    "onnxruntime": "1.32.0",
+    "opencv": "5.1.0",
+    "modelo_cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"
+  },
+  "modelos": {
+    "efficientnet_b0": {
+      "n": 50,
+      "mediana_ms": 22.4,
+      "p95_ms": 23.77
+    },
+    "mobilenet_v3": {
+      "n": 50,
+      "mediana_ms": 13.1,
+      "p95_ms": 14.46
+    }
+  }
+}

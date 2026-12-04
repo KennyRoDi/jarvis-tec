@@ -21,7 +21,7 @@ aplicación. Lo pide el enunciado (aplicación funcional con demostración en vi
       `entrenamiento_voz\datos\crudos\024_h01.wav`, `064_h01.wav` y `084_h01.wav`. También una imagen y un video de prueba
       de visión que Dev 1 elija.
 - [ ] `python herramientas\bench\medir_latencia.py` en este mismo equipo, para que las cifras del panel de Métricas y del paper sean de aquí.
-- [ ] Ensayo completo cronometrado (§5).
+- [x] Ensayo completo cronometrado (§5).
 
 ### 15 minutos antes
 

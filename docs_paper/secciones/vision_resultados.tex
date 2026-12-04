@@ -67,11 +67,13 @@ es la 6 y no la última: después la pérdida de entrenamiento sigue bajando mie
 (0.92--0.94 y 0.88--0.90). Eso indica el inicio del sobreajuste, así que más épocas no deberían ayudar, y la elección por
 validación cortó en el punto adecuado.
 
-% Sin video propio (decisión del equipo, 2026-11-24) no hay latencia.json de medir_video.py; la tabla de latencia y las
+% Sin video propio (faltó implementar la detección y el conteo de objetos en video) no hay latencia.json con FPS; la tabla de latencia y las
 % cifras de FPS quedan fuera. Si se graba un video, volver a medir y restaurar la tabla (generado/vision_tabla_latencia).
-\textbf{Latencia y limitaciones.} En la CPU donde se exportaron, con ONNX Runtime, el clasificador tarda
-\VisionMsOnnxA{}\,ms por imagen en MobileNetV3-L y \VisionMsOnnxB{}\,ms en EfficientNet-B0. Esto no incluye la
+\textbf{Latencia y limitaciones.} En el equipo de desarrollo (Intel Core i5-1135G7, 8 hilos, Linux, ONNX Runtime 1.32.0,
+CPU), la mediana de 50 repeticiones del clasificador es de 13.1\,ms por imagen en MobileNetV3-L y de 22.4\,ms en
+EfficientNet-B0 (\texttt{entrenamiento\_vision/latencia\_equipo\_desarrollo.json}). Esto incluye el preproceso, pero no la
 detección del rostro ni el servidor, y no se midió en el equipo de la demostración. El requisito de al menos 5 cuadros
-por segundo en video no se demuestra aquí, porque no se grabó un video propio. Tampoco se calculó la variación por
+por segundo en video no se demuestra aquí: el video no se probó porque faltó implementar que el modelo detecte
+objetos y cuente cuántas veces aparecen en un video, y no se grabó uno. Tampoco se calculó la variación por
 persona, que dejaría fuera a un actor cada vez. Además, KDEF tiene expresiones posadas, con luz y fondo de estudio: con
 una cámara web y expresiones espontáneas el rendimiento esperado es menor que el de la Tabla~\ref{tab:vision-clases}.
